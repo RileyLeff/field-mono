@@ -417,7 +417,7 @@ def _dquote(g):
     g.stem(206, 470, ASC + 20); g.stem(394, 470, ASC + 20)
 
 @glyph('`')
-def _grave(g): g.S(214, 762).L(350, 610)
+def _grave(g): g.S(226, 772).L(374, 606)
 
 @glyph('(')
 def _lparen(g): g.S(420, 800).C((232, 640), (232, 20), (420, -140))
@@ -468,11 +468,11 @@ def _under(g): g.bar(40, 560, -110)
 
 @glyph('+')
 def _plus(g):
-    g.bar(96, 504, 310); g.stem(300, 106, 514)
+    g.bar(78, 522, 310); g.stem(300, 88, 532)
 
 @glyph('=')
 def _equal(g):
-    g.bar(96, 504, 412); g.bar(96, 504, 208)
+    g.bar(84, 516, 412); g.bar(84, 516, 208)
 
 @glyph('*')
 def _aster(g):
