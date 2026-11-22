@@ -169,8 +169,8 @@ def _t(g):
 
 @glyph('f')
 def _f(g):
-    g.S(512, ASC - 38).L(268 + FOLD, ASC - 38).A(268, ASC - 38 - FOLD, 'h').L(268, 0)
-    g.bar(96, 484, TF)
+    g.S(500, ASC - 38).L(278 + FOLD, ASC - 38).A(278, ASC - 38 - FOLD, 'h').L(278, 0)
+    g.bar(100, 490, TF)
 
 @glyph('k')
 def _k(g):
