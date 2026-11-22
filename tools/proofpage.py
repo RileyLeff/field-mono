@@ -41,9 +41,9 @@ SETS = [
 ]
 # Open comparisons: (title, note, sample, [(label, {char in the sample: candidate glyph})]). The first option is the font as it is.
 OPEN = [
-    ('Capital Q', 'The bowl is shorter than O and U, and the tail runs under all of it like an underline. A keeps the Q above the baseline. B gives the bowl full height and lets the tail drop.',
+    ('Capital Q', 'The bowl now matches O, and the tail hangs from the bottom edge and folds right below the baseline, without rising into the bowl. A starts the tail at the middle. B is the previous Q.',
      'LIQUOR JUGS QUOTE IQ EQ Query',
-     [('now', {}), ('A tail right', {'Q': '\ue020'}), ('B full bowl, tail drops', {'Q': '\ue021'}), ('C between', {'Q': '\ue022'})]),
+     [('now', {}), ('A tail from middle', {'Q': '\ue020'}), ('B previous, raised', {'Q': '\ue021'})]),
     ('Question mark', 'The curved one is back in the font. Kink bends the way the braces do. Fold is the one you turned down, kept for reference.',
      'why? ok?! is_ok()?; a ? b : c',
      [('now, curved', {}), ('A kink', {'?': '\ue031'}), ('B fold', {'?': '\ue030'})]),
