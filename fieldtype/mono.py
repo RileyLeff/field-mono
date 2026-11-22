@@ -344,7 +344,7 @@ def _three(g):
 @glyph('4')
 def _four(g):
     g.stem(404, 0, CAP); g.bar(62, 540, 208)
-    rgt(bot(top(g.line(376, CAP, 86, 215, ext=60), CAP), 170), 446)
+    lft(rgt(bot(top(g.line(376, CAP, 104, 215, ext=60), CAP), 170), 446), 62)
 
 @glyph('5')
 def _five(g):
@@ -460,7 +460,7 @@ def _bslash(g):
 def _pipe(g): g.stem(300, -140, 800)
 
 @glyph('-')
-def _hyphen(g): g.bar(112, 488, 310, wt=1.08)
+def _hyphen(g): g.bar(112, 488, 310)
 
 @glyph('_')
 def _under(g): g.bar(40, 560, -110)
@@ -475,7 +475,7 @@ def _equal(g):
 
 @glyph('*')
 def _aster(g):
-    g.S(300, 250, wt=0.85).L(300, 570); g.S(161, 330, wt=0.85).L(439, 490); g.S(161, 490, wt=0.85).L(439, 330)
+    g.S(300, 170, wt=0.85).L(300, 490); g.S(161, 250, wt=0.85).L(439, 410); g.S(161, 410, wt=0.85).L(439, 250)
 
 @glyph('#')
 def _hash(g):
