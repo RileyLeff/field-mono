@@ -41,9 +41,12 @@ SETS = [
 ]
 # Open comparisons: (title, note, sample, [(label, {char in the sample: candidate glyph})]). The first option is the font as it is.
 OPEN = [
-    ('Comma and semicolon tail', 'The current tail is about half the width of the dot. A is my pick.',
-     'let (a, b) = (1, 2); foo(x, y); [0; 4];',
-     [('now', {}), ('A thick', {',': '\ue010', ';': '\ue013'}), ('B block', {',': '\ue011', ';': '\ue014'}), ('C fold', {',': '\ue012', ';': '\ue015'})]),
+    ('Capital Q', 'The bowl is shorter than O and U, and the tail runs under all of it like an underline. A keeps the Q above the baseline. B gives the bowl full height and lets the tail drop.',
+     'LIQUOR JUGS QUOTE IQ EQ Query',
+     [('now', {}), ('A tail right', {'Q': '\ue020'}), ('B full bowl, tail drops', {'Q': '\ue021'}), ('C between', {'Q': '\ue022'})]),
+    ('Question mark', 'The curved one is back in the font. Kink bends the way the braces do. Fold is the one you turned down, kept for reference.',
+     'why? ok?! is_ok()?; a ? b : c',
+     [('now, curved', {}), ('A kink', {'?': '\ue031'}), ('B fold', {'?': '\ue030'})]),
 ]
 def open_html():
     out = []
