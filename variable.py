@@ -94,9 +94,9 @@ def _apart(a, b):
 
 # ---------------------------------------------------------------- one master's outline, as contours of segments
 
-def contours(ch, dx):
+def contours(ch, dx, sl=0):
     """The glyph as the static build draws it at the current weight: a list of closed contours, each a list of
-    ('L', p0, p1) and ('C', p0, c1, c2, p3) segments."""
+    ('L', p0, p1) and ('C', p0, c1, c2, p3) segments. sl slants it (the italic), pivoting at half x-height."""
     rec = RecordingPen()
     build._draw(ch, rec, mono.P.XS)
     out, cur, start, pos = [], None, None, None
@@ -113,7 +113,7 @@ def contours(ch, dx):
             out.append(cur)
     clean = []
     for c in out:
-        c = [tuple([s[0]] + [(p[0] + dx, p[1]) for p in s[1:]]) for s in c]
+        c = [tuple([s[0]] + [(p[0] + dx + sl * (p[1] - mono.P.XH / 2), p[1]) for p in s[1:]]) for s in c]
         # drop the specks pathops leaves behind, closing the gap by moving the next segment's start back
         keep = []
         for s in c:
@@ -450,12 +450,14 @@ def _glyph(conts):
     return pen.glyph(dropImpliedOnCurves=False)
 
 
-def _master(glyphs, adv, family, wght):
+def _master(glyphs, adv, family, wght, italic=False):
     P = mono.P
     names = ['.notdef'] + [_name(ch) for ch in sorted(glyphs)]
     dx = (adv - P.W) / 2
+    sl = math.tan(math.radians(mono.SLANT)) if italic else 0
     box = lambda c: [[('L', p, q) for p, q in zip(c, c[1:] + c[:1])]]
-    nd = box([(60 + dx, 0), (540 + dx, 0), (540 + dx, 700), (60 + dx, 700)]) + box([(120 + dx, 60), (120 + dx, 640), (480 + dx, 640), (480 + dx, 60)])
+    sh = lambda c: [(x + dx + sl * (y - P.XH / 2), y) for x, y in c]
+    nd = box(sh([(60, 0), (540, 0), (540, 700), (60, 700)])) + box(sh([(120, 60), (120, 640), (480, 640), (480, 60)]))
     glyf = {'.notdef': _glyph(nd)}
     glyf.update({_name(ch): _glyph(g) for ch, g in glyphs.items()})
     fb = FontBuilder(1000, isTTF=True)
@@ -464,30 +466,34 @@ def _master(glyphs, adv, family, wght):
     fb.setupGlyf(glyf)
     fb.setupHorizontalMetrics({n: (adv, glyf[n].xMin if glyf[n].numberOfContours else 0) for n in names})
     fb.setupHorizontalHeader(ascent=960, descent=-260, lineGap=0)
-    fb.setupNameTable({'familyName': family, 'styleName': 'Regular'})
+    fb.setupNameTable({'familyName': family, 'styleName': 'Italic' if italic else 'Regular'})
     fb.setupOS2(sTypoAscender=960, sTypoDescender=-260, sTypoLineGap=0, usWinAscent=960, usWinDescent=260,
-                sxHeight=P.XH, sCapHeight=P.CAP, xAvgCharWidth=round(adv), usWeightClass=wght, fsSelection=0x40)
-    fb.setupPost(isFixedPitch=1, underlinePosition=-120, underlineThickness=round(mono.REG[1]))
+                sxHeight=P.XH, sCapHeight=P.CAP, xAvgCharWidth=round(adv), usWeightClass=wght, fsSelection=1 if italic else 0x40)
+    fb.font['head'].macStyle = 2 if italic else 0
+    fb.setupPost(isFixedPitch=1, italicAngle=-mono.SLANT if italic else 0, underlinePosition=-120, underlineThickness=round(mono.REG[1]))
     return fb.font
 
 
-def outlines():
-    """Every glyph at every master weight, in the engine's own structure: {ch: [contours at each master]}."""
+def outlines(italic=False):
+    """Every glyph at every master weight, in the engine's own structure: {ch: [contours at each master]}.
+    italic slants them and draws the italic letterforms (mono.ITALIC) in place of the upright ones."""
     P = mono.P
     dx = (P.ADV - P.W) / 2
-    out = {ch: [] for ch in mono.GLYPHS}
+    sl = math.tan(math.radians(mono.SLANT)) if italic else 0
+    swap = mono.ITALIC if italic else {}
+    out = {ch: [] for ch in mono.GLYPHS if ch not in mono.ALT}
     try:
         for w in MASTERS:
             mono.set_weight(*mono.weight(w))
-            for ch in mono.GLYPHS:
-                out[ch].append(contours(ch, dx))
+            for ch in out:
+                out[ch].append(contours(swap.get(ch, ch), dx, sl))
     finally:
         mono.set_weight(*mono.REG)
     return out
 
 
-def build_variable(family='Field Mono', verbose=True):
-    raw = outlines()
+def build_variable(family='Field Mono', verbose=True, italic=False):
+    raw = outlines(italic)
     glyphs, failed = [dict() for _ in MASTERS], {}
     for ch in sorted(raw):
         r = common(raw[ch])
@@ -504,18 +510,20 @@ def build_variable(family='Field Mono', verbose=True):
     axis = AxisDescriptor(); axis.name, axis.tag, axis.minimum, axis.default, axis.maximum = 'Weight', 'wght', MASTERS[0], 400, MASTERS[-1]
     doc.addAxis(axis)
     for k, w in enumerate(MASTERS):
-        s = SourceDescriptor(); s.font = _master(glyphs[k], mono.P.ADV, family, w); s.location = {'Weight': w}; s.name = 'master %d' % w
+        s = SourceDescriptor(); s.font = _master(glyphs[k], mono.P.ADV, family, w, italic); s.location = {'Weight': w}; s.name = 'master %d' % w
         doc.addSource(s)
     for name, w in mono.WEIGHTS.items():
+        if italic:
+            name = 'Italic' if name == 'Regular' else name + ' Italic'
         i = InstanceDescriptor(); i.familyName, i.styleName, i.location = family, name, {'Weight': w}
-        i.postScriptFontName = family.replace(' ', '') + '-' + name
+        i.postScriptFontName = family.replace(' ', '') + '-' + name.replace(' ', '')
         doc.addInstance(i)
     vf, _, _ = varLib.build(doc)
-    path = os.path.join(build.OUT, family.replace(' ', '') + '-Variable.ttf')
+    path = os.path.join(build.OUT, family.replace(' ', '') + ('-Italic' if italic else '') + '-Variable.ttf')
     os.makedirs(build.OUT, exist_ok=True)
     vf.save(path)
     return path
 
 
 if __name__ == '__main__':
-    print(build_variable())
+    print(build_variable()); print(build_variable(italic=True))
