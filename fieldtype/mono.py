@@ -492,12 +492,11 @@ def _amp(g):
     w, k = 0.93, 0.93
     hv, hh = P.V * w / 2, P.H * w / 2
     kb = 0.96
-    (g.S(474, 240, wt=w).L(474, 200).A(286, B, 'v', kb).A(98, 220, 'h', kb).L(98, 240)
+    (g.S(426, 240, wt=w).L(426, 200).A(262, B, 'v', kb).A(98, 220, 'h', kb).L(98, 240)
       .C((98, 290), (126, 314), (166, 340)).L(310, 433.6).C((350, 460), (366, 486), (366, 530))
-      .A(232, CT, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 462), (115, 447), (138, 420)).L(290, 242.6))
-    # the leg dies inside the bowl's bottom-right corner instead of sticking out past it
-    g.S(280, 254.3, wt=w).L(530, -37.5).clip(blob_contours(98 - hv + 6, B - hh + 6, 474 + hv - 6, 440 - B + hh - 6, kb))
-    g.matrix = (1, 0, 0, 1, 14, 0)  # centre the narrowed glyph in the cell
+      .A(232, CT, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 462), (116, 448.3), (138, 420)).L(495, -39)
+      .cut(-BIG, -BIG, BIG, B - hh))
+    g.matrix = (1, 0, 0, 1, 10, 0)  # centre the glyph in the cell
 
 @glyph('@')
 def _at(g):
