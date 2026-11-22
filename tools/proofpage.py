@@ -10,6 +10,10 @@ STEPS = [('Square', 0.87, 0.86, 460, '3.26'), ('C1.5', 0.735, 0.715, 463, '2.57'
 FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
                 % (n, enc(build.build('Field Mono ' + n.replace('.', 'p'), 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
 STEP_OPTS = ''.join("<option value='\"Field Mono %s\"' data-s='%s'>Field Mono %s, squareness %s</option>" % (n, n, n, sq) for n, *_, sq in STEPS)
+bold64 = enc(build.build(style='Bold', weight=build.mono.BOLD))
+FACES += ('@font-face { font-family: "Field Mono Bold"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
+          '@font-face { font-family: "Field Mono"; font-weight: 700; src: url(data:font/otf;base64,%s) format("opentype"); }\n' % (bold64, bold64))
+STEP_OPTS = "<option value='\"Field Mono Bold\"' data-s='Bold'>Field Mono Bold, first draft</option>" + STEP_OPTS
 b64 = enc(build.build())
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
