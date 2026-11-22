@@ -10,14 +10,10 @@ STEPS = [('Square', 0.87, 0.86, 460, '3.26'), ('C1.5', 0.735, 0.715, 463, '2.57'
 FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
                 % (n, enc(build.build('Field Mono ' + n.replace('.', 'p'), 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
 STEP_OPTS = ''.join("<option value='\"Field Mono %s\"' data-s='%s'>Field Mono %s, squareness %s</option>" % (n, n, n, sq) for n, *_, sq in STEPS)
-# Readability trials. Open: bowls narrowed from 466 to 454 and the open-top a. 610 and 620: the letters as they are in a
-# wider cell (SF Mono's is 618, the others sit in 600).
+# Readability trial, Open: bowls narrowed from 466 to 454 and the open-top a.
 FACES += '@font-face { font-family: "Field Mono Open"; src: url(data:font/otf;base64,%s) format("opentype"); }\n' % enc(
     build.build('Field Mono Open', 'Regular', xscale=454 / 444, swap={'a': '\ue022'}))
-FACES += ''.join('@font-face { font-family: "Field Mono %d"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
-                 % (w, enc(build.build('Field Mono %d' % w, 'Regular', advance=w))) for w in (610, 620))
-STEP_OPTS = (''.join("<option value='\"Field Mono %d\"' data-s='%d'>Field Mono, same letters in a %d cell</option>" % (w, w, w) for w in (610, 620))
-             + "<option value='\"Field Mono Open\"' data-s='Open'>Field Mono Open, slightly narrower letters and open a</option>") + STEP_OPTS
+STEP_OPTS = "<option value='\"Field Mono Open\"' data-s='Open'>Field Mono Open, slightly narrower letters and open a</option>" + STEP_OPTS
 b64 = enc(build.build())
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {

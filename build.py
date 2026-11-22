@@ -38,7 +38,7 @@ def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, sw
     P.K, P.KC = K or P.K, KC or P.KC
     P.KMIN = min(P.K, P.KC) if (K or KC) else 0
     try:
-        return _build(family, style, xscale, swap or {}, advance or P.W)
+        return _build(family, style, xscale, swap or {}, advance or P.ADV)
     finally:
         P.K, P.KC = saved; P.KMIN = 0
 

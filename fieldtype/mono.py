@@ -4,7 +4,8 @@ from .engine import Glyph, blob_contours
 
 
 class P:
-    W = 600        # advance
+    W = 600        # the cell the glyphs are drawn in, centred on x=300
+    ADV = 610      # advance: the built font sets each glyph centred in this wider cell, for looser spacing
     V = 84         # vertical stem weight
     H = 76         # horizontal stroke weight
     K = 0.69       # curve tension of lowercase centerlines: 0.55 is a circle, 1.0 is a box
