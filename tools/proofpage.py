@@ -10,10 +10,10 @@ STEPS = [('Square', 0.87, 0.86, 460, '3.26'), ('C1.5', 0.735, 0.715, 463, '2.57'
 FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
                 % (n, enc(build.build('Field Mono ' + n.replace('.', 'p'), 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
 STEP_OPTS = ''.join("<option value='\"Field Mono %s\"' data-s='%s'>Field Mono %s, squareness %s</option>" % (n, n, n, sq) for n, *_, sq in STEPS)
-bold64 = enc(build.build(style='Bold', weight=build.mono.BOLD))
-FACES += ('@font-face { font-family: "Field Mono Bold"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
-          '@font-face { font-family: "Field Mono"; font-weight: 700; src: url(data:font/otf;base64,%s) format("opentype"); }\n' % (bold64, bold64))
-STEP_OPTS = "<option value='\"Field Mono Bold\"' data-s='Bold'>Field Mono Bold, first draft</option>" + STEP_OPTS
+# Every weight of the family, as weights of one "Field Mono" face; the viewer's weight slider picks between them.
+FACES += ''.join('@font-face { font-family: "Field Mono"; font-weight: %d; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
+                 % (w, enc(build.build(style=n))) for n, w in build.mono.WEIGHTS.items() if w != 400)
+WNAMES = json.dumps({w: n for n, w in build.mono.WEIGHTS.items()})
 b64 = enc(build.build())
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
@@ -103,7 +103,7 @@ input[type=range] { width:min(260px,60vw); accent-color:var(--accent); }
 .bar label { color:var(--muted); } .bar fieldset label { color:var(--ink); display:flex; gap:5px; align-items:center; cursor:pointer; }
 select { font:500 13px var(--label); color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; padding:5px 8px; }
 input[type=radio] { accent-color:var(--accent); margin:0; }
-.vfont, .vfont pre { font-family:var(--vf,"Field Mono"),monospace; } #viewer pre, #viewer textarea { font-size:var(--vsz,16px); }
+.vfont, .vfont pre { font-family:var(--vf,"Field Mono"),monospace; } #viewer pre, #viewer textarea { font-size:var(--vsz,16px); font-weight:var(--vwt,400); }
 #viewer .missing { margin:8px 0 0; min-height:1em; } #vpre { white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:visible; line-height:1.45; background:var(--surface); border:1px solid var(--rule); padding:16px 18px; margin-top:18px; min-height:40vh; } section#viewer { margin-top:8px; } #viewer textarea { min-height:40vh; }
 textarea { width:100%; box-sizing:border-box; min-height:260px; margin-top:18px; padding:12px 14px; line-height:1.5; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; resize:vertical; }
 textarea:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -142,6 +142,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
       <option value='"IBM Plex Mono"' data-s="Plex">IBM Plex Mono</option>
     </select>
     <label for="vsz">size</label><input type="range" id="vsz" min="10" max="96" step="1" value="18"><output id="vszo" for="vsz">18px</output>
+    <label for="vwt">weight</label><input type="range" id="vwt" min="300" max="700" step="100" value="400"><output id="vwto" for="vwt">Regular</output>
     <label class="chk"><input type="checkbox" id="vhl" checked> syntax colors</label>
     <fieldset id="vsets"><legend>text</legend></fieldset>
   </div>
@@ -204,6 +205,8 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
     var apply = function () { miss.textContent = names.some(has) ? '' : names[0] + ' is not installed on this device, showing a fallback.'; };
     document.fonts && document.fonts.load ? document.fonts.load('16px ' + vf.value).then(apply, apply) : apply();
   }
+  var vw = document.getElementById('vwt'), vwo = document.getElementById('vwto'), WN = __WNAMES__;
+  function weight() { root.style.setProperty('--vwt', vw.value); vwo.textContent = WN[vw.value]; put('fm-weight', vw.value); }
   function size() { root.style.setProperty('--vsz', vs.value + 'px'); vo.textContent = vs.value + 'px'; put('fm-size', vs.value); }
   var SETS = __SETS__, box = document.getElementById('vsets');
   SETS.concat([['custom', 'custom', null]]).forEach(function (t) {
@@ -257,12 +260,14 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
     var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (d) { e.preventDefault(); pick(vf.selectedIndex + d); btns[vf.selectedIndex].focus(); }
   });
-  vs.addEventListener('input', size);
+  vs.addEventListener('input', size); vw.addEventListener('input', weight);
+  if (get('fm-weight')) vw.value = get('fm-weight');
+  weight();
   ta.addEventListener('input', function () { put('fm-text', ta.value); });
   pick(vf.selectedIndex); size(); set(get('fm-set') || 'glyphs');
 })();
 </script>
 """
 out = os.path.join(ROOT, 'build', 'field-mono-proof.html')
-open(out, 'w').write(HTML.replace('__B64__', b64).replace('__FACES__', FACES).replace('__STEP_OPTS__', STEP_OPTS).replace('__OPEN__', open_html()).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
+open(out, 'w').write(HTML.replace('__B64__', b64).replace('__FACES__', FACES).replace('__WNAMES__', WNAMES).replace('__STEP_OPTS__', STEP_OPTS).replace('__OPEN__', open_html()).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
 print(out, os.path.getsize(out))

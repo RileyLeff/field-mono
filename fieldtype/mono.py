@@ -58,6 +58,15 @@ def set_weight(v, h, xs):
     BT = (v - REG[0]) / (BOLD[0] - REG[0])      # 0 at regular, 1 at bold
 
 
+WEIGHTS = {'Light': 300, 'Regular': 400, 'Medium': 500, 'Semibold': 600, 'Bold': 700}
+
+
+def weight(wght):
+    """(V, H, XS) for a weight on the usual 100-900 scale, on the line through the regular (400) and the bold (700)."""
+    t = (wght - 400) / 300
+    return tuple(r + (b - r) * t for r, b in zip(REG, BOLD))
+
+
 def bw(reg, bold):
     """A value that differs between the weights, interpolated by the current weight."""
     return reg + (bold - reg) * BT
@@ -517,8 +526,9 @@ def _aster(g):
 
 @glyph('#')
 def _hash(g):
+    r = bw(1, 0.8)      # relief in the bold, to keep the middle open
     for d in (-112, 112):
-        g.stem(300 + d, 80, 600, wt=78 / P.V); g.bar(40, 560, 340 + d, wt=78 / P.H)
+        g.stem(300 + d, 80, 600, wt=r * 78 / REG[0]); g.bar(40, 560, 340 + d, wt=r * 78 / REG[1])
 
 @glyph('%')
 def _percent(g):

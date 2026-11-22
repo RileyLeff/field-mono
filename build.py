@@ -32,9 +32,9 @@ def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, sw
     """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings.
     swap maps characters to the candidate glyphs drawn in their place. advance sets a different cell width, with
     every glyph kept centred in it. hook sets the corner radius of the folded terminals of g, j, f, t, l.
-    weight is (V, H, XS) for another weight of the family."""
+    The style name picks the weight (mono.WEIGHTS); weight overrides it with (V, H, XS)."""
     P = mono.P
-    mono.set_weight(*(weight or mono.REG))
+    mono.set_weight(*(weight or mono.weight(mono.WEIGHTS.get(style, 400))))
     xscale = P.XS if xscale is None else xscale
     saved = (P.K, P.KC, P.HOOK)
     P.K, P.KC, P.HOOK = K or P.K, KC or P.KC, hook or P.HOOK
@@ -48,7 +48,7 @@ def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, sw
 def _build(family, style, xscale, swap, adv):
     P = mono.P
     dx = (adv - P.W) / 2
-    bold = style == 'Bold'
+    wght = mono.WEIGHTS.get(style, 400); bold = wght == 700
     names, cmap, charstrings = ['.notdef'], {}, {}
     pen = T2CharStringPen(adv, None)
     for c in ([(60, 0), (540, 0), (540, 700), (60, 700)], [(120, 60), (120, 640), (480, 640), (480, 60)]):
@@ -71,9 +71,9 @@ def _build(family, style, xscale, swap, adv):
     fb.setupNameTable({'familyName': family, 'styleName': style, 'psName': ps, 'fullName': family + ' ' + style})
     fb.setupOS2(sTypoAscender=960, sTypoDescender=-260, sTypoLineGap=0, usWinAscent=960, usWinDescent=260,
                 sxHeight=P.XH, sCapHeight=P.CAP, xAvgCharWidth=round(adv),
-                usWeightClass=700 if bold else 400, fsSelection=0x20 if bold else 0x40)
+                usWeightClass=wght, fsSelection=0x20 if bold else 0x40 if wght == 400 else 0)
     fb.font['head'].macStyle = 1 if bold else 0
-    fb.setupPost(isFixedPitch=1, underlinePosition=-120, underlineThickness=P.H)
+    fb.setupPost(isFixedPitch=1, underlinePosition=-120, underlineThickness=round(P.H))
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, ps + '.otf')
     fb.save(path)
@@ -81,5 +81,5 @@ def _build(family, style, xscale, swap, adv):
 
 
 if __name__ == '__main__':
-    print(build())
-    print(build(style='Bold', weight=mono.BOLD))
+    for style in mono.WEIGHTS:
+        print(build(style=style))
