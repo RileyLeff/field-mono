@@ -6,7 +6,8 @@ sys.path.insert(0, ROOT)
 import build
 
 WIDTHS = [('A', 444, 1.0), ('B', 460, 460 / 444), ('C', 476, 476 / 444)]
-SQUARE = [('1', 'current', 0.83, 0.80), ('2', 'squarer', 0.87, 0.86), ('3', 'squarest', 0.91, 0.91)]
+SQUARE = [('-1', 'roundest', 0.75, 0.72), ('0', 'rounder', 0.79, 0.76), ('1', 'current', 0.83, 0.80),
+          ('2', 'squarer', 0.87, 0.86), ('3', 'squarest', 0.91, 0.91)]
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
     pub fn sap_flux(&self, dt: f64, k: f64) -> Result<f64, Error> {
         if dt <= 0.0 { return Err(Error::Probe(0x1F)); }
@@ -20,18 +21,19 @@ faces, cells = [], []
 for sn, slabel, K, KC in SQUARE:
     for wn, wv, xs in WIDTHS:
         cid = wn + sn
-        path = build.build('Field Mono ' + cid, 'Regular', xscale=xs, K=K, KC=KC)
+        fam = cid.replace('-', 'm')
+        path = build.build('Field Mono ' + fam, 'Regular', xscale=xs, K=K, KC=KC)
         b64 = base64.b64encode(open(path, 'rb').read()).decode()
-        faces.append('@font-face { font-family: "F%s"; src: url(data:font/otf;base64,%s) format("opentype"); }' % (cid, b64))
+        faces.append('@font-face { font-family: "F%s"; src: url(data:font/otf;base64,%s) format("opentype"); }' % (fam, b64))
         cells.append('<div class="cell" style="font-family:\'F%s\',monospace"><p class="eyebrow"><b>%s</b> · bowl %d · %s</p>'
-                     '<div class="big">%s</div><pre>%s</pre></div>' % (cid, cid, wv, slabel, esc(BIG), esc(RUST)))
+                     '<div class="big">%s</div><pre>%s</pre></div>' % (fam, cid, wv, slabel, esc(BIG), esc(RUST)))
 build.build()  # leave the regular build in place
 
 HTML = r"""<title>Field Mono Grid</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: rows are squareness (1 current to 3 squarest), columns are bowl width (A current to C widest). */
+/* Layout: rows are squareness (-1 roundest to 3 squarest), columns are bowl width (A current to C widest). */
 __FACES__
 :root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C;
   --ui:"IBM Plex Sans",system-ui,sans-serif; --label:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sz:13px; }
@@ -56,8 +58,8 @@ input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 <header>
   <p class="eyebrow">Field type family · mono · proportions</p>
   <h1>Field Mono Grid</h1>
-  <p>Nine versions of the same font. Across: bowl width, from today's (A) to Commit Mono's (C). Down: squareness, from today's (1) to the level of the @ sign (3). A1 is the font as it stands.</p>
-  <p>The hand-tuned glyphs (&amp;, @, the tail of Q, the foot of a) do not follow the width setting yet, so judge the ordinary letters and the code, not those.</p>
+  <p>Fifteen versions of the same font. Across: bowl width, from today's (A) to Commit Mono's (C). Down: squareness, from two steps rounder than today (-1, 0), through today's (1), to the level of the @ sign (3). A1 is the font as it stands.</p>
+  <p>The hand-tuned glyphs (&amp;, @, Q, 8, $) keep their own squarer curves and do not follow the width setting yet, so judge the ordinary letters and the code, not those.</p>
   <div class="ctl"><label for="sz">code size</label><input type="range" id="sz" min="10" max="22" step="1" value="13"><output id="szo" for="sz">13px</output></div>
 </header>
 <div class="grid">
