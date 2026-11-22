@@ -280,8 +280,8 @@ def _P(g):
 
 @glyph('Q')
 def _Q(g):
-    g.ring(62, 128, 538, CAP + OV)
-    g.S(200, 160).L(200, BF + FOLD).A(200 + FOLD, BF, 'v').L(538, BF)
+    g.ring(62, -OV, 538, CAP + OV)
+    g.S(200, B).L(200, -106 + FOLD).A(200 + FOLD, -106, 'v').L(538, -106)
 
 @glyph('R')
 def _R(g):
@@ -535,24 +535,19 @@ def build_glyph(ch):
 # Candidates still being decided, at private-use code points so the proof page can show them side by side.
 # ALT maps each to the character it would replace, so the build treats it the same way.
 
-ALT = {c: 'Q' for c in '\ue020\ue021\ue022'}
+ALT = {c: 'Q' for c in '\ue020\ue021'}
 
 @glyph('\ue020')
-def _Q_right(g):
-    """Tail starts under the right half, so the bowl is not underlined."""
-    g.ring(62, 128, 538, CAP + OV)
-    g.S(330, 170).L(330, BF + FOLD).A(330 + FOLD, BF, 'v').L(548, BF)
+def _Q_mid(g):
+    """Tail hangs from the middle of the bowl instead of the left."""
+    g.ring(62, -OV, 538, CAP + OV)
+    g.S(300, B).L(300, -106 + FOLD).A(300 + FOLD, -106, 'v').L(538, -106)
 
 @glyph('\ue021')
-def _Q_drop(g):
-    """Full-height bowl like O; the tail folds below the baseline."""
-    g.ring(62, -OV, 538, CAP + OV)
-    g.S(300, 110).L(300, -110 + FOLD).A(300 + FOLD, -110, 'v').L(530, -110)
-
-@glyph('\ue022')
-def _Q_mid(g):
-    g.ring(62, 60, 538, CAP + OV)
-    g.S(300, 150).L(300, -72 + FOLD).A(300 + FOLD, -72, 'v').L(530, -72)
+def _Q_raised(g):
+    """The previous Q: a short bowl with the whole letter above the baseline."""
+    g.ring(62, 128, 538, CAP + OV)
+    g.S(200, 160).L(200, BF + FOLD).A(200 + FOLD, BF, 'v').L(538, BF)
 
 @glyph('\ue030')
 def _quest_fold(g):
