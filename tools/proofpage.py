@@ -6,9 +6,9 @@ sys.path.insert(0, ROOT)
 import build
 enc = lambda path: base64.b64encode(open(path, 'rb').read()).decode()
 # Steps from the font as it stands toward Commit Mono: rounder curves and slightly wider bowls. (name, K, KC, bowl width, squareness of o)
-STEPS = [('C1', 0.78, 0.76, 460, '2.74'), ('C2', 0.69, 0.67, 466, '2.37'), ('C3', 0.60, 0.58, 472, '2.07')]
+STEPS = [('C1', 0.78, 0.76, 460, '2.77'), ('C1.5', 0.735, 0.715, 463, '2.57'), ('C2', 0.69, 0.67, 466, '2.40'), ('C3', 0.60, 0.58, 472, '2.08')]
 FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
-                % (n, enc(build.build('Field Mono ' + n, 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
+                % (n, enc(build.build('Field Mono ' + n.replace('.', 'p'), 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
 STEP_OPTS = ''.join("<option value='\"Field Mono %s\"'>Field Mono %s · squareness %s</option>" % (n, n, sq) for n, *_, sq in STEPS)
 b64 = enc(build.build())
 
@@ -118,7 +118,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   <p class="eyebrow">Field type family · mono · draft 2</p>
   <h1>Field Mono Proof</h1>
   <p>All 95 ASCII characters, one weight. Pick a font, a size and a text. Fonts other than Field Mono and IBM Plex Mono are read from this device.</p>
-  <p>C1, C2 and C3 in the font menu are three steps from Field Mono as it stands toward Commit Mono: the same drawings with rounder curves and slightly wider bowls. C3 is as round as Commit.</p>
+  <p>C1, C1.5, C2 and C3 in the font menu are steps from Field Mono as it stands toward Commit Mono: the same drawings with rounder curves and slightly wider bowls. C3 is as round as Commit.</p>
   <p>Berkeley's trial font deliberately swaps a few characters (0 becomes O, / becomes \, * becomes #). That is the trial, not a bug here.</p>
 </header>
 
