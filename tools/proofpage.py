@@ -10,11 +10,11 @@ STEPS = [('Square', 0.87, 0.86, 460, '3.26'), ('C1.5', 0.735, 0.715, 463, '2.57'
 FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
                 % (n, enc(build.build('Field Mono ' + n.replace('.', 'p'), 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
 STEP_OPTS = ''.join("<option value='\"Field Mono %s\"' data-s='%s'>Field Mono %s, squareness %s</option>" % (n, n, n, sq) for n, *_, sq in STEPS)
-# Every weight of the family, as weights of one "Field Mono" face; the viewer's weight slider picks between them.
-FACES += ''.join('@font-face { font-family: "Field Mono"; font-weight: %d; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
-                 % (w, enc(build.build(style=n))) for n, w in build.mono.WEIGHTS.items() if w != 400)
+# Field Mono itself is embedded as the variable font; the viewer's weight slider runs along its weight axis.
 WNAMES = json.dumps({w: n for n, w in build.mono.WEIGHTS.items()})
-b64 = enc(build.build())
+build.build()
+import variable
+b64 = enc(variable.build_variable())
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
     pub fn sap_flux(&self, dt: f64, k: f64) -> Result<f64, Error> {
@@ -72,7 +72,7 @@ HTML = r"""<title>Field Mono Proof</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one column; each test is the same text set three times, ours first, so the eye can drop straight down. */
-@font-face { font-family: "Field Mono"; src: url(data:font/otf;base64,__B64__) format("opentype"); }
+@font-face { font-family: "Field Mono"; font-weight: 300 700; src: url(data:font/ttf;base64,__B64__) format("truetype"); }
 __FACES__
 :root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C; --no:#A63D2F; --hk:#7A3E9D; --hs:#2F6F3E; --hc:#7C8A83; --hn:#A5531B; --ht:#0F5E8C; --hf:#8A5A00;
   --ui:"IBM Plex Sans",system-ui,sans-serif; --label:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sz:13px; }
@@ -142,7 +142,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
       <option value='"IBM Plex Mono"' data-s="Plex">IBM Plex Mono</option>
     </select>
     <label for="vsz">size</label><input type="range" id="vsz" min="10" max="96" step="1" value="18"><output id="vszo" for="vsz">18px</output>
-    <label for="vwt">weight</label><input type="range" id="vwt" min="300" max="700" step="100" value="400"><output id="vwto" for="vwt">Regular</output>
+    <label for="vwt">weight</label><input type="range" id="vwt" min="300" max="700" step="10" value="400"><output id="vwto" for="vwt">Regular</output>
     <label class="chk"><input type="checkbox" id="vhl" checked> syntax colors</label>
     <fieldset id="vsets"><legend>text</legend></fieldset>
   </div>
@@ -206,7 +206,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
     document.fonts && document.fonts.load ? document.fonts.load('16px ' + vf.value).then(apply, apply) : apply();
   }
   var vw = document.getElementById('vwt'), vwo = document.getElementById('vwto'), WN = __WNAMES__;
-  function weight() { root.style.setProperty('--vwt', vw.value); vwo.textContent = WN[vw.value]; put('fm-weight', vw.value); }
+  function weight() { root.style.setProperty('--vwt', vw.value); vwo.textContent = vw.value + (WN[vw.value] ? ' ' + WN[vw.value] : ''); put('fm-weight', vw.value); }
   function size() { root.style.setProperty('--vsz', vs.value + 'px'); vo.textContent = vs.value + 'px'; put('fm-size', vs.value); }
   var SETS = __SETS__, box = document.getElementById('vsets');
   SETS.concat([['custom', 'custom', null]]).forEach(function (t) {
