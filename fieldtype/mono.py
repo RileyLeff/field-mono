@@ -1,0 +1,497 @@
+"""Field Mono: glyph skeletons. Every curve is a quarter turn with one shared tension (P.K)."""
+from .engine import Glyph
+
+
+class P:
+    W = 600        # advance
+    V = 84         # vertical stem weight
+    H = 76         # horizontal stroke weight
+    K = 0.80       # curve tension of centerlines: 0.55 is a circle, 1.0 is a box
+    XH = 520
+    CAP = 700
+    ASC = 740
+    DESC = -220
+    OV = 10        # overshoot of round shapes past flat ones
+
+
+GLYPHS = {}
+BIG = 3000
+
+
+def glyph(chars, wt=1.0):
+    def deco(fn):
+        for ch in chars:
+            GLYPHS[ch] = (fn, wt)
+        return fn
+    return deco
+
+
+def top(s, y): return s.cut(-BIG, y, BIG, BIG)
+def bot(s, y): return s.cut(-BIG, -BIG, BIG, y)
+def lft(s, x): return s.cut(-BIG, -BIG, x, BIG)
+def rgt(s, x): return s.cut(x, -BIG, BIG, BIG)
+def tb(s, y1, y0=0): return bot(top(s, y1), y0)
+
+
+XH, CAP, ASC, DESC, OV = P.XH, P.CAP, P.ASC, P.DESC, P.OV
+T, TF, B, BF, M = XH + OV - P.H / 2, XH - P.H / 2, P.H / 2 - OV, P.H / 2, XH / 2    # lowercase centerlines
+CT, CTF, CM = CAP + OV - P.H / 2, CAP - P.H / 2, CAP / 2                              # capital centerlines
+XL, XR = 134, 466          # lowercase stem centres
+CL, CR = 120, 480          # capital stem centres
+LB, RB = 78, 522           # outer edges of round lowercase
+
+
+# ---------------------------------------------------------------- lowercase
+
+def _bowl(g, xs, xfar, top_, bot_, w=0.75):
+    """Bowl attached to a stem at xs, bulging to xfar. Thins where it meets the stem."""
+    d = 1 if xfar > xs else -1
+    xm = xs + (xfar - xs) * 0.51
+    mid = (top_ + bot_) / 2
+    return (g.S(xs, top_ - 16, w=w).C((xs + 70 * d, top_ - 2), (xm - 60 * d, top_), (xm, top_), w=1)
+            .A(xfar, mid, 'h').A(xm, bot_, 'v').C((xm - 60 * d, bot_), (xs + 70 * d, bot_ + 2), (xs, bot_ + 16), w=w))
+
+
+def _arch(g, x0, x1, ybot=0, branch=350, drop=1.1):
+    """Shoulder from a stem at x0 over to a leg at x1."""
+    xm = x0 + (x1 - x0) * 0.53
+    yq = T - (x1 - xm) * drop
+    return g.S(x0, branch, w=0.55).C((x0, branch + 90), (xm - (xm - x0) * 0.6, T), (xm, T), w=1).A(x1, yq, 'h').L(x1, ybot)
+
+
+@glyph('o')
+def _o(g): g.ring(LB, -OV, RB, XH + OV)
+
+@glyph('c')
+def _c(g): g.ring(LB, -OV, RB, XH + OV).cut(300, 152, BIG, 368)
+
+@glyph('e')
+def _e(g):
+    g.ring(LB, -OV, RB, XH + OV).cut(300, 150, BIG, 230)
+    g.bar(120, 480, 268)
+
+@glyph('n')
+def _n(g):
+    g.stem(XL, 0, XH); _arch(g, XL, XR)
+
+@glyph('h')
+def _h(g):
+    g.stem(XL, 0, ASC); _arch(g, XL, XR)
+
+@glyph('u')
+def _u(g):
+    _n(g); g.rot180()
+
+@glyph('m', wt=0.9)
+def _m(g):
+    g.stem(104, 0, XH); g.stem(300, 0, XH - 40)
+    _arch(g, 104, 300, branch=370, drop=1.0); _arch(g, 300, 496, branch=370, drop=1.0)
+
+@glyph('r')
+def _r(g):
+    g.stem(196, 0, XH)
+    g.bar(96, 196, TF); g.bar(84, 340, BF)
+    g.S(196, 340, w=0.55).C((196, 430), (290, T), (368, T), w=1).A(498, 330, 'h').cut(300, -BIG, BIG, 385)
+
+@glyph('a')
+def _a(g):
+    g.S(XR, 0).L(XR, 330).A(300, T, 'v').A(134, 350, 'h').cut(-BIG, -BIG, 300, 382)
+    g.S(XR, 302, w=0.8).L(310, 302, w=1).A(120, 165, 'h').A(296, B, 'v').A(XR, 160, 'h', w=0.7)
+
+@glyph('b')
+def _b(g):
+    g.stem(XL, 0, ASC); _bowl(g, XL, 480, T, B)
+
+@glyph('d')
+def _d(g):
+    g.stem(XR, 0, ASC); _bowl(g, XR, 120, T, B)
+
+@glyph('p')
+def _p(g):
+    g.stem(XL, DESC, XH); _bowl(g, XL, 480, T, B)
+
+@glyph('q')
+def _q(g):
+    g.stem(XR, DESC, XH); _bowl(g, XR, 120, T, B)
+
+@glyph('g')
+def _g(g):
+    _bowl(g, XR, 120, T, B)
+    g.S(XR, XH).L(XR, -50).A(300, DESC + 38, 'v').A(130, -70, 'h').cut(-BIG, -112, 300, BIG)
+
+@glyph('s')
+def _s(g):
+    g.S(468, 384).A(300, T, 'v').A(134, 378, 'h').A(300, 262, 'v').A(472, 142, 'h').A(300, B, 'v').A(126, 136, 'h')
+
+@glyph('i')
+def _i(g):
+    g.stem(306, 0, XH); g.bar(140, 348, TF); g.bar(110, 510, BF)
+    g.blob(244, 622, 368, 746)
+
+@glyph('j')
+def _j(g):
+    g.S(356, XH).L(356, -50).A(214, DESC + 38, 'v').L(110, DESC + 38)
+    g.bar(176, 398, TF); g.blob(294, 622, 418, 746)
+
+@glyph('l')
+def _l(g):
+    g.S(270, ASC).L(270, 170).A(410, BF, 'v').L(505, BF)
+    g.bar(100, 312, ASC - 38)
+
+@glyph('t')
+def _t(g):
+    g.S(250, 680).L(250, 170).A(390, BF, 'v').L(500, BF)
+    g.bar(84, 480, TF)
+
+@glyph('f')
+def _f(g):
+    g.S(512, ASC - 38).L(420, ASC - 38).A(268, 560, 'h').L(268, 0)
+    g.bar(96, 484, TF)
+
+@glyph('k')
+def _k(g):
+    g.stem(XL, 0, ASC)
+    top(g.line(165, 232, 474, XH, ext=50), XH)
+    bot(top(g.line(268, 345, 494, 0, ext=50), 400), 0)
+
+@glyph('v')
+def _v(g):
+    tb(g.line(104, XH, 300, 0), XH); tb(g.line(496, XH, 300, 0), XH)
+
+@glyph('w', wt=0.86)
+def _w(g):
+    tb(g.line(62, XH, 180, 0), XH); tb(g.line(538, XH, 420, 0), XH)
+    tb(g.line(300, 420, 180, 0), 440); tb(g.line(300, 420, 420, 0), 440)
+
+@glyph('x')
+def _x(g):
+    tb(g.line(104, XH, 496, 0), XH); tb(g.line(496, XH, 104, 0), XH)
+
+@glyph('y')
+def _y(g):
+    tb(g.line(104, XH, 300, 0), XH)
+    tb(g.line(496, XH, 216, DESC), XH, DESC)
+
+@glyph('z')
+def _z(g):
+    g.bar(100, 500, TF); g.bar(92, 508, BF)
+    lft(rgt(tb(g.line(452, TF, 148, BF, ext=90), XH), 500), 92)
+
+
+# ---------------------------------------------------------------- capitals
+
+@glyph('A')
+def _A(g):
+    tb(g.line(300, CAP, 80, 0), CAP); tb(g.line(300, CAP, 520, 0), CAP)
+    g.bar(160, 440, 205)
+
+@glyph('B')
+def _B(g):
+    g.stem(CL, 0, CAP)
+    g.S(CL, CTF).L(296, CTF).A(454, 516, 'h').A(296, 372, 'v').L(CL, 372)
+    g.S(CL, 372).L(310, 372).A(486, 205, 'h').A(310, BF, 'v').L(CL, BF)
+
+@glyph('C')
+def _C(g): g.ring(64, -OV, 536, CAP + OV).cut(300, 205, BIG, 495)
+
+@glyph('D')
+def _D(g):
+    g.stem(CL, 0, CAP)
+    g.S(CL, CTF).L(250, CTF).A(484, CM, 'h').A(250, BF, 'v').L(CL, BF)
+
+@glyph('E')
+def _E(g):
+    g.stem(134, 0, CAP); g.bar(134, 512, CTF); g.bar(134, 468, CM + 8); g.bar(134, 512, BF)
+
+@glyph('F')
+def _F(g):
+    g.stem(144, 0, CAP); g.bar(144, 516, CTF); g.bar(144, 472, CM - 4)
+
+@glyph('G')
+def _G(g):
+    g.ring(64, -OV, 536, CAP + OV).cut(300, 345, BIG, 495)
+    g.bar(306, 500, 307)
+
+@glyph('H')
+def _H(g):
+    g.stem(CL, 0, CAP); g.stem(CR, 0, CAP); g.bar(CL, CR, CM)
+
+@glyph('I')
+def _I(g):
+    g.stem(300, 0, CAP); g.bar(112, 488, CTF); g.bar(112, 488, BF)
+
+@glyph('J')
+def _J(g):
+    g.S(414, CAP).L(414, 215).A(256, B, 'v').A(96, 200, 'h').cut(-BIG, 220, 256, BIG)
+    g.bar(196, 456, CTF)
+
+@glyph('K')
+def _K(g):
+    g.stem(CL, 0, CAP)
+    top(g.line(150, 300, 500, CAP, ext=50), CAP)
+    bot(top(g.line(272, 420, 516, 0, ext=50), 500), 0)
+
+@glyph('L')
+def _L(g):
+    g.stem(150, 0, CAP); g.bar(150, 516, BF)
+
+@glyph('M', wt=0.92)
+def _M(g):
+    g.stem(102, 0, CAP); g.stem(498, 0, CAP)
+    for x in (102, 498):
+        lft(rgt(bot(top(g.line(x, CAP, 300, 300, wt=0.94), CAP), 262), 537), 63)
+
+@glyph('N', wt=0.97)
+def _N(g):
+    g.stem(CL, 0, CAP); g.stem(CR, 0, CAP)
+    lft(rgt(tb(g.line(CL, CAP, CR, 0), CAP), 521), 79)
+
+@glyph('O')
+def _O(g): g.ring(62, -OV, 538, CAP + OV)
+
+@glyph('P')
+def _P(g):
+    g.stem(CL, 0, CAP)
+    g.S(CL, CTF).L(300, CTF).A(486, 490, 'h').A(300, 318, 'v').L(CL, 318)
+
+@glyph('Q')
+def _Q(g):
+    g.ring(62, -OV, 538, CAP + OV)
+    bot(g.line(318, 170, 486, -110, ext=40), -120)
+
+@glyph('R')
+def _R(g):
+    g.stem(CL, 0, CAP)
+    g.S(CL, CTF).L(296, CTF).A(480, 496, 'h').A(296, 330, 'v').L(CL, 330)
+    bot(top(g.line(292, 330, 508, 0, ext=50), 340), 0)
+
+@glyph('S')
+def _S(g):
+    g.S(484, 522).A(300, CT, 'v').A(110, 506, 'h').A(300, 356, 'v').A(494, 192, 'h').A(300, B, 'v').A(100, 172, 'h')
+
+@glyph('T')
+def _T(g):
+    g.stem(300, 0, CAP); g.bar(64, 536, CTF)
+
+@glyph('U')
+def _U(g):
+    g.S(CL, CAP).L(CL, 240).A(300, B, 'v').A(CR, 240, 'h').L(CR, CAP)
+
+@glyph('V')
+def _V(g):
+    tb(g.line(82, CAP, 300, 0), CAP); tb(g.line(518, CAP, 300, 0), CAP)
+
+@glyph('W', wt=0.86)
+def _W(g):
+    tb(g.line(50, CAP, 172, 0), CAP); tb(g.line(550, CAP, 428, 0), CAP)
+    tb(g.line(300, 500, 172, 0), 525); tb(g.line(300, 500, 428, 0), 525)
+
+@glyph('X')
+def _X(g):
+    tb(g.line(88, CAP, 512, 0), CAP); tb(g.line(512, CAP, 88, 0), CAP)
+
+@glyph('Y')
+def _Y(g):
+    g.stem(300, 0, 340)
+    for x in (84, 516):
+        bot(top(g.line(x, CAP, 300, 320, ext=50), CAP), 250)
+
+@glyph('Z')
+def _Z(g):
+    g.bar(92, 508, CTF); g.bar(84, 516, BF)
+    lft(rgt(tb(g.line(462, CTF, 138, BF, ext=90), CAP), 508), 84)
+
+
+# ---------------------------------------------------------------- figures
+
+@glyph('0')
+def _zero(g):
+    g.ring(78, -OV, 522, CAP + OV)
+    g.S(212, 178, wt=0.8).L(388, 522)
+
+@glyph('1')
+def _one(g):
+    g.stem(310, 0, CAP); g.bar(116, 504, BF)
+    rgt(top(g.line(318, 688, 130, 548, ext=60), CAP), 352)
+
+@glyph('2')
+def _two(g):
+    g.S(112, 524).A(300, CT, 'v').A(486, 506, 'h').C((486, 360), (124, 290), (124, 70))
+    g.bar(82, 512, BF)
+
+@glyph('3')
+def _three(g):
+    g.S(112, 540).A(300, CT, 'v').A(478, 522, 'h').A(312, 374, 'v').L(220, 374)
+    g.S(220, 374).L(312, 374).A(492, 200, 'h').A(300, B, 'v').A(100, 172, 'h')
+
+@glyph('4')
+def _four(g):
+    g.stem(404, 0, CAP); g.bar(62, 540, 208)
+    rgt(bot(top(g.line(376, CAP, 86, 215, ext=60), CAP), 170), 446)
+
+@glyph('5')
+def _five(g):
+    g.bar(150, 488, CTF); g.stem(150, 372, CAP)
+    g.S(150, 392, w=0.8).C((150, 438), (236, 458), (304, 458), w=1).A(494, 243, 'h').A(300, B, 'v').A(100, 168, 'h')
+
+@glyph('6')
+def _six(g):
+    g.ring(82, -OV, 518, 462)
+    g.S(124, 226).L(124, 440).A(312, CT, 'v').A(482, 545, 'h')
+
+@glyph('9')
+def _nine(g):
+    _six(g); g.rot180(300, CAP / 2)
+
+@glyph('7')
+def _seven(g):
+    g.bar(84, 516, CTF)
+    rgt(tb(g.line(472, CTF, 236, 0, ext=80), CAP), 516)
+
+@glyph('8')
+def _eight(g):
+    g.ring(102, 328, 498, CAP + OV); g.ring(80, -OV, 520, 404)
+
+
+# ---------------------------------------------------------------- punctuation
+
+DOT = (228, -6, 372, 138)
+
+def _dot(g, y=0, x=0): g.blob(DOT[0] + x, DOT[1] + y, DOT[2] + x, DOT[3] + y)
+
+@glyph('.')
+def _period(g): _dot(g)
+
+@glyph(',')
+def _comma(g):
+    _dot(g); bot(g.line(326, 50, 246, -150, wt=0.85, ext=30), -160)
+
+@glyph(':')
+def _colon(g):
+    _dot(g); _dot(g, 388)
+
+@glyph(';')
+def _semi(g):
+    _comma(g); _dot(g, 388)
+
+@glyph('!')
+def _excl(g):
+    g.stem(300, 232, CAP); _dot(g)
+
+@glyph('?')
+def _quest(g):
+    g.S(116, 540).A(300, CT, 'v').A(482, 520, 'h').C((482, 392), (300, 400), (300, 256)).L(300, 226)
+    _dot(g)
+
+@glyph("'")
+def _quote(g): g.stem(300, 470, ASC + 20, wt=1.1)
+
+@glyph('"')
+def _dquote(g):
+    g.stem(206, 470, ASC + 20); g.stem(394, 470, ASC + 20)
+
+@glyph('`')
+def _grave(g): g.S(214, 762).L(350, 610)
+
+@glyph('(')
+def _lparen(g): g.S(420, 800).C((232, 640), (232, 20), (420, -140))
+
+@glyph(')')
+def _rparen(g):
+    _lparen(g); g.mirror()
+
+@glyph('[')
+def _lbrack(g):
+    g.stem(236, -140, 800); g.bar(236, 440, 800 - 38); g.bar(236, 440, -140 + 38)
+
+@glyph(']')
+def _rbrack(g):
+    _lbrack(g); g.mirror()
+
+@glyph('{')
+def _lbrace(g):
+    g.S(452, 762).L(408, 762).A(316, 672, 'h').L(316, 418).A(170, 330, 'v')
+    g.S(170, 330).A(316, 242, 'h').L(316, -12).A(408, -102, 'v').L(452, -102)
+
+@glyph('}')
+def _rbrace(g):
+    _lbrace(g); g.mirror()
+
+@glyph('<')
+def _less(g):
+    lft(rgt(g.line(484, 580, 116, 310), 520), 86); lft(rgt(g.line(484, 40, 116, 310), 520), 86)
+
+@glyph('>')
+def _greater(g):
+    _less(g); g.mirror()
+
+@glyph('/')
+def _slash(g): bot(top(g.line(128, -120, 472, 780), 780), -120)
+
+@glyph('\\')
+def _bslash(g):
+    _slash(g); g.mirror()
+
+@glyph('|')
+def _pipe(g): g.stem(300, -140, 800)
+
+@glyph('-')
+def _hyphen(g): g.bar(112, 488, 310, wt=1.08)
+
+@glyph('_')
+def _under(g): g.bar(40, 560, -110)
+
+@glyph('+')
+def _plus(g):
+    g.bar(96, 504, 310); g.stem(300, 106, 514)
+
+@glyph('=')
+def _equal(g):
+    g.bar(96, 504, 412); g.bar(96, 504, 208)
+
+@glyph('*')
+def _aster(g):
+    g.S(300, 250, wt=0.85).L(300, 570); g.S(161, 330, wt=0.85).L(439, 490); g.S(161, 490, wt=0.85).L(439, 330)
+
+@glyph('#')
+def _hash(g):
+    for x in (204, 396): g.stem(x, 10, 690, wt=0.85)
+    for y in (458, 242): g.bar(56, 544, y, wt=0.85)
+
+@glyph('%')
+def _percent(g):
+    g.ring(44, 400, 272, CAP + OV, wt=0.74); g.ring(328, -OV, 556, 300, wt=0.74)
+    tb(g.line(116, 0, 484, CAP, wt=0.74), CAP)
+
+@glyph('&')
+def _amp(g):
+    (g.S(524, 0, wt=0.95).L(206, 500).C((150, 590), (200, CT), (300, CT)).A(410, 574, 'h')
+      .C((410, 450), (100, 400), (100, 190)).A(280, B, 'v').C((410, B), (480, 170), (506, 340)))
+
+@glyph('@')
+def _at(g):
+    w = 0.8
+    g.ring(40, -150, 560, CAP + OV, wt=w).cut(300, -BIG, BIG, 104)
+    g.ring(186, 104, 436, 474, wt=w)
+    g.S(526, 300, wt=w).L(526, 204).A(452, 134, 'v').L(400, 134)
+
+@glyph('$')
+def _dollar(g):
+    _S(g); g.stem(300, -100, 800, wt=0.72)
+
+@glyph('^')
+def _caret(g):
+    for x in (146, 454): bot(top(g.line(x, 420, 300, 716), 716), 410)
+
+@glyph('~')
+def _tilde(g): g.S(92, 262).C((150, 396), (246, 396), (300, 306)).C((354, 216), (450, 216), (508, 350))
+
+@glyph(' ')
+def _space(g): pass
+
+
+def build_glyph(ch):
+    fn, wt = GLYPHS[ch]
+    g = Glyph(P, wt)
+    fn(g)
+    return g
