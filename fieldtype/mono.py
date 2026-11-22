@@ -74,7 +74,7 @@ def _bowl(g, xs, xfar, top_, bot_, w=0.58, deep=None):
             .A(xfar, mid, 'h').A(xm, bot_, 'v').C((xm - hx, bot_), (xs, bot_ + brb * 0.3), (xs, bot_ + brb), w=wb))
 
 
-FOLD = 62   # radius of the tight corner where a stem folds into a flat terminal (Q, g, j, f, t, l, ?)
+FOLD = 62   # radius of the tight corner where a stem folds into a flat terminal (Q, g, j, f, t, l)
 
 def _arch(g, x0, x1, ybot=0, branch=350, drop=1.1):
     """Shoulder from a stem at x0 over to a leg at x1."""
@@ -405,8 +405,7 @@ def _excl(g):
 
 @glyph('?')
 def _quest(g):
-    (g.S(116, 540).A(300, CT, 'v').A(482, 540, 'h').L(482, 400 + FOLD).A(482 - FOLD, 400, 'v')
-      .L(300 + FOLD, 400).A(300, 400 - FOLD, 'h').L(300, 232))
+    g.S(116, 540).A(300, CT, 'v').A(482, 520, 'h').C((482, 392), (300, 400), (300, 256)).L(300, 232)
     _dot(g)
 
 @glyph("'")
@@ -536,17 +535,32 @@ def build_glyph(ch):
 # Candidates still being decided, at private-use code points so the proof page can show them side by side.
 # ALT maps each to the character it would replace, so the build treats it the same way.
 
-ALT = {'\ue010': ',', '\ue011': ',', '\ue012': ',', '\ue013': ';', '\ue014': ';', '\ue015': ';'}
+ALT = {c: 'Q' for c in '\ue020\ue021\ue022'}
 
-def _comma_thick(g):
-    _dot(g); bot(g.line(318, 40, 262, -150, wt=1.35, ext=30), -160).cut(372, -BIG, BIG, BIG)
+@glyph('\ue020')
+def _Q_right(g):
+    """Tail starts under the right half, so the bowl is not underlined."""
+    g.ring(62, 128, 538, CAP + OV)
+    g.S(330, 170).L(330, BF + FOLD).A(330 + FOLD, BF, 'v').L(548, BF)
 
-def _comma_block(g):
-    _dot(g); g.rect(290, -150, 372, 40)
+@glyph('\ue021')
+def _Q_drop(g):
+    """Full-height bowl like O; the tail folds below the baseline."""
+    g.ring(62, -OV, 538, CAP + OV)
+    g.S(300, 110).L(300, -110 + FOLD).A(300 + FOLD, -110, 'v').L(530, -110)
 
-def _comma_fold(g):
-    _dot(g); g.S(331, 60).L(331, -90).A(261, -122, 'v').L(240, -122)
+@glyph('\ue022')
+def _Q_mid(g):
+    g.ring(62, 60, 538, CAP + OV)
+    g.S(300, 150).L(300, -72 + FOLD).A(300 + FOLD, -72, 'v').L(530, -72)
 
-for _i, _f in enumerate((_comma_thick, _comma_block, _comma_fold)):
-    glyph(chr(0xE010 + _i))(_f)
-    glyph(chr(0xE013 + _i))(lambda g, _f=_f: (_f(g), _dot(g, 388)))
+@glyph('\ue030')
+def _quest_fold(g):
+    (g.S(116, 540).A(300, CT, 'v').A(482, 540, 'h').L(482, 400 + FOLD).A(482 - FOLD, 400, 'v')
+      .L(300 + FOLD, 400).A(300, 400 - FOLD, 'h').L(300, 232))
+    _dot(g)
+
+@glyph('\ue031')
+def _quest_kink(g):
+    g.S(116, 540).A(300, CT, 'v').A(482, 540, 'h').L(482, 500).C((482, 450), (460, 430), (420, 404)).L(340, 352).C((312, 334), (300, 316), (300, 280)).L(300, 232)
+    _dot(g)
