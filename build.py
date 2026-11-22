@@ -28,19 +28,19 @@ def _draw(ch, pen, xscale):
         P.V = v
 
 
-def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None):
+def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None, hook=None):
     """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings.
     swap maps characters to the candidate glyphs drawn in their place. advance sets a different cell width, with
-    every glyph kept centred in it."""
+    every glyph kept centred in it. hook sets the corner radius of the folded terminals of g, j, f, t, l."""
     P = mono.P
     xscale = P.XS if xscale is None else xscale
-    saved = (P.K, P.KC)
-    P.K, P.KC = K or P.K, KC or P.KC
+    saved = (P.K, P.KC, P.HOOK)
+    P.K, P.KC, P.HOOK = K or P.K, KC or P.KC, hook or P.HOOK
     P.KMIN = min(P.K, P.KC) if (K or KC) else 0
     try:
         return _build(family, style, xscale, swap or {}, advance or P.ADV)
     finally:
-        P.K, P.KC = saved; P.KMIN = 0
+        P.K, P.KC, P.HOOK = saved; P.KMIN = 0
 
 
 def _build(family, style, xscale, swap, adv):

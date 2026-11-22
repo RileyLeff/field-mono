@@ -12,6 +12,7 @@ class P:
     KC = 0.67      # the same for capitals and figures, whose larger bowls need less
     XS = 466 / 444 # letters and figures are drawn on a 444 bowl and widened to 466 at build time, stems kept at V
     # @ and & are the one deliberate exception: they carry their own squarer tensions (0.92-0.96).
+    HOOK = 62      # radius of the corner where g, j, f, t, l fold into their flat terminals
     XH = 520
     CAP = 700
     ASC = 740
@@ -75,7 +76,7 @@ def _bowl(g, xs, xfar, top_, bot_, w=0.58, deep=None):
             .A(xfar, mid, 'h').A(xm, bot_, 'v').C((xm - hx, bot_), (xs, bot_ + brb * 0.3), (xs, bot_ + brb), w=wb))
 
 
-FOLD = 62   # radius of the tight corner where a stem folds into a flat terminal (Q, g, j, f, t, l, ?)
+FOLD = 62   # radius of the tight corner where a stem folds into a flat terminal (Q, ?). g, j, f, t, l use P.HOOK.
 
 def _arch(g, x0, x1, ybot=0, branch=350, drop=1.1):
     """Shoulder from a stem at x0 over to a leg at x1."""
@@ -142,7 +143,7 @@ def _q(g):
 @glyph('g')
 def _g(g):
     _bowl(g, XR, 120, T, B)
-    g.S(XR, XH).L(XR, DESC + 38 + FOLD).A(XR - FOLD, DESC + 38, 'v').L(140, DESC + 38)
+    g.S(XR, XH).L(XR, DESC + 38 + P.HOOK).A(XR - P.HOOK, DESC + 38, 'v').L(140, DESC + 38)
 
 @glyph('s')
 def _s(g):
@@ -155,22 +156,22 @@ def _i(g):
 
 @glyph('j')
 def _j(g):
-    g.S(366, XH).L(366, DESC + 38 + FOLD).A(366 - FOLD, DESC + 38, 'v').L(116, DESC + 38)
+    g.S(366, XH).L(366, DESC + 38 + P.HOOK).A(366 - P.HOOK, DESC + 38, 'v').L(116, DESC + 38)
     g.bar(176, 408, TF); g.blob(304, 622, 428, 746)
 
 @glyph('l')
 def _l(g):
-    g.S(270, ASC).L(270, BF + FOLD).A(270 + FOLD, BF, 'v').L(505, BF)
+    g.S(270, ASC).L(270, BF + P.HOOK).A(270 + P.HOOK, BF, 'v').L(505, BF)
     g.bar(100, 312, ASC - 38)
 
 @glyph('t')
 def _t(g):
-    g.S(250, 680).L(250, BF + FOLD).A(250 + FOLD, BF, 'v').L(500, BF)
+    g.S(250, 680).L(250, BF + P.HOOK).A(250 + P.HOOK, BF, 'v').L(500, BF)
     g.bar(84, 480, TF)
 
 @glyph('f')
 def _f(g):
-    g.S(500, ASC - 38).L(278 + FOLD, ASC - 38).A(278, ASC - 38 - FOLD, 'h').L(278, 0)
+    g.S(500, ASC - 38).L(278 + P.HOOK, ASC - 38).A(278, ASC - 38 - P.HOOK, 'h').L(278, 0)
     g.bar(100, 490, TF)
 
 @glyph('k')
