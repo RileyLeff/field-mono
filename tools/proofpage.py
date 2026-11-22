@@ -9,7 +9,7 @@ enc = lambda path: base64.b64encode(open(path, 'rb').read()).decode()
 STEPS = [('C1', 0.78, 0.76, 460, '2.77'), ('C1.5', 0.735, 0.715, 463, '2.57'), ('C2', 0.69, 0.67, 466, '2.40'), ('C3', 0.60, 0.58, 472, '2.08')]
 FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
                 % (n, enc(build.build('Field Mono ' + n.replace('.', 'p'), 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
-STEP_OPTS = ''.join("<option value='\"Field Mono %s\"'>Field Mono %s · squareness %s</option>" % (n, n, sq) for n, *_, sq in STEPS)
+STEP_OPTS = ''.join("<option value='\"Field Mono %s\"' data-s='%s'>Field Mono %s, squareness %s</option>" % (n, n, n, sq) for n, *_, sq in STEPS)
 b64 = enc(build.build())
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
@@ -112,6 +112,10 @@ th, td { text-align:right; padding:6px 12px; border-bottom:1px solid var(--rule)
 th:first-child, td:first-child { text-align:left; } th { color:var(--muted); font-weight:500; } tr.ours td { color:var(--accent); font-weight:500; }
 h3 { font:600 17px/1.3 var(--ui); margin:28px 0 4px; } .open .g { font-size:clamp(72px,12vw,120px); line-height:1.15; } .open pre { white-space:pre-wrap; overflow-wrap:anywhere; } .open .c1 { font-size:22px; margin-top:10px; } .open .c2 { font-size:14px; margin-top:6px; }
 .hk { color:var(--hk); } .hs { color:var(--hs); } .hc { color:var(--hc); } .hn { color:var(--hn); } .ht { color:var(--ht); } .hf { color:var(--hf); }
+.seg { display:flex; flex-wrap:wrap; flex-basis:100%; gap:4px; align-items:center; } .seg .lg { color:var(--muted); margin-right:8px; }
+.seg button { font:500 12px var(--label); color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; padding:5px 9px; cursor:pointer; }
+.seg button:hover { border-color:var(--muted); } .seg button[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.seg button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .bar .chk { display:flex; gap:5px; align-items:center; color:var(--ink); cursor:pointer; } input[type=checkbox] { accent-color:var(--accent); margin:0; }
 ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6px; }
 </style>
@@ -119,22 +123,22 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
 <header>
   <p class="eyebrow">Field type family · mono · draft 2</p>
   <h1>Field Mono Proof</h1>
-  <p>All 95 ASCII characters, one weight. Pick a font, a size and a text. Fonts other than Field Mono and IBM Plex Mono are read from this device.</p>
+  <p>All 95 ASCII characters, one weight. Pick a font, a size and a text. With a font button focused, the left and right arrow keys flip between fonts. Fonts other than Field Mono and IBM Plex Mono are read from this device.</p>
   <p>C1, C1.5, C2 and C3 in the font menu are steps from Field Mono as it stands toward Commit Mono: the same drawings with rounder curves and slightly wider bowls. C3 is as round as Commit.</p>
   <p>Berkeley's trial font deliberately swaps a few characters (0 becomes O, / becomes \, * becomes #). That is the trial, not a bug here.</p>
 </header>
 
 <section id="viewer">
   <div class="bar">
-    <label for="vfont">font</label>
-    <select id="vfont">
-      <option value='"Field Mono"'>Field Mono</option>
+    <div class="seg" id="vseg" role="group" aria-label="font"><span class="lg">font</span></div>
+    <select id="vfont" hidden>
+      <option value='"Field Mono"' data-s="Field">Field Mono</option>
       __STEP_OPTS__
-      <option value='"Berkeley Mono Trial","Berkeley Mono"'>Berkeley Mono</option>
-      <option value='"CommitMono","Commit Mono"'>Commit Mono</option>
-      <option value='"Geist Mono"'>Geist Mono</option>
-      <option value='"SF Mono","SFMono-Regular"'>SF Mono</option>
-      <option value='"IBM Plex Mono"'>IBM Plex Mono</option>
+      <option value='"Berkeley Mono Trial","Berkeley Mono"' data-s="Berkeley">Berkeley Mono</option>
+      <option value='"CommitMono","Commit Mono"' data-s="Commit">Commit Mono</option>
+      <option value='"Geist Mono"' data-s="Geist">Geist Mono</option>
+      <option value='"SF Mono","SFMono-Regular"' data-s="SF">SF Mono</option>
+      <option value='"IBM Plex Mono"' data-s="Plex">IBM Plex Mono</option>
     </select>
     <label for="vsz">size</label><input type="range" id="vsz" min="10" max="96" step="1" value="18"><output id="vszo" for="vsz">18px</output>
     <label class="chk"><input type="checkbox" id="vhl" checked> syntax colors</label>
@@ -242,9 +246,19 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   if (i !== null && vf.options[i]) vf.selectedIndex = i;
   if (z) vs.value = z;
   if (c !== null) ta.value = c;
-  vf.addEventListener('change', font); vs.addEventListener('input', size);
+  var seg = document.getElementById('vseg'), btns = [];
+  function pick(n) { n = (n + vf.options.length) % vf.options.length; vf.selectedIndex = n; btns.forEach(function (b, j) { b.setAttribute('aria-pressed', j === n ? 'true' : 'false'); }); font(); }
+  [].forEach.call(vf.options, function (o, n) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = o.dataset.s; b.title = o.text;
+    b.addEventListener('click', function () { pick(n); }); seg.appendChild(b); btns.push(b);
+  });
+  seg.addEventListener('keydown', function (e) {
+    var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (d) { e.preventDefault(); pick(vf.selectedIndex + d); btns[vf.selectedIndex].focus(); }
+  });
+  vs.addEventListener('input', size);
   ta.addEventListener('input', function () { put('fm-text', ta.value); });
-  font(); size(); set(get('fm-set') || 'glyphs');
+  pick(vf.selectedIndex); size(); set(get('fm-set') || 'glyphs');
 })();
 </script>
 """
