@@ -241,6 +241,31 @@ class Glyph:
         self.shapes.append(r)
         return r
 
+    def poly(self, pts, wt=1.0):
+        """A polyline of straight strokes with sharp mitred corners."""
+        P = self.P
+        def side(sgn):
+            lines = []
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                d = _unit((x1 - x0, y1 - y0))
+                h = 0.5 * (P.H + (P.V - P.H) * d[1] * d[1]) * wt * self.wt * sgn
+                lines.append(((x0 - d[1] * h, y0 + d[0] * h), (x1 - d[1] * h, y1 + d[0] * h), d))
+            out = [lines[0][0]]
+            for (a0, a1, da), (b0, b1, db) in zip(lines, lines[1:]):
+                den = da[0] * db[1] - da[1] * db[0]
+                if abs(den) < 1e-9:
+                    out.append(a1)
+                else:
+                    t = ((b0[0] - a0[0]) * db[1] - (b0[1] - a0[1]) * db[0]) / den
+                    out.append((a0[0] + da[0] * t, a0[1] + da[1] * t))
+            out.append(lines[-1][1])
+            return out
+        l, r = side(1), side(-1)
+        c = l + r[::-1]
+        shape = Raw([[c[0]] + [('L', q) for q in c[1:]]])
+        self.shapes.append(shape)
+        return shape
+
     def rect(self, x0, y0, x1, y1):
         r = Raw([[(x0, y0), ('L', (x1, y0)), ('L', (x1, y1)), ('L', (x0, y1))]])
         self.shapes.append(r)

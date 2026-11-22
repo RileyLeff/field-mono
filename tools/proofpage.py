@@ -106,6 +106,8 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   <h2>Every character, large</h2>
   <p>Large sizes show the flaws. Point at any letter that looks wrong.</p>
   <div class="sheet">abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ 0123456789 .,:;!? '"` ()[]{}&lt;&gt; /\|-_+= *#%&amp;@$^~</div>
+  <p class="eyebrow">Braces: A is in the font now, B is the milder kink</p>
+  <div class="sheet">A  fn main() { [0; 4] }   B  fn main()  [0; 4] </div>
 </section>
 
 <section>

@@ -16,7 +16,7 @@ def build(family='Field Mono', style='Regular'):
         pen.moveTo(c[0]); [pen.lineTo(p) for p in c[1:]]; pen.closePath()
     charstrings['.notdef'] = pen.getCharString()
     for ch in sorted(mono.GLYPHS):
-        name = UV2AGL.get(ord(ch), 'uni%04X' % ord(ch))
+        name = UV2AGL.get(ord(ch), 'uni%04X' % ord(ch)) if ord(ch) < 0xE000 else 'uni%04X' % ord(ch)
         pen = T2CharStringPen(P.W, None, roundTolerance=0.5)
         mono.build_glyph(ch).path().draw(pen)
         charstrings[name] = pen.getCharString()

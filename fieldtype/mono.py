@@ -1,4 +1,5 @@
 """Field Mono: glyph skeletons. Every curve is a quarter turn with one shared tension (P.K)."""
+import math
 from .engine import Glyph, blob_contours
 
 
@@ -40,6 +41,19 @@ CT, CTF, CM = CAP + OV - P.H / 2, CAP - P.H / 2, CAP / 2                        
 XL, XR = 134, 466          # lowercase stem centres
 CL, CR = 120, 480          # capital stem centres
 LB, RB = 78, 522           # outer edges of round lowercase
+
+
+def _zdiag(g, x0, x1, ybot, ytop):
+    """Diagonal of z/Z: its upper edge leaves the bottom bar's left end, its lower edge meets the top bar's right end."""
+    dx, dy = x1 - x0, ytop - ybot
+    w = P.H + (P.V - P.H) * 0.55
+    for _ in range(4):
+        a = math.atan2(dy, dx) + math.asin(w * g.wt / math.hypot(dx, dy))
+        w = P.H + (P.V - P.H) * math.sin(a) ** 2
+    c, s_ = math.cos(a), math.sin(a)
+    h = w * g.wt / 2
+    p0, p1 = (x0 + s_ * h, ybot - c * h), (x1 - s_ * h, ytop + c * h)
+    return lft(rgt(g.line(p0[0], p0[1], p1[0], p1[1], ext=120), x1), x0)
 
 
 # ---------------------------------------------------------------- lowercase
@@ -97,8 +111,8 @@ def _r(g):
 @glyph('a')
 def _a(g):
     g.S(XR, 0).L(XR, 340).A(304, T, 'v').A(140, 356, 'h').cut(-BIG, -BIG, 304, 392)
-    (g.S(XR, 215, w=0.58).C((XR, 280), (372, 322), (296, 322), w=1).A(116, 172, 'h').A(288, B, 'v')
-      .C((372, B), (XR, 50), (XR, 132), w=0.58))
+    (g.S(XR, 215, w=0.58).C((XR, 280), (372, 322), (296, 322), w=1).A(116, 172, 'h').A(280, B, 'v')
+      .C((352, B), (404, 96), (XR - 24, 226), w=0.5))
 
 @glyph('b')
 def _b(g):
@@ -171,13 +185,13 @@ def _x(g):
 
 @glyph('y')
 def _y(g):
-    tb(g.line(104, XH, 300, 0), XH)
-    tb(g.line(496, XH, 216, DESC), XH, DESC)
+    g.S(XL, XH).L(XL, 200).A(292, B, 'v').C((372, B), (XR, 60), (XR, 150), w=0.58)
+    g.S(XR, XH).L(XR, DESC + 100).A(XR - 62, DESC + 38, 'v', k=0.9).L(120, DESC + 38)
 
 @glyph('z')
 def _z(g):
-    g.bar(100, 500, TF); g.bar(92, 508, BF)
-    lft(rgt(tb(g.line(452, TF, 148, BF, ext=90), XH), 500), 92)
+    g.bar(92, 508, TF); g.bar(92, 508, BF)
+    tb(_zdiag(g, 92, 508, P.H, XH - P.H), XH)
 
 
 # ---------------------------------------------------------------- capitals
@@ -259,7 +273,7 @@ def _P(g):
 @glyph('Q')
 def _Q(g):
     g.ring(62, -OV, 538, CAP + OV)
-    g.S(200, 30).L(200, -30).A(290, DESC + 110, 'v').L(538, DESC + 110)
+    g.S(200, 30).L(200, DESC + 170).A(256, DESC + 110, 'v', k=0.9).L(538, DESC + 110)
 
 @glyph('R')
 def _R(g):
@@ -300,8 +314,8 @@ def _Y(g):
 
 @glyph('Z')
 def _Z(g):
-    g.bar(92, 508, CTF); g.bar(84, 516, BF)
-    lft(rgt(tb(g.line(462, CTF, 138, BF, ext=90), CAP), 508), 84)
+    g.bar(84, 516, CTF); g.bar(84, 516, BF)
+    tb(_zdiag(g, 84, 516, P.H * g.wt, CAP - P.H * g.wt), CAP)
 
 
 # ---------------------------------------------------------------- figures
@@ -412,12 +426,19 @@ def _rbrack(g):
 
 @glyph('{')
 def _lbrace(g):
-    g.S(452, 762).L(408, 762).A(316, 672, 'h').L(316, 418).A(170, 330, 'v')
-    g.S(170, 330).A(316, 242, 'h').L(316, -12).A(408, -102, 'v').L(452, -102)
+    lft(g.poly([(456, 762), (322, 762), (296, 420), (160, 330), (296, 240), (322, -102), (456, -102)]), 150)
 
 @glyph('}')
 def _rbrace(g):
     _lbrace(g); g.mirror()
+
+@glyph('\ue000')
+def _lbrace_mild(g):
+    lft(g.poly([(456, 762), (310, 762), (310, 410), (190, 330), (310, 250), (310, -102), (456, -102)]), 176)
+
+@glyph('\ue001')
+def _rbrace_mild(g):
+    _lbrace_mild(g); g.mirror()
 
 @glyph('<')
 def _less(g):
@@ -457,8 +478,8 @@ def _aster(g):
 
 @glyph('#')
 def _hash(g):
-    for x in (204, 396): g.stem(x, 10, 690, wt=0.85)
-    for y in (458, 242): g.bar(56, 544, y, wt=0.85)
+    for d in (-98, 98):
+        g.stem(300 + d, 90, 530, wt=74 / P.V); g.bar(80, 520, 310 + d, wt=74 / P.H)
 
 @glyph('%')
 def _percent(g):
@@ -467,15 +488,15 @@ def _percent(g):
 
 @glyph('&')
 def _amp(g):
-    (g.S(524, 0, wt=0.95).L(206, 500).C((150, 590), (200, CT), (300, CT)).A(410, 574, 'h')
-      .C((410, 450), (100, 400), (100, 190)).A(280, B, 'v').C((410, B), (480, 170), (506, 340)))
+    bot(g.S(232, 432, wt=0.95).L(532, 0).extend(0, 60), 0)
+    (g.S(232, 432, wt=0.95).C((196, 484), (178, 510), (178, 560)).A(300, CT, 'v').A(422, 560, 'h')
+      .C((422, 440), (98, 420), (98, 200)).A(276, B, 'v').A(500, 250, 'h').L(500, 330))
 
 @glyph('@')
 def _at(g):
     w = 0.8
-    g.ring(40, -150, 560, CAP + OV, wt=w).cut(300, -BIG, BIG, 104)
-    g.ring(186, 104, 436, 474, wt=w)
-    g.S(526, 300, wt=w).L(526, 204).A(452, 134, 'v').L(400, 134)
+    g.ring(40, -140, 560, CAP + OV, wt=w, k=0.9).cut(440, -BIG, BIG, 291)
+    g.ring(188, 96, 560, 486, wt=w)
 
 @glyph('$')
 def _dollar(g):
@@ -486,7 +507,7 @@ def _caret(g):
     for x in (146, 454): bot(top(g.line(x, 420, 300, 716), 716), 410)
 
 @glyph('~')
-def _tilde(g): g.S(92, 262).C((150, 396), (246, 396), (300, 306)).C((354, 216), (450, 216), (508, 350))
+def _tilde(g): g.poly([(92, 356), (236, 356), (364, 264), (508, 264)])
 
 @glyph(' ')
 def _space(g): pass
