@@ -6,7 +6,8 @@ class P:
     W = 600        # advance
     V = 84         # vertical stem weight
     H = 76         # horizontal stroke weight
-    K = 0.80       # curve tension of centerlines: 0.55 is a circle, 1.0 is a box
+    K = 0.83       # curve tension of lowercase centerlines: 0.55 is a circle, 1.0 is a box
+    KC = 0.80      # the same for capitals and figures, whose larger bowls need less
     XH = 520
     CAP = 700
     ASC = 740
@@ -18,10 +19,10 @@ GLYPHS = {}
 BIG = 3000
 
 
-def glyph(chars, wt=1.0):
+def glyph(chars, wt=1.0, k=None):
     def deco(fn):
         for ch in chars:
-            GLYPHS[ch] = (fn, wt)
+            GLYPHS[ch] = (fn, wt, k)
         return fn
     return deco
 
@@ -89,9 +90,8 @@ def _m(g):
 
 @glyph('r')
 def _r(g):
-    g.stem(196, 0, XH)
-    g.bar(96, 196, TF); g.bar(84, 340, BF)
-    g.S(196, 340, w=0.55).C((196, 430), (290, T), (368, T), w=1).A(498, 330, 'h').cut(300, -BIG, BIG, 385)
+    g.stem(186, 0, XH)
+    g.S(186, 340, w=0.55).C((186, 430), (280, T), (362, T), w=1).A(500, 330, 'h').cut(300, -BIG, BIG, 382)
 
 @glyph('a')
 def _a(g):
@@ -117,7 +117,7 @@ def _q(g):
 @glyph('g')
 def _g(g):
     _bowl(g, XR, 120, T, B)
-    g.S(XR, XH).L(XR, -50).A(300, DESC + 38, 'v').A(130, -70, 'h').cut(-BIG, -112, 300, BIG)
+    g.S(XR, XH).L(XR, -40).A(296, DESC + 38, 'v').A(122, -30, 'h').cut(-BIG, -104, 296, BIG)
 
 @glyph('s')
 def _s(g):
@@ -151,8 +151,8 @@ def _f(g):
 @glyph('k')
 def _k(g):
     g.stem(XL, 0, ASC)
-    top(g.line(165, 232, 474, XH, ext=50), XH)
-    bot(top(g.line(268, 345, 494, 0, ext=50), 400), 0)
+    lft(top(g.line(165, 232, 474, XH, ext=50), XH), XL)
+    bot(g.line(262, 352, 494, 0, ext=(0, 50)), 0)
 
 @glyph('v')
 def _v(g):
@@ -228,8 +228,8 @@ def _J(g):
 @glyph('K')
 def _K(g):
     g.stem(CL, 0, CAP)
-    top(g.line(150, 300, 500, CAP, ext=50), CAP)
-    bot(top(g.line(272, 420, 516, 0, ext=50), 500), 0)
+    lft(top(g.line(150, 300, 500, CAP, ext=50), CAP), CL)
+    bot(g.line(266, 428, 516, 0, ext=(0, 50)), 0)
 
 @glyph('L')
 def _L(g):
@@ -239,7 +239,7 @@ def _L(g):
 def _M(g):
     g.stem(102, 0, CAP); g.stem(498, 0, CAP)
     for x in (102, 498):
-        lft(rgt(bot(top(g.line(x, CAP, 300, 300, wt=0.94), CAP), 262), 537), 63)
+        lft(rgt(bot(top(g.line(x, CAP, 300, 290, wt=0.94), CAP), 290), 537), 63)
 
 @glyph('N', wt=0.97)
 def _N(g):
@@ -263,7 +263,7 @@ def _Q(g):
 def _R(g):
     g.stem(CL, 0, CAP)
     g.S(CL, CTF).L(296, CTF).A(480, 496, 'h').A(296, 330, 'v').L(CL, 330)
-    bot(top(g.line(292, 330, 508, 0, ext=50), 340), 0)
+    bot(g.line(296, 322, 508, 0, ext=(0, 50)), 0)
 
 @glyph('S')
 def _S(g):
@@ -294,7 +294,7 @@ def _X(g):
 def _Y(g):
     g.stem(300, 0, 340)
     for x in (84, 516):
-        bot(top(g.line(x, CAP, 300, 320, ext=50), CAP), 250)
+        bot(top(g.line(x, CAP, 300, 300, ext=(60, 0)), CAP), 285)
 
 @glyph('Z')
 def _Z(g):
@@ -307,7 +307,7 @@ def _Z(g):
 @glyph('0')
 def _zero(g):
     g.ring(78, -OV, 522, CAP + OV)
-    g.S(212, 178, wt=0.8).L(388, 522)
+    g.S(196, 152, wt=0.86).L(404, 548)
 
 @glyph('1')
 def _one(g):
@@ -419,7 +419,7 @@ def _rbrace(g):
 
 @glyph('<')
 def _less(g):
-    lft(rgt(g.line(484, 580, 116, 310), 520), 86); lft(rgt(g.line(484, 40, 116, 310), 520), 86)
+    for y in (584, 36): lft(g.line(498, y, 112, 310, wt=1.04, ext=(0, 60)), 112)
 
 @glyph('>')
 def _greater(g):
@@ -491,7 +491,8 @@ def _space(g): pass
 
 
 def build_glyph(ch):
-    fn, wt = GLYPHS[ch]
+    fn, wt, k = GLYPHS[ch]
     g = Glyph(P, wt)
+    g.K = k or (P.KC if ch.isupper() or ch.isdigit() or ch in '$&?@' else P.K)
     fn(g)
     return g

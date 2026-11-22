@@ -114,7 +114,7 @@ class Stroke:
 
     def A(self, x, y, first, k=None, w=None, t=None):
         """Quarter turn to (x, y). first='h' leaves horizontally and arrives vertically; 'v' the reverse."""
-        k = self.g.P.K if k is None else k
+        k = self.g.K if k is None else k
         x0, y0 = self.pt
         if first == 'h':
             seg = ((x0, y0), (x0 + k * (x - x0), y0), (x, y - k * (y - y0)), (x, y))
@@ -200,6 +200,7 @@ def _path(contours):
 class Glyph:
     def __init__(self, P, wt=1.0):
         self.P, self.wt, self.shapes, self.matrix, self.width = P, wt, [], None, P.W
+        self.K = P.K
 
     def S(self, x, y, w=1.0, wt=1.0):
         s = Stroke(self, x, y, w, wt); self.shapes.append(s)
@@ -212,7 +213,8 @@ class Glyph:
         return self.S(x0, y, wt=wt).L(x1, y)
 
     def line(self, x0, y0, x1, y1, wt=1.0, ext=60):
-        return self.S(x0, y0, wt=wt).L(x1, y1).extend(ext, ext)
+        a, b = ext if isinstance(ext, tuple) else (ext, ext)
+        return self.S(x0, y0, wt=wt).L(x1, y1).extend(a, b)
 
     def ring(self, x0, y0, x1, y1, wt=1.0, k=None):
         """Closed bowl whose OUTER edge fills the box (x0, y0, x1, y1)."""
