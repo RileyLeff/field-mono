@@ -87,7 +87,7 @@ def _arch(g, x0, x1, ybot=0, branch=350, drop=1.1):
 def _o(g): g.ring(LB, -OV, RB, XH + OV)
 
 @glyph('c')
-def _c(g): g.ring(LB, -OV, RB, XH + OV).cut(300, 128, BIG, 392)
+def _c(g): g.ring(LB + 8, -OV, RB + 8, XH + OV).cut(308, 128, BIG, 392)
 
 @glyph('e')
 def _e(g):
@@ -216,7 +216,7 @@ def _B(g):
     g.S(CL, 372).L(310, 372).A(486, 205, 'h').A(310, BF, 'v').L(CL, BF)
 
 @glyph('C')
-def _C(g): g.ring(64, -OV, 536, CAP + OV).cut(300, 185, BIG, 515)
+def _C(g): g.ring(72, -OV, 544, CAP + OV).cut(308, 185, BIG, 515)
 
 @glyph('D')
 def _D(g):
@@ -225,11 +225,11 @@ def _D(g):
 
 @glyph('E')
 def _E(g):
-    g.stem(134, 0, CAP); g.bar(134, 512, CTF); g.bar(134, 468, CM + 8); g.bar(134, 512, BF)
+    g.stem(148, 0, CAP); g.bar(148, 516, CTF); g.bar(148, 474, CM + 8); g.bar(148, 516, BF)
 
 @glyph('F')
 def _F(g):
-    g.stem(144, 0, CAP); g.bar(144, 516, CTF); g.bar(144, 472, CM - 4)
+    g.stem(156, 0, CAP); g.bar(156, 520, CTF); g.bar(156, 478, CM - 4)
 
 @glyph('G')
 def _G(g):
@@ -257,7 +257,7 @@ def _K(g):
 
 @glyph('L')
 def _L(g):
-    g.stem(150, 0, CAP); g.bar(150, 516, BF)
+    g.stem(162, 0, CAP); g.bar(162, 520, BF)
 
 @glyph('M', wt=0.97)
 def _M(g):
@@ -275,8 +275,8 @@ def _O(g): g.ring(62, -OV, 538, CAP + OV)
 
 @glyph('P')
 def _P(g):
-    g.stem(CL, 0, CAP)
-    g.S(CL, CTF).L(300, CTF).A(486, 490, 'h').A(300, 318, 'v').L(CL, 318)
+    g.stem(136, 0, CAP)
+    g.S(136, CTF).L(306, CTF).A(492, 490, 'h').A(306, 318, 'v').L(136, 318)
 
 @glyph('Q')
 def _Q(g):
