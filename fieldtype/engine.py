@@ -140,6 +140,11 @@ class Stroke:
         self.cuts.append(list(pts))
         return self
 
+    def clip(self, contours):
+        """Keep only the part of this stroke that lies inside the given contours."""
+        self.clips = getattr(self, 'clips', []) + [contours]
+        return self
+
     def contours(self):
         P = self.g.P
         segs, ws = list(self.segs), list(self.ws)
@@ -197,6 +202,14 @@ def _path(contours):
     return p
 
 
+def blob_contours(x0, y0, x1, y1, k=0.86):
+    """A filled superellipse-like shape filling the box."""
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    a, b = (x1 - x0) / 2 * k, (y1 - y0) / 2 * k
+    return [[(cx, y1), ('C', (cx + a, y1), (x1, cy + b), (x1, cy)), ('C', (x1, cy - b), (cx + a, y0), (cx, y0)),
+             ('C', (cx - a, y0), (x0, cy - b), (x0, cy)), ('C', (x0, cy + b), (cx - a, y1), (cx, y1))]]
+
+
 class Glyph:
     def __init__(self, P, wt=1.0):
         self.P, self.wt, self.shapes, self.matrix, self.width = P, wt, [], None, P.W
@@ -224,10 +237,7 @@ class Glyph:
         return self.S(cx, t, wt=wt).A(r, cy, 'h', k).A(cx, b, 'v', k).A(l, cy, 'h', k).A(cx, t, 'v', k).close()
 
     def blob(self, x0, y0, x1, y1, k=0.86):
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        a, b = (x1 - x0) / 2 * k, (y1 - y0) / 2 * k
-        r = Raw([[(cx, y1), ('C', (cx + a, y1), (x1, cy + b), (x1, cy)), ('C', (x1, cy - b), (cx + a, y0), (cx, y0)),
-                  ('C', (cx - a, y0), (x0, cy - b), (x0, cy)), ('C', (x0, cy + b), (cx - a, y1), (cx, y1))]])
+        r = Raw(blob_contours(x0, y0, x1, y1, k))
         self.shapes.append(r)
         return r
 
@@ -254,6 +264,8 @@ class Glyph:
             p.simplify(fix_winding=True, keep_starting_points=False)
             for c in s.cuts:
                 p = op(p, _path([[c[0]] + [('L', q) for q in c[1:]]]), PathOp.DIFFERENCE, fix_winding=True)
+            for c in getattr(s, 'clips', []):
+                p = op(p, _path(c), PathOp.INTERSECTION, fix_winding=True)
             total = op(total, p, PathOp.UNION, fix_winding=True)
         if self.matrix:
             out = Path()

@@ -1,5 +1,5 @@
 """Field Mono: glyph skeletons. Every curve is a quarter turn with one shared tension (P.K)."""
-from .engine import Glyph
+from .engine import Glyph, blob_contours
 
 
 class P:
@@ -44,13 +44,14 @@ LB, RB = 78, 522           # outer edges of round lowercase
 
 # ---------------------------------------------------------------- lowercase
 
-def _bowl(g, xs, xfar, top_, bot_, w=0.75):
+def _bowl(g, xs, xfar, top_, bot_, w=0.58):
     """Bowl attached to a stem at xs, bulging to xfar. Thins where it meets the stem."""
-    d = 1 if xfar > xs else -1
-    xm = xs + (xfar - xs) * 0.51
+    xm = xs + (xfar - xs) * 0.54
     mid = (top_ + bot_) / 2
-    return (g.S(xs, top_ - 16, w=w).C((xs + 70 * d, top_ - 2), (xm - 60 * d, top_), (xm, top_), w=1)
-            .A(xfar, mid, 'h').A(xm, bot_, 'v').C((xm - 60 * d, bot_), (xs + 70 * d, bot_ + 2), (xs, bot_ + 16), w=w))
+    br = (top_ - bot_) * 0.3
+    hx = (xm - xs) * 0.62
+    return (g.S(xs, top_ - br, w=w).C((xs, top_ - br * 0.3), (xm - hx, top_), (xm, top_), w=1)
+            .A(xfar, mid, 'h').A(xm, bot_, 'v').C((xm - hx, bot_), (xs, bot_ + br * 0.3), (xs, bot_ + br), w=w))
 
 
 def _arch(g, x0, x1, ybot=0, branch=350, drop=1.1):
@@ -95,8 +96,9 @@ def _r(g):
 
 @glyph('a')
 def _a(g):
-    g.S(XR, 0).L(XR, 330).A(300, T, 'v').A(134, 350, 'h').cut(-BIG, -BIG, 300, 382)
-    g.S(XR, 302, w=0.8).L(310, 302, w=1).A(120, 165, 'h').A(296, B, 'v').A(XR, 160, 'h', w=0.7)
+    g.S(XR, 0).L(XR, 340).A(304, T, 'v').A(140, 356, 'h').cut(-BIG, -BIG, 304, 392)
+    (g.S(XR, 215, w=0.58).C((XR, 280), (372, 322), (296, 322), w=1).A(116, 172, 'h').A(288, B, 'v')
+      .C((372, B), (XR, 50), (XR, 132), w=0.58))
 
 @glyph('b')
 def _b(g):
@@ -125,13 +127,13 @@ def _s(g):
 
 @glyph('i')
 def _i(g):
-    g.stem(306, 0, XH); g.bar(140, 348, TF); g.bar(110, 510, BF)
-    g.blob(244, 622, 368, 746)
+    g.stem(300, 0, XH); g.bar(134, 342, TF); g.bar(104, 504, BF)
+    g.blob(238, 622, 362, 746)
 
 @glyph('j')
 def _j(g):
-    g.S(356, XH).L(356, -50).A(214, DESC + 38, 'v').L(110, DESC + 38)
-    g.bar(176, 398, TF); g.blob(294, 622, 418, 746)
+    g.S(330, XH).L(330, -50).A(190, DESC + 38, 'v').L(92, DESC + 38)
+    g.bar(150, 372, TF); g.blob(268, 622, 392, 746)
 
 @glyph('l')
 def _l(g):
@@ -257,7 +259,7 @@ def _P(g):
 @glyph('Q')
 def _Q(g):
     g.ring(62, -OV, 538, CAP + OV)
-    bot(g.line(318, 170, 486, -110, ext=40), -120)
+    g.S(200, 30).L(200, -30).A(290, DESC + 110, 'v').L(538, DESC + 110)
 
 @glyph('R')
 def _R(g):
@@ -307,7 +309,7 @@ def _Z(g):
 @glyph('0')
 def _zero(g):
     g.ring(78, -OV, 522, CAP + OV)
-    g.S(196, 152, wt=0.86).L(404, 548)
+    g.S(150, 60, wt=0.86).L(450, 640).clip(blob_contours(100, 14, 500, 686, 0.8))
 
 @glyph('1')
 def _one(g):
