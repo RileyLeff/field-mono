@@ -163,10 +163,38 @@ def _a(g):
     (g.S(XR, 180, w=0.58).C((XR, y - 46), (372, y), (296, y), w=1).A(116, y / 2 + 12, 'h').A(280, B, 'v')
       .C((352, B), (404, 84), (XR - 24, 196), w=0.5))
 
+# ---- italic forms (drawn upright, slanted by the build)
+
+def _tail(g, x, ytop, out=88):
+    """A stem that turns out to the right along the baseline: the exit stroke of the italic."""
+    return g.S(x, ytop).L(x, BF + FOLD).A(x + FOLD, BF, 'v').L(x + out, BF)
+
 @glyph('\ue001')
 def _a_italic(g):
-    """The italic a: one storey, the bowl of d and q under a stem that stops at the x-height."""
-    g.stem(XR, 0, XH); _bowl(g, XR, 120, T, B, deep='bottom')
+    """One storey: the bowl of d and q on a stem that stops at the x-height."""
+    _tail(g, XR, XH); _bowl(g, XR, 120, T, B, deep='bottom')
+
+@glyph('\ue002')
+def _d_italic(g):
+    _tail(g, XR, ASC); _bowl(g, XR, 120, T, B, deep='bottom')
+
+@glyph('\ue003')
+def _f_italic(g):
+    """The stem runs on through the baseline and hooks left, answering the hook at the top."""
+    (g.S(500, ASC - HH).L(278 + FOLD, ASC - HH).A(278, ASC - HH - FOLD, 'h')
+      .L(278, DESC + HH + FOLD).A(278 - FOLD, DESC + HH, 'v').L(120, DESC + HH))
+    g.bar(100, 490, TF)
+
+@glyph('\ue004')
+def _i_italic(g):
+    """The foot of l in place of the base bar."""
+    _tail(g, 276, XH, out=220); g.bar(110, 318, TF)
+    _blob(g, 214, 622, 338, 746)
+
+@glyph('\ue005')
+def _u_italic(g):
+    g.S(XL, 0).L(XL, TF - FOLD).A(XL - FOLD, TF, 'v').L(XL - 88, TF); _arch(g, XL, XR)
+    g.rot180()
 
 @glyph('b')
 def _b(g):
@@ -591,5 +619,5 @@ def build_glyph(ch):
 # ALT maps each to the character it would replace, so the build treats it the same way.
 
 SLANT = 10                  # italic angle, degrees
-ITALIC = {'a': '\ue001'}    # letters that change form in the italic
+ITALIC = {'a': '\ue001', 'd': '\ue002', 'f': '\ue003', 'i': '\ue004', 'u': '\ue005'}    # letters that change form in the italic
 ALT = {v: k for k, v in ITALIC.items()}      # alternate glyph -> the character it stands in for
