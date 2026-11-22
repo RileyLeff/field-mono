@@ -495,18 +495,6 @@ def _percent(g):
 
 @glyph('&')
 def _amp(g):
-    w, k = 0.93, 0.93
-    hv, hh = P.V * w / 2, P.H * w / 2
-    kb = 0.96
-    (g.S(426, 240, wt=w).L(426, 200).A(262, B, 'v', kb).A(98, 220, 'h', kb).L(98, 240)
-      .C((98, 290), (126, 314), (166, 340)).L(310, 433.6).C((350, 460), (366, 486), (366, 530))
-      .A(232, CT, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 462), (116, 448.3), (138, 420)).L(495, -39)
-      .cut(-BIG, -BIG, BIG, B - hh))
-    g.matrix = (1, 0, 0, 1, 10, 0)  # centre the glyph in the cell
-
-# --- ampersand candidates under review (private-use slots, not part of the character set)
-@glyph('\ue010')
-def _amp_flat(g):
     """Boxed: flat base, and the leg lands in a sharp bottom-right corner that the upright arm rises from."""
     w, k, kb = 0.93, 0.93, 0.96
     hv, hh = P.V * w / 2, P.H * w / 2
@@ -515,13 +503,6 @@ def _amp_flat(g):
           .A(232, CT, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 462), (115, 444.9), (138, 420)).L(536, -11))
     st.cut(-BIG, -BIG, BIG, B - hh); st.cut(500 + hv, -BIG, BIG, BIG)
     g.S(500, B - hh, wt=w).L(500, 320)
-
-@glyph('\ue011')
-def _amp_et(g):
-    """Et form: a squared E whose middle bar runs on to become the crossbar of a t."""
-    w, k = 0.93, 0.93
-    g.S(430, CT, wt=w).L(250, CT).A(98, 540, 'h', k).L(98, 500).A(250, 372, 'v', k).L(548, 372)
-    g.S(250, 372, wt=w).A(98, 220, 'h', k).L(98, 190).A(250, B, 'v', k).L(290, B).A(440, 180, 'h', k).L(440, 540)
 
 @glyph('@')
 def _at(g):
