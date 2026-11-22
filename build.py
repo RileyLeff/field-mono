@@ -3,12 +3,44 @@ import os
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.agl import UV2AGL
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.transformPen import TransformPen
 from fieldtype import mono
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build')
 
 
-def build(family='Field Mono', style='Regular'):
+def _draw(ch, pen, xscale):
+    """Draw one glyph. xscale widens letters and figures about the cell centre, keeping stems at their weight."""
+    P = mono.P
+    path = mono.build_glyph(ch).path()
+    if xscale == 1.0 or not ch.isalnum():
+        return path.draw(pen)
+    bp = BoundsPen(None); path.draw(bp)
+    s = min(xscale, 268 / max(300 - bp.bounds[0], bp.bounds[2] - 300))
+    if s <= 1.0:
+        return path.draw(pen)
+    v = P.V
+    P.V = v / s
+    try:
+        mono.build_glyph(ch).path().draw(TransformPen(pen, (s, 0, 0, 1, 300 * (1 - s), 0)))
+    finally:
+        P.V = v
+
+
+def build(family='Field Mono', style='Regular', xscale=1.0, K=None, KC=None):
+    """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings."""
+    P = mono.P
+    saved = (P.K, P.KC)
+    P.K, P.KC = K or P.K, KC or P.KC
+    P.KMIN = min(P.K, P.KC) if (K or KC) else 0
+    try:
+        return _build(family, style, xscale)
+    finally:
+        P.K, P.KC = saved; P.KMIN = 0
+
+
+def _build(family, style, xscale):
     P = mono.P
     names, cmap, charstrings = ['.notdef'], {}, {}
     pen = T2CharStringPen(P.W, None)
@@ -18,7 +50,7 @@ def build(family='Field Mono', style='Regular'):
     for ch in sorted(mono.GLYPHS):
         name = UV2AGL.get(ord(ch), 'uni%04X' % ord(ch)) if ord(ch) < 0xE000 else 'uni%04X' % ord(ch)
         pen = T2CharStringPen(P.W, None, roundTolerance=0.5)
-        mono.build_glyph(ch).path().draw(pen)
+        _draw(ch, pen, xscale)
         charstrings[name] = pen.getCharString()
         names.append(name); cmap[ord(ch)] = name
     fb = FontBuilder(1000, isTTF=False)

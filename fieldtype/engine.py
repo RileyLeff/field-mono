@@ -114,7 +114,7 @@ class Stroke:
 
     def A(self, x, y, first, k=None, w=None, t=None):
         """Quarter turn to (x, y). first='h' leaves horizontally and arrives vertically; 'v' the reverse."""
-        k = self.g.K if k is None else k
+        k = max(self.g.K if k is None else k, getattr(self.g.P, 'KMIN', 0))  # KMIN: floor used by variant builds
         x0, y0 = self.pt
         if first == 'h':
             seg = ((x0, y0), (x0 + k * (x - x0), y0), (x, y - k * (y - y0)), (x, y))
