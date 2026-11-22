@@ -493,9 +493,9 @@ def _percent(g):
     tb(g.line(116, 0, 484, CAP, wt=0.74), CAP)
 
 @glyph('&')
-def _amp(g):
+def _amp(g, k=0.93, kb=0.96):
     """Boxed: flat base, and the leg lands in a sharp bottom-right corner that the upright arm rises from."""
-    w, k, kb = 0.93, 0.93, 0.96
+    w = 0.93
     hv, hh = P.V * w / 2, P.H * w / 2
     st = (g.S(500, B, wt=w).L(280, B).A(98, 220, 'h', kb).L(98, 240)
           .C((98, 290), (126, 314), (166, 340)).L(310, 433.6).C((350, 460), (366, 486), (366, 530))
@@ -504,10 +504,10 @@ def _amp(g):
     g.S(500, B - hh, wt=w).L(500, 320)
 
 @glyph('@')
-def _at(g):
+def _at(g, ko=0.94, ki=0.92):
     w = 0.8
-    g.ring(40, -56, 560, CAP + OV, wt=w, k=0.94).cut(440, -BIG, BIG, 327)
-    g.ring(188, 138, 560, 516, wt=w, k=0.92)
+    g.ring(40, -56, 560, CAP + OV, wt=w, k=ko).cut(440, -BIG, BIG, 327)
+    g.ring(188, 138, 560, 516, wt=w, k=ki)
 
 @glyph('$')
 def _dollar(g):
@@ -549,3 +549,9 @@ def _Q_raised(g):
     """The previous Q: a short bowl with the whole letter above the baseline."""
     g.ring(62, 128, 538, CAP + OV)
     g.S(200, 160).L(200, BF + FOLD).A(200 + FOLD, BF, 'v').L(538, BF)
+
+# & and @ at the font's own roundness, and halfway between that and their boxy drawings.
+glyph('\ue040')(lambda g: _amp(g, P.KC, P.KC))
+glyph('\ue041')(lambda g: _at(g, P.KC, P.KC))
+glyph('\ue042')(lambda g: _amp(g, 0.80, 0.82))
+glyph('\ue043')(lambda g: _at(g, 0.81, 0.80))
