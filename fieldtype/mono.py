@@ -106,7 +106,7 @@ def _h(g):
 def _u(g):
     _n(g); g.rot180()
 
-@glyph('m', wt=0.9)
+@glyph('m', wt=0.95)
 def _m(g):
     g.stem(104, 0, XH); g.stem(300, 0, XH - 40)
     _arch(g, 104, 300, branch=370, drop=1.0); _arch(g, 300, 496, branch=370, drop=1.0)
@@ -182,7 +182,7 @@ def _k(g):
 def _v(g):
     tb(g.line(104, XH, 300, 0), XH); tb(g.line(496, XH, 300, 0), XH)
 
-@glyph('w', wt=0.86)
+@glyph('w', wt=0.93)
 def _w(g):
     tb(g.line(82, XH, 186, 0), XH); tb(g.line(518, XH, 414, 0), XH)
     tb(g.line(300, 420, 186, 0), 440); tb(g.line(300, 420, 414, 0), 440)
@@ -259,7 +259,7 @@ def _K(g):
 def _L(g):
     g.stem(150, 0, CAP); g.bar(150, 516, BF)
 
-@glyph('M', wt=0.92)
+@glyph('M', wt=0.97)
 def _M(g):
     g.stem(102, 0, CAP); g.stem(498, 0, CAP)
     for x in (102, 498):
@@ -306,7 +306,7 @@ def _U(g):
 def _V(g):
     tb(g.line(82, CAP, 300, 0), CAP); tb(g.line(518, CAP, 300, 0), CAP)
 
-@glyph('W', wt=0.86)
+@glyph('W', wt=0.93)
 def _W(g):
     tb(g.line(50, CAP, 172, 0), CAP); tb(g.line(550, CAP, 428, 0), CAP)
     tb(g.line(300, 500, 172, 0), 525); tb(g.line(300, 500, 428, 0), 525)
