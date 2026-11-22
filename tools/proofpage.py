@@ -53,8 +53,15 @@ input[type=range] { width:min(260px,60vw); accent-color:var(--accent); }
 .sheet { font-family:"Field Mono",monospace; font-size:clamp(26px,6.4vw,64px); line-height:1.3; overflow-wrap:anywhere; background:var(--surface); border:1px solid var(--rule); padding:16px 18px; margin:18px 0; }
 .big3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule); margin:18px 0; }
 .big3 .s { font-size:clamp(40px,7vw,64px); line-height:1.2; overflow-wrap:anywhere; }
-textarea { width:100%; box-sizing:border-box; min-height:150px; padding:12px 14px; font:16px/1.5 "Field Mono",monospace; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; resize:vertical; }
-textarea:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.bar { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; font:500 12px var(--label); background:var(--bg); border-bottom:1px solid var(--rule); padding:10px 0; margin:14px 0 0; }
+.bar fieldset { display:flex; gap:12px; align-items:center; border:0; padding:0; margin:0; } .bar legend { float:left; padding:0; margin-right:12px; color:var(--muted); }
+.bar label { color:var(--muted); } .bar fieldset label { color:var(--ink); display:flex; gap:5px; align-items:center; cursor:pointer; }
+select { font:500 13px var(--label); color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; padding:5px 8px; }
+input[type=radio] { accent-color:var(--accent); margin:0; }
+.vfont, .vfont pre { font-family:var(--vf,"Field Mono"),monospace; } #viewer pre, #viewer textarea { font-size:var(--vsz,16px); }
+#viewer .missing { margin:8px 0 0; min-height:1em; } pre.wrapit { white-space:pre-wrap; overflow-wrap:anywhere; }
+textarea { width:100%; box-sizing:border-box; min-height:260px; margin-top:18px; padding:12px 14px; line-height:1.5; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; resize:vertical; }
+textarea:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .tw { overflow-x:auto; margin:18px 0; }
 table { border-collapse:collapse; font:13px/1.4 var(--label); font-variant-numeric:tabular-nums; min-width:560px; }
 th, td { text-align:right; padding:6px 12px; border-bottom:1px solid var(--rule); white-space:nowrap; }
@@ -68,6 +75,44 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   <p>The first full draft: all 95 ASCII characters, one weight. Field Mono is always on top, then Berkeley Mono, then Commit Mono, so you can compare straight down.</p>
   <p>Berkeley's trial font deliberately swaps a few characters (0 becomes O, / becomes \, * becomes #). That is the trial, not a bug here.</p>
 </header>
+
+<section id="viewer">
+  <p class="eyebrow">Viewer</p>
+  <h2>One font at a time</h2>
+  <p>Pick a font and a text. Fonts other than Field Mono and IBM Plex Mono are read from this device, so they only show where they are installed.</p>
+  <div class="bar">
+    <label for="vfont">font</label>
+    <select id="vfont">
+      <option value='"Field Mono"'>Field Mono</option>
+      <option value='"Berkeley Mono Trial","Berkeley Mono"'>Berkeley Mono</option>
+      <option value='"CommitMono","Commit Mono"'>Commit Mono</option>
+      <option value='"Geist Mono"'>Geist Mono</option>
+      <option value='"SF Mono","SFMono-Regular"'>SF Mono</option>
+      <option value='"IBM Plex Mono"'>IBM Plex Mono</option>
+    </select>
+    <fieldset><legend>text</legend>
+      <label><input type="radio" name="vset" value="premade" checked> premade</label>
+      <label><input type="radio" name="vset" value="custom"> custom</label>
+    </fieldset>
+    <label for="vsz">size</label><input type="range" id="vsz" min="10" max="72" step="1" value="16"><output id="vszo" for="vsz">16px</output>
+  </div>
+  <p class="missing" id="vmiss" role="status"></p>
+  <div id="vpre" class="vfont">
+    <div class="stack">
+      <div class="cell"><p class="eyebrow">Rust</p><pre>__RUST__</pre></div>
+      <div class="cell"><p class="eyebrow">Python</p><pre>__PY__</pre></div>
+      <div class="cell"><p class="eyebrow">Lookalikes</p><pre>0O 1lI| oce bdpq &lt;'a&gt; :: -&gt; {} rn m  5S 2Z 8B  ,;.: '"`</pre></div>
+      <div class="cell"><p class="eyebrow">Every character</p><pre class="wrapit">abcdefghijklm nopqrstuvwxyz
+ABCDEFGHIJKLM NOPQRSTUVWXYZ
+0123456789 .,:;!? '"` ()[]{}&lt;&gt; /\|-_+= *#%&amp;@$^~</pre></div>
+    </div>
+  </div>
+  <div id="vcus" hidden>
+    <textarea id="try" class="vfont" aria-label="Custom text" spellcheck="false">The quick brown fox jumps over the lazy dog.
+let flux: Vec&lt;f64&gt; = probes.iter().map(|p| p.sap_flux()).collect();
+TX-02 sap flux sensor, SN 00421, 3.3 V</textarea>
+  </div>
+</section>
 
 <section>
   <p class="eyebrow">Test 1 · the hard case</p>
@@ -106,16 +151,6 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   <h2>Every character, large</h2>
   <p>Large sizes show the flaws. Point at any letter that looks wrong.</p>
   <div class="sheet">abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ 0123456789 .,:;!? '"` ()[]{}&lt;&gt; /\|-_+= *#%&amp;@$^~</div>
-  <p class="eyebrow">Braces: A is in the font now, B is the milder kink</p>
-  <div class="sheet">A  fn main() { [0; 4] }   B  fn main()  [0; 4] </div>
-</section>
-
-<section>
-  <p class="eyebrow">Try it</p>
-  <h2>Type anything</h2>
-  <textarea id="try" aria-label="Type in Field Mono" spellcheck="false">The quick brown fox jumps over the lazy dog.
-let flux: Vec&lt;f64&gt; = probes.iter().map(|p| p.sap_flux()).collect();
-TX-02 sap flux sensor, SN 00421, 3.3 V</textarea>
 </section>
 
 <section>
@@ -152,6 +187,32 @@ TX-02 sap flux sensor, SN 00421, 3.3 V</textarea>
   var sz = document.getElementById('sz'), out = document.getElementById('szo');
   sz.addEventListener('input', function () { document.documentElement.style.setProperty('--sz', sz.value + 'px'); out.textContent = sz.value + 'px'; });
   var cv = document.createElement('canvas').getContext('2d');
+  function has(name) {
+    var s = 'mmmmmmmmlliWW@#0Oag', ok = false;
+    ['monospace', 'serif'].forEach(function (b) { cv.font = '72px ' + b; var a = cv.measureText(s).width; cv.font = '72px "' + name + '", ' + b; if (cv.measureText(s).width !== a) ok = true; });
+    return ok;
+  }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var root = document.documentElement, vf = document.getElementById('vfont'), vs = document.getElementById('vsz'), vo = document.getElementById('vszo');
+  var pre = document.getElementById('vpre'), cus = document.getElementById('vcus'), miss = document.getElementById('vmiss'), ta = document.getElementById('try');
+  function font() {
+    root.style.setProperty('--vf', vf.value); put('fm-font', vf.selectedIndex);
+    var names = vf.value.split(',').map(function (n) { return n.replace(/"/g, ''); });
+    var apply = function () { miss.textContent = names.some(has) ? '' : names[0] + ' is not installed on this device, showing a fallback.'; };
+    document.fonts && document.fonts.load ? document.fonts.load('16px ' + vf.value).then(apply, apply) : apply();
+  }
+  function size() { root.style.setProperty('--vsz', vs.value + 'px'); vo.textContent = vs.value + 'px'; put('fm-size', vs.value); }
+  function set(v) { pre.hidden = v !== 'premade'; cus.hidden = v === 'premade'; put('fm-set', v); }
+  var i = get('fm-font'), z = get('fm-size'), t = get('fm-set'), c = get('fm-text');
+  if (i !== null && vf.options[i]) vf.selectedIndex = i;
+  if (z) vs.value = z;
+  if (c !== null) ta.value = c;
+  if (t === 'custom') document.querySelector('input[name=vset][value=custom]').checked = true;
+  vf.addEventListener('change', font); vs.addEventListener('input', size);
+  ta.addEventListener('input', function () { put('fm-text', ta.value); });
+  document.querySelectorAll('input[name=vset]').forEach(function (r) { r.addEventListener('change', function () { set(r.value); }); });
+  font(); size(); set(t === 'custom' ? 'custom' : 'premade');
   document.querySelectorAll('.missing').forEach(function (el) {
     var s = 'mmmmmmmmlliWW@#0Oag', ok = false;
     ['monospace', 'serif'].forEach(function (b) { cv.font = '72px ' + b; var a = cv.measureText(s).width; cv.font = '72px "' + el.dataset.font + '", ' + b; if (cv.measureText(s).width !== a) ok = true; });
