@@ -156,14 +156,31 @@ class Stroke:
                 p = segs[-1][3]; T = _unit(_dbez(segs[-1], 1)); q = (p[0] + T[0] * self.ext[1], p[1] + T[1] * self.ext[1])
                 segs.append((p, _lerp(p, q, 1 / 3), _lerp(p, q, 2 / 3), q)); ws.append(ws[-1])
         mult = self.wt * self.g.wt
+        g = self.g
+        sl = g.slant()
+        if sl:
+            segs = [_slant_seg(seg, g) for seg in segs]
+            cosa = 1 / math.hypot(1, sl)
 
         def side(i, sgn):
             s, w0, w1 = segs[i], ws[i], ws[i + 1]
             def f(t):
                 c = _bez(s, t); T = _unit(_dbez(s, min(max(t, 1e-4), 1 - 1e-4)))
                 sc = w0 + (w1 - w0) * (t * t * (3 - 2 * t))
-                hw = 0.5 * (P.H + (P.V - P.H) * T[1] * T[1]) * sc * mult
-                return (c[0] - T[1] * hw * sgn, c[1] + T[0] * hw * sgn)
+                if not sl:
+                    hw = 0.5 * (P.H + (P.V - P.H) * T[1] * T[1]) * sc * mult
+                    return (c[0] - T[1] * hw * sgn, c[1] + T[0] * hw * sgn)
+                # Slanted: offset along the slanted image of the upright normal, so stems keep their width and
+                # flat ends, then rescale so the thickness depends only on how steep the stroke is, not on
+                # which way it leans. A plain slant fattens strokes leaning back and thins those leaning forward.
+                U = _unit(g.lin(T, -1))                         # the direction this was before the slant
+                hw = 0.5 * (P.H + (P.V - P.H) * U[1] * U[1]) * sc * mult
+                o = g.lin((-U[1] * hw * sgn, U[0] * hw * sgn))
+                u = min(1.0, T[1] * T[1] / (cosa * cosa))
+                want = 0.5 * (P.H + (P.V * cosa - P.H) * u) * sc * mult
+                have = abs(o[0] * T[1] - o[1] * T[0])
+                k = want / have if have > 1e-9 else 1.0
+                return (c[0] + o[0] * k, c[1] + o[1] * k)
             return f
 
         left, right = [], []
@@ -176,6 +193,29 @@ class Stroke:
             return [[l0] + left, [rs] + rsegs]
         rs, rsegs = _reverse(r0, right)
         return [[l0] + left + [('L', rs)] + rsegs]
+
+
+def _roundness(a):
+    """Handle length, as a share of the tangent leg, that makes a circular arc turning through angle a."""
+    return (4 / 3) * math.tan(a / 4) / math.tan(a / 2)
+
+
+def _slant_seg(seg, g):
+    """Slant a centreline segment. Slanting turns each quarter turn into a turn of more or less than 90 degrees;
+    left alone, the tighter ones (top right, bottom left) come out pinched and the others slack. Rescaling the
+    handles to the new angle keeps every corner as round as it was."""
+    q = [g.sh(p) for p in seg]
+    def turn(s):
+        a, b = (s[1][0] - s[0][0], s[1][1] - s[0][1]), (s[3][0] - s[2][0], s[3][1] - s[2][1])
+        la, lb = math.hypot(*a), math.hypot(*b)
+        if la < 1e-6 or lb < 1e-6:
+            return 0
+        return math.acos(max(-1.0, min(1.0, (a[0] * b[0] + a[1] * b[1]) / (la * lb))))
+    t0, t1 = turn(seg), turn(q)
+    if t0 < 0.3 or t1 < 0.3 or t0 > 2.6 or t1 > 2.6:
+        return tuple(q)
+    r = _roundness(t1) / _roundness(t0)
+    return (q[0], _lerp(q[0], q[1], r), _lerp(q[3], q[2], r), q[3])
 
 
 class Raw:
@@ -236,6 +276,37 @@ class Glyph:
         cx, cy = (l + r) / 2, (b + t) / 2
         return self.S(cx, t, wt=wt).A(r, cy, 'h', k).A(cx, b, 'v', k).A(l, cy, 'h', k).A(cx, t, 'v', k).close()
 
+    def slant(self):
+        return getattr(self.P, 'SL', 0)
+
+    def _m(self, p, linear=False):
+        a, b, c, d, e, f = self.matrix
+        return (a * p[0] + c * p[1] + (0 if linear else e), b * p[0] + d * p[1] + (0 if linear else f))
+
+    def sh(self, p):
+        """Slant a point. Shapes are slanted before the glyph's own mirror or rotation is applied, so the slant
+        is taken through it (these matrices are their own inverses)."""
+        sl = self.slant()
+        if not sl:
+            return p
+        if self.matrix:
+            p = self._m(p)
+        p = (p[0] + sl * (p[1] - self.P.XH / 2), p[1])
+        return self._m(p) if self.matrix else p
+
+    def lin(self, v, sign=1):
+        """Slant a direction; sign=-1 undoes it."""
+        sl = self.slant() * sign
+        if self.matrix:
+            v = self._m(v, True)
+        v = (v[0] + sl * v[1], v[1])
+        return self._m(v, True) if self.matrix else v
+
+    def _shc(self, contours):
+        if not self.slant():
+            return contours
+        return [[self.sh(c[0])] + [(s[0],) + tuple(self.sh(q) for q in s[1:]) for s in c[1:]] for c in contours]
+
     def blob(self, x0, y0, x1, y1, k=0.86):
         r = Raw(blob_contours(x0, y0, x1, y1, k))
         self.shapes.append(r)
@@ -285,16 +356,22 @@ class Glyph:
     def path(self):
         total = Path()
         for s in self.shapes:
-            p = _path(s.contours())
+            p = _path(self._shc(s.contours()) if isinstance(s, Raw) else s.contours())
             p.simplify(fix_winding=True, keep_starting_points=False)
             for c in s.cuts:
-                p = op(p, _path([[c[0]] + [('L', q) for q in c[1:]]]), PathOp.DIFFERENCE, fix_winding=True)
+                p = op(p, _path(self._shc([[c[0]] + [('L', q) for q in c[1:]]])), PathOp.DIFFERENCE, fix_winding=True)
             for c in getattr(s, 'clips', []):
-                p = op(p, _path(c), PathOp.INTERSECTION, fix_winding=True)
+                p = op(p, _path(self._shc(c)), PathOp.INTERSECTION, fix_winding=True)
             total = op(total, p, PathOp.UNION, fix_winding=True)
         if self.matrix:
             out = Path()
             total.draw(TransformPen(out.getPen(), self.matrix))
             out.simplify(fix_winding=True, keep_starting_points=False)
             total = out
+        if any(abs(c.area) < 60 for c in total.contours):      # pinholes and specks left where strokes just touch
+            keep = Path()
+            for c in total.contours:
+                if abs(c.area) >= 60:
+                    c.draw(keep.getPen())
+            total = keep
         return total

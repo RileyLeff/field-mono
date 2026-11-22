@@ -11,22 +11,23 @@ from fieldtype import mono
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build')
 
 
-def _draw(ch, pen, xscale):
-    """Draw one glyph. xscale widens letters and figures about the cell centre, keeping stems at their weight."""
+def _draw(ch, pen, xscale, slant=0):
+    """Draw one glyph. xscale widens letters and figures about the cell centre, keeping stems at their weight.
+    slant (the tangent of the italic angle) is applied to the skeleton, not the outline, so the engine can keep
+    curves round and strokes even."""
     P = mono.P
-    path = mono.build_glyph(ch).path()
     if xscale == 1.0 or not mono.ALT.get(ch, ch).isalnum():
-        return path.draw(pen)
-    bp = BoundsPen(None); path.draw(bp)
-    s = min(xscale, max(1.0, 268 / max(300 - bp.bounds[0], bp.bounds[2] - 300)))   # the clamp only limits widening
-    if s == 1.0:
-        return path.draw(pen)
+        s = 1.0
+    else:
+        bp = BoundsPen(None); mono.build_glyph(ch).path().draw(bp)      # measured upright
+        s = min(xscale, max(1.0, 268 / max(300 - bp.bounds[0], bp.bounds[2] - 300)))   # the clamp only limits widening
     v = P.V
-    P.V = v / s
+    P.V, P.SL = v / s, slant / s      # the widening scales the slant with it, so draw that much less
     try:
-        mono.build_glyph(ch).path().draw(TransformPen(pen, (s, 0, 0, 1, 300 * (1 - s), 0)))
+        path = mono.build_glyph(ch).path()
+        path.draw(pen if s == 1.0 else TransformPen(pen, (s, 0, 0, 1, 300 * (1 - s), 0)))
     finally:
-        P.V = v
+        P.V, P.SL = v, 0
 
 
 def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None, weight=None,
@@ -53,7 +54,6 @@ def _build(family, style, xscale, swap, adv, italic=False):
     P = mono.P
     dx = (adv - P.W) / 2
     sl = math.tan(math.radians(mono.SLANT)) if italic else 0
-    place = (1, 0, sl, 1, dx - sl * P.XH / 2, 0)      # centre in the cell; the slant pivots at half x-height
     wght = mono.WEIGHTS.get(style, 400); bold = wght == 700
     names, cmap, charstrings = ['.notdef'], {}, {}
     pen = T2CharStringPen(adv, None)
@@ -64,7 +64,7 @@ def _build(family, style, xscale, swap, adv, italic=False):
     for ch in sorted(set(mono.GLYPHS) - set(mono.ALT)):
         name = UV2AGL.get(ord(ch), 'uni%04X' % ord(ch)) if ord(ch) < 0xE000 else 'uni%04X' % ord(ch)
         pen = T2CharStringPen(adv, None, roundTolerance=0.5)
-        _draw(swap.get(ch, ch), TransformPen(pen, place), xscale)
+        _draw(swap.get(ch, ch), TransformPen(pen, (1, 0, 0, 1, dx, 0)), xscale, sl)
         charstrings[name] = pen.getCharString()
         names.append(name); cmap[ord(ch)] = name
     if italic:

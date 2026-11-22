@@ -98,7 +98,7 @@ def contours(ch, dx, sl=0):
     """The glyph as the static build draws it at the current weight: a list of closed contours, each a list of
     ('L', p0, p1) and ('C', p0, c1, c2, p3) segments. sl slants it (the italic), pivoting at half x-height."""
     rec = RecordingPen()
-    build._draw(ch, rec, mono.P.XS)
+    build._draw(ch, rec, mono.P.XS, sl)
     out, cur, start, pos = [], None, None, None
     for op, a in rec.value:
         if op == 'moveTo':
@@ -113,7 +113,7 @@ def contours(ch, dx, sl=0):
             out.append(cur)
     clean = []
     for c in out:
-        c = [tuple([s[0]] + [(p[0] + dx + sl * (p[1] - mono.P.XH / 2), p[1]) for p in s[1:]]) for s in c]
+        c = [tuple([s[0]] + [(p[0] + dx, p[1]) for p in s[1:]]) for s in c]
         # drop the specks pathops leaves behind, closing the gap by moving the next segment's start back
         keep = []
         for s in c:
