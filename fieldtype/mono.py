@@ -24,10 +24,11 @@ GLYPHS = {}
 BIG = 3000
 
 
-def glyph(chars, wt=1.0, k=None):
+def glyph(chars, wt=1.0, k=None, bwt=None):
+    """wt lightens a crowded glyph; bwt is the same for the bold, where crowded glyphs need more relief."""
     def deco(fn):
         for ch in chars:
-            GLYPHS[ch] = (fn, wt, k)
+            GLYPHS[ch] = (fn, wt, k, wt if bwt is None else bwt)
         return fn
     return deco
 
@@ -40,11 +41,38 @@ def tb(s, y1, y0=0): return bot(top(s, y1), y0)
 
 
 XH, CAP, ASC, DESC, OV = P.XH, P.CAP, P.ASC, P.DESC, P.OV
-T, TF, B, BF, M = XH + OV - P.H / 2, XH - P.H / 2, P.H / 2 - OV, P.H / 2, XH / 2    # lowercase centerlines
-CT, CTF, CM = CAP + OV - P.H / 2, CAP - P.H / 2, CAP / 2                              # capital centerlines
+M, CM = XH / 2, CAP / 2
+REG = (P.V, P.H, P.XS)     # the regular weight: V, H, XS
+BOLD = (124, 110, 1.03)    # the bold: stems between Commit Mono 700 (120) and SF Mono Bold (134)
+
+
+def set_weight(v, h, xs):
+    """Set the stroke weights and the build-time widening, and move the centerlines that sit half a stroke inside
+    the x-height, cap height and baseline. HH is half a horizontal stroke; DS scales dots with the stems."""
+    global T, TF, B, BF, CT, CTF, HH, DS, BT
+    P.V, P.H, P.XS = v, h, xs
+    HH = h / 2
+    T, TF, B, BF = XH + OV - HH, XH - HH, HH - OV, HH       # lowercase centerlines
+    CT, CTF = CAP + OV - HH, CAP - HH                       # capital centerlines
+    DS = (v / REG[0]) ** 0.75
+    BT = (v - REG[0]) / (BOLD[0] - REG[0])      # 0 at regular, 1 at bold
+
+
+def bw(reg, bold):
+    """A value that differs between the weights, interpolated by the current weight."""
+    return reg + (bold - reg) * BT
+
+
+set_weight(*REG)
 XL, XR = 134, 466          # lowercase stem centres
 CL, CR = 120, 480          # capital stem centres
 LB, RB = 78, 522           # outer edges of round lowercase
+
+
+def _blob(g, x0, y0, x1, y1):
+    """A dot, grown about its centre in heavier weights."""
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 * DS, (y1 - y0) / 2 * DS
+    return g.blob(cx - rx, cy - ry, cx + rx, cy + ry)
 
 
 def _zdiag(g, x0, x1, ybot, ytop):
@@ -93,8 +121,8 @@ def _c(g): g.ring(LB + 8, -OV, RB + 8, XH + OV).cut(308, 128, BIG, 392)
 
 @glyph('e')
 def _e(g):
-    g.ring(LB, -OV, RB, XH + OV).cut(300, 112, BIG, 230)
-    g.bar(120, 480, 268)
+    g.ring(LB, -OV, RB, XH + OV).cut(300, 112, BIG, bw(230, 221))
+    g.bar(120, 480, bw(268, 276))
 
 @glyph('n')
 def _n(g):
@@ -108,7 +136,7 @@ def _h(g):
 def _u(g):
     _n(g); g.rot180()
 
-@glyph('m', wt=0.95)
+@glyph('m', wt=0.95, bwt=0.8)
 def _m(g):
     g.stem(104, 0, XH); g.stem(300, 0, XH - 40)
     _arch(g, 104, 300, branch=370, drop=1.0); _arch(g, 300, 496, branch=370, drop=1.0)
@@ -120,8 +148,9 @@ def _r(g):
 
 @glyph('a')
 def _a(g):
-    g.S(XR, 0).L(XR, 340).A(304, T, 'v').A(140, 356, 'h').cut(-BIG, -BIG, 304, 430)
-    (g.S(XR, 180, w=0.58).C((XR, 256), (372, 302), (296, 302), w=1).A(116, 163, 'h').A(280, B, 'v')
+    g.S(XR, 0).L(XR, 340).A(304, T, 'v').A(140, 356, 'h').cut(-BIG, -BIG, 304, bw(430, 404))
+    y = bw(302, 278)     # top of the bowl: lower in the bold, to keep the opening above it
+    (g.S(XR, 180, w=0.58).C((XR, y - 46), (372, y), (296, y), w=1).A(116, y / 2 + 12, 'h').A(280, B, 'v')
       .C((352, B), (404, 84), (XR - 24, 196), w=0.5))
 
 @glyph('b')
@@ -143,7 +172,7 @@ def _q(g):
 @glyph('g')
 def _g(g):
     _bowl(g, XR, 120, T, B)
-    g.S(XR, XH).L(XR, DESC + 38 + P.HOOK).A(XR - P.HOOK, DESC + 38, 'v').L(140, DESC + 38)
+    g.S(XR, XH).L(XR, DESC + HH + P.HOOK).A(XR - P.HOOK, DESC + HH, 'v').L(140, DESC + HH)
 
 @glyph('s')
 def _s(g):
@@ -152,17 +181,17 @@ def _s(g):
 @glyph('i')
 def _i(g):
     g.stem(300, 0, XH); g.bar(134, 342, TF); g.bar(104, 504, BF)
-    g.blob(238, 622, 362, 746)
+    _blob(g, 238, 622, 362, 746)
 
 @glyph('j')
 def _j(g):
-    g.S(366, XH).L(366, DESC + 38 + P.HOOK).A(366 - P.HOOK, DESC + 38, 'v').L(116, DESC + 38)
-    g.bar(176, 408, TF); g.blob(304, 622, 428, 746)
+    g.S(366, XH).L(366, DESC + HH + P.HOOK).A(366 - P.HOOK, DESC + HH, 'v').L(116, DESC + HH)
+    g.bar(176, 408, TF); _blob(g, 304, 622, 428, 746)
 
 @glyph('l')
 def _l(g):
     g.S(270, ASC).L(270, BF + P.HOOK).A(270 + P.HOOK, BF, 'v').L(505, BF)
-    g.bar(100, 312, ASC - 38)
+    g.bar(100, 312, ASC - HH)
 
 @glyph('t')
 def _t(g):
@@ -171,7 +200,7 @@ def _t(g):
 
 @glyph('f')
 def _f(g):
-    g.S(500, ASC - 38).L(278 + P.HOOK, ASC - 38).A(278, ASC - 38 - P.HOOK, 'h').L(278, 0)
+    g.S(500, ASC - HH).L(278 + P.HOOK, ASC - HH).A(278, ASC - HH - P.HOOK, 'h').L(278, 0)
     g.bar(100, 490, TF)
 
 @glyph('k')
@@ -184,10 +213,11 @@ def _k(g):
 def _v(g):
     tb(g.line(104, XH, 300, 0), XH); tb(g.line(496, XH, 300, 0), XH)
 
-@glyph('w', wt=0.93)
+@glyph('w', wt=0.93, bwt=0.77)
 def _w(g):
     tb(g.line(82, XH, 186, 0), XH); tb(g.line(518, XH, 414, 0), XH)
-    tb(g.line(300, 420, 186, 0), 440); tb(g.line(300, 420, 414, 0), 440)
+    a = bw(420, 372)     # the middle apex drops in the bold to keep the two top counters open
+    tb(g.line(300, a, 186, 0), a + 20); tb(g.line(300, a, 414, 0), a + 20)
 
 @glyph('x')
 def _x(g):
@@ -261,7 +291,7 @@ def _K(g):
 def _L(g):
     g.stem(162, 0, CAP); g.bar(162, 520, BF)
 
-@glyph('M', wt=0.97)
+@glyph('M', wt=0.97, bwt=0.9)
 def _M(g):
     g.stem(102, 0, CAP); g.stem(498, 0, CAP)
     for x in (102, 498):
@@ -308,10 +338,11 @@ def _U(g):
 def _V(g):
     tb(g.line(82, CAP, 300, 0), CAP); tb(g.line(518, CAP, 300, 0), CAP)
 
-@glyph('W', wt=0.93)
+@glyph('W', wt=0.93, bwt=0.78)
 def _W(g):
     tb(g.line(50, CAP, 172, 0), CAP); tb(g.line(550, CAP, 428, 0), CAP)
-    tb(g.line(300, 500, 172, 0), 525); tb(g.line(300, 500, 428, 0), 525)
+    a = bw(500, 440)
+    tb(g.line(300, a, 172, 0), a + 25); tb(g.line(300, a, 428, 0), a + 25)
 
 @glyph('X')
 def _X(g):
@@ -384,7 +415,7 @@ def _eight(g):
 
 DOT = (228, -6, 372, 138)
 
-def _dot(g, y=0, x=0): g.blob(DOT[0] + x, DOT[1] + y, DOT[2] + x, DOT[3] + y)
+def _dot(g, y=0, x=0): _blob(g, DOT[0] + x, DOT[1] + y, DOT[2] + x, DOT[3] + y)
 
 @glyph('.')
 def _period(g): _dot(g)
@@ -430,7 +461,7 @@ def _rparen(g):
 
 @glyph('[')
 def _lbrack(g):
-    g.stem(236, -140, 800); g.bar(236, 440, 800 - 38); g.bar(236, 440, -140 + 38)
+    g.stem(236, -140, 800); g.bar(236, 440, 800 - HH); g.bar(236, 440, -140 + HH)
 
 @glyph(']')
 def _rbrack(g):
@@ -527,8 +558,8 @@ def _space(g): pass
 
 
 def build_glyph(ch):
-    fn, wt, k = GLYPHS[ch]
-    g = Glyph(P, wt)
+    fn, wt, k, bwt = GLYPHS[ch]
+    g = Glyph(P, bw(wt, bwt))
     g.K = k or (P.KC if ch.isupper() or ch.isdigit() or ch in '$&?@' else P.K)
     fn(g)
     return g

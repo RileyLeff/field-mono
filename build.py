@@ -28,11 +28,13 @@ def _draw(ch, pen, xscale):
         P.V = v
 
 
-def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None, hook=None):
+def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None, hook=None, weight=None):
     """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings.
     swap maps characters to the candidate glyphs drawn in their place. advance sets a different cell width, with
-    every glyph kept centred in it. hook sets the corner radius of the folded terminals of g, j, f, t, l."""
+    every glyph kept centred in it. hook sets the corner radius of the folded terminals of g, j, f, t, l.
+    weight is (V, H, XS) for another weight of the family."""
     P = mono.P
+    mono.set_weight(*(weight or mono.REG))
     xscale = P.XS if xscale is None else xscale
     saved = (P.K, P.KC, P.HOOK)
     P.K, P.KC, P.HOOK = K or P.K, KC or P.KC, hook or P.HOOK
@@ -40,12 +42,13 @@ def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, sw
     try:
         return _build(family, style, xscale, swap or {}, advance or P.ADV)
     finally:
-        P.K, P.KC, P.HOOK = saved; P.KMIN = 0
+        P.K, P.KC, P.HOOK = saved; P.KMIN = 0; mono.set_weight(*mono.REG)
 
 
 def _build(family, style, xscale, swap, adv):
     P = mono.P
     dx = (adv - P.W) / 2
+    bold = style == 'Bold'
     names, cmap, charstrings = ['.notdef'], {}, {}
     pen = T2CharStringPen(adv, None)
     for c in ([(60, 0), (540, 0), (540, 700), (60, 700)], [(120, 60), (120, 640), (480, 640), (480, 60)]):
@@ -67,7 +70,9 @@ def _build(family, style, xscale, swap, adv):
     fb.setupHorizontalHeader(ascent=960, descent=-260, lineGap=0)
     fb.setupNameTable({'familyName': family, 'styleName': style, 'psName': ps, 'fullName': family + ' ' + style})
     fb.setupOS2(sTypoAscender=960, sTypoDescender=-260, sTypoLineGap=0, usWinAscent=960, usWinDescent=260,
-                sxHeight=P.XH, sCapHeight=P.CAP, xAvgCharWidth=round(adv))
+                sxHeight=P.XH, sCapHeight=P.CAP, xAvgCharWidth=round(adv),
+                usWeightClass=700 if bold else 400, fsSelection=0x20 if bold else 0x40)
+    fb.font['head'].macStyle = 1 if bold else 0
     fb.setupPost(isFixedPitch=1, underlinePosition=-120, underlineThickness=P.H)
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, ps + '.otf')
@@ -77,3 +82,4 @@ def _build(family, style, xscale, swap, adv):
 
 if __name__ == '__main__':
     print(build())
+    print(build(style='Bold', weight=mono.BOLD))
