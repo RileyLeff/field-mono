@@ -185,8 +185,8 @@ def _x(g):
 
 @glyph('y')
 def _y(g):
-    g.S(XL, XH).L(XL, 200).A(292, B, 'v').C((372, B), (XR, 60), (XR, 150), w=0.58)
-    g.S(XR, XH).L(XR, DESC + 100).A(XR - 62, DESC + 38, 'v', k=0.9).L(120, DESC + 38)
+    tb(g.line(104, XH, 300, 0), XH)
+    tb(g.line(496, XH, 216, DESC), XH, DESC)
 
 @glyph('z')
 def _z(g):
@@ -272,8 +272,8 @@ def _P(g):
 
 @glyph('Q')
 def _Q(g):
-    g.ring(62, -OV, 538, CAP + OV)
-    g.S(200, 30).L(200, DESC + 170).A(256, DESC + 110, 'v', k=0.9).L(538, DESC + 110)
+    g.ring(62, 128, 538, CAP + OV, k=0.9)
+    g.S(200, 160).L(200, BF + 56).A(256, BF, 'v', k=0.9).L(538, BF)
 
 @glyph('R')
 def _R(g):
@@ -366,7 +366,7 @@ def _seven(g):
 
 @glyph('8')
 def _eight(g):
-    g.ring(102, 328, 498, CAP + OV); g.ring(80, -OV, 520, 404)
+    g.ring(94, 312, 506, CAP + OV, k=0.86); g.ring(82, -OV, 518, 388, k=0.86)
 
 
 # ---------------------------------------------------------------- punctuation
@@ -478,8 +478,8 @@ def _aster(g):
 
 @glyph('#')
 def _hash(g):
-    for d in (-98, 98):
-        g.stem(300 + d, 90, 530, wt=74 / P.V); g.bar(80, 520, 310 + d, wt=74 / P.H)
+    for d in (-112, 112):
+        g.stem(300 + d, 80, 600, wt=78 / P.V); g.bar(40, 560, 340 + d, wt=78 / P.H)
 
 @glyph('%')
 def _percent(g):
@@ -495,8 +495,8 @@ def _amp(g):
 @glyph('@')
 def _at(g):
     w = 0.8
-    g.ring(40, -140, 560, CAP + OV, wt=w, k=0.9).cut(440, -BIG, BIG, 291)
-    g.ring(188, 96, 560, 486, wt=w)
+    g.ring(40, -140, 560, CAP + OV, wt=w, k=0.94).cut(440, -BIG, BIG, 291)
+    g.ring(188, 96, 560, 486, wt=w, k=0.92)
 
 @glyph('$')
 def _dollar(g):
@@ -507,7 +507,7 @@ def _caret(g):
     for x in (146, 454): bot(top(g.line(x, 420, 300, 716), 716), 410)
 
 @glyph('~')
-def _tilde(g): g.poly([(92, 356), (236, 356), (364, 264), (508, 264)])
+def _tilde(g): g.S(88, 250).L(88, 290).A(180, 372, 'v', k=0.9).C((262, 372), (338, 248), (420, 248)).A(512, 330, 'h', k=0.9).L(512, 370)
 
 @glyph(' ')
 def _space(g): pass
