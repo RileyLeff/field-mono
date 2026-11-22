@@ -28,21 +28,21 @@ def _draw(ch, pen, xscale):
         P.V = v
 
 
-def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None, hook=None, weight=None):
+def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None, weight=None):
     """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings.
     swap maps characters to the candidate glyphs drawn in their place. advance sets a different cell width, with
-    every glyph kept centred in it. hook sets the corner radius of the folded terminals of g, j, f, t, l.
+    every glyph kept centred in it.
     The style name picks the weight (mono.WEIGHTS); weight overrides it with (V, H, XS)."""
     P = mono.P
     mono.set_weight(*(weight or mono.weight(mono.WEIGHTS.get(style, 400))))
     xscale = P.XS if xscale is None else xscale
-    saved = (P.K, P.KC, P.HOOK)
-    P.K, P.KC, P.HOOK = K or P.K, KC or P.KC, hook or P.HOOK
+    saved = (P.K, P.KC)
+    P.K, P.KC = K or P.K, KC or P.KC
     P.KMIN = min(P.K, P.KC) if (K or KC) else 0
     try:
         return _build(family, style, xscale, swap or {}, advance or P.ADV)
     finally:
-        P.K, P.KC, P.HOOK = saved; P.KMIN = 0; mono.set_weight(*mono.REG)
+        P.K, P.KC = saved; P.KMIN = 0; mono.set_weight(*mono.REG)
 
 
 def _build(family, style, xscale, swap, adv):
