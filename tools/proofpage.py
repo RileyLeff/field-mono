@@ -39,19 +39,21 @@ SETS = [
     ('look', 'lookalikes', "0O 1lI| oce bdpq\nrn m  5S 2Z 8B 6b 9g\n<'a> :: -> => != <= {}\n,;.: '\"` ()[]{}"),
     ('prose', 'prose', 'Sap moves upward through the xylem when water evaporates from the leaves. A heated probe and an unheated one sit a few centimetres apart in the trunk, and the temperature difference between them falls as flow rises.\n\nTX-02 sap flux sensor, SN 00421, 3.3 V, 2026-11-22 14:05'),
 ]
-# Open comparisons: (title, note, sample with ~ where the glyph goes, [(label, glyph(s) shown large, glyph substituted)])
+# Open comparisons: (title, note, sample, [(label, {char in the sample: candidate glyph})]). The first option is the font as it is.
 OPEN = [
     ('Comma and semicolon tail', 'The current tail is about half the width of the dot. A is my pick.',
-     'foo(a~ b~ c)~ [1~ 2~ 3]', [('now', ',;', ','), ('A thick', '\ue010\ue013', '\ue010'), ('B block', '\ue011\ue014', '\ue011'), ('C fold', '\ue012\ue015', '\ue012')]),
-    ('Lowercase r', 'The folded r is in the font now. The curved one is the previous drawing.',
-     'for r in err.iter() { return rr; }', [('now, folded', 'r', 'r'), ('curved', '\ue016', '\ue016')]),
+     'let (a, b) = (1, 2); foo(x, y); [0; 4];',
+     [('now', {}), ('A thick', {',': '\ue010', ';': '\ue013'}), ('B block', {',': '\ue011', ';': '\ue014'}), ('C fold', {',': '\ue012', ';': '\ue015'})]),
 ]
 def open_html():
     out = []
     for title, note, sample, opts in OPEN:
-        cells = ''.join('<div class="cell%s"><p class="eyebrow">%s</p><div class="g field">%s</div><pre class="field c1">%s</pre><pre class="field c2">%s</pre></div>'
-                        % (' ours' if i == 0 else '', esc(lab), esc(big), *(2 * [esc(sample.replace('~', sub) if '~' in sample else sample.replace('r', sub))]))
-                        for i, (lab, big, sub) in enumerate(opts))
+        chars = ''.join(dict.fromkeys(c for _, m in opts for c in m))
+        cells = ''
+        for i, (lab, m) in enumerate(opts):
+            sub = lambda t: esc(''.join(m.get(c, c) for c in t))
+            cells += ('<div class="cell%s"><p class="eyebrow">%s</p><div class="g field">%s</div><pre class="field c1">%s</pre><pre class="field c2">%s</pre></div>'
+                      % (' ours' if i == 0 else '', esc(lab), sub(chars), sub(sample), sub(sample)))
         out.append('<h3>%s</h3><p>%s</p><div class="big3 open">%s</div>' % (esc(title), esc(note), cells))
     return ''.join(out)
 esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
@@ -99,7 +101,7 @@ textarea:focus-visible, input:focus-visible, select:focus-visible { outline:2px 
 table { border-collapse:collapse; font:13px/1.4 var(--label); font-variant-numeric:tabular-nums; min-width:560px; }
 th, td { text-align:right; padding:6px 12px; border-bottom:1px solid var(--rule); white-space:nowrap; }
 th:first-child, td:first-child { text-align:left; } th { color:var(--muted); font-weight:500; } tr.ours td { color:var(--accent); font-weight:500; }
-h3 { font:600 17px/1.3 var(--ui); margin:28px 0 4px; } .open .g { font-size:clamp(72px,12vw,120px); line-height:1.15; } .open pre { overflow-x:auto; } .open .c1 { font-size:22px; margin-top:10px; } .open .c2 { font-size:14px; margin-top:6px; }
+h3 { font:600 17px/1.3 var(--ui); margin:28px 0 4px; } .open .g { font-size:clamp(72px,12vw,120px); line-height:1.15; } .open pre { white-space:pre-wrap; overflow-wrap:anywhere; } .open .c1 { font-size:22px; margin-top:10px; } .open .c2 { font-size:14px; margin-top:6px; }
 ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6px; }
 </style>
 <div class="wrap">
