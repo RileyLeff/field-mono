@@ -184,8 +184,8 @@ def _v(g):
 
 @glyph('w', wt=0.86)
 def _w(g):
-    tb(g.line(62, XH, 180, 0), XH); tb(g.line(538, XH, 420, 0), XH)
-    tb(g.line(300, 420, 180, 0), 440); tb(g.line(300, 420, 420, 0), 440)
+    tb(g.line(82, XH, 186, 0), XH); tb(g.line(518, XH, 414, 0), XH)
+    tb(g.line(300, 420, 186, 0), 440); tb(g.line(300, 420, 414, 0), 440)
 
 @glyph('x')
 def _x(g):
