@@ -10,11 +10,6 @@ STEPS = [('Square', 0.87, 0.86, 460, '3.26'), ('C1.5', 0.735, 0.715, 463, '2.57'
 FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
                 % (n, enc(build.build('Field Mono ' + n.replace('.', 'p'), 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
 STEP_OPTS = ''.join("<option value='\"Field Mono %s\"' data-s='%s'>Field Mono %s, squareness %s</option>" % (n, n, n, sq) for n, *_, sq in STEPS)
-# Readability trial: rounder corners where g, j, f, t, l fold into their flat terminals (the font uses 62).
-HOOKS = (100, 140)
-FACES += ''.join('@font-face { font-family: "Field Mono Hook %d"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
-                 % (r, enc(build.build('Field Mono Hook %d' % r, 'Regular', hook=r))) for r in HOOKS)
-STEP_OPTS = ''.join("<option value='\"Field Mono Hook %d\"' data-s='Hook %d'>Field Mono, g j f t l corners at radius %d instead of 62</option>" % (r, r, r) for r in HOOKS) + STEP_OPTS
 b64 = enc(build.build())
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
