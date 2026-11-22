@@ -477,7 +477,11 @@ def _equal(g):
 
 @glyph('*')
 def _aster(g):
-    g.S(300, 170, wt=0.85).L(300, 490); g.S(161, 250, wt=0.85).L(439, 410); g.S(161, 410, wt=0.85).L(439, 250)
+    # five arms from a shared centre, one pointing up: bigger and more open than a six-arm star at code sizes
+    cx, cy, r = 300, 288, 225
+    for i in range(5):
+        t = math.radians(90 + 72 * i)
+        g.S(cx, cy, wt=0.9).L(cx + r * math.cos(t), cy + r * math.sin(t))
 
 @glyph('#')
 def _hash(g):
