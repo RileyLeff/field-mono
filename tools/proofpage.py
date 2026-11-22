@@ -15,6 +15,7 @@ WNAMES = json.dumps({w: n for n, w in build.mono.WEIGHTS.items()})
 build.build()
 import variable
 b64 = enc(variable.build_variable())
+b64i = enc(variable.build_variable(italic=True))
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
     pub fn sap_flux(&self, dt: f64, k: f64) -> Result<f64, Error> {
@@ -73,6 +74,7 @@ HTML = r"""<title>Field Mono Proof</title>
 <style>
 /* Layout: one column; each test is the same text set three times, ours first, so the eye can drop straight down. */
 @font-face { font-family: "Field Mono"; font-weight: 300 700; src: url(data:font/ttf;base64,__B64__) format("truetype"); }
+@font-face { font-family: "Field Mono"; font-weight: 300 700; font-style: italic; src: url(data:font/ttf;base64,__B64I__) format("truetype"); }
 __FACES__
 :root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C; --no:#A63D2F; --hk:#7A3E9D; --hs:#2F6F3E; --hc:#7C8A83; --hn:#A5531B; --ht:#0F5E8C; --hf:#8A5A00;
   --ui:"IBM Plex Sans",system-ui,sans-serif; --label:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sz:13px; }
@@ -103,7 +105,7 @@ input[type=range] { width:min(260px,60vw); accent-color:var(--accent); }
 .bar label { color:var(--muted); } .bar fieldset label { color:var(--ink); display:flex; gap:5px; align-items:center; cursor:pointer; }
 select { font:500 13px var(--label); color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; padding:5px 8px; }
 input[type=radio] { accent-color:var(--accent); margin:0; }
-.vfont, .vfont pre { font-family:var(--vf,"Field Mono"),monospace; } #viewer pre, #viewer textarea { font-size:var(--vsz,16px); font-weight:var(--vwt,400); }
+.vfont, .vfont pre { font-family:var(--vf,"Field Mono"),monospace; } #viewer pre, #viewer textarea { font-size:var(--vsz,16px); font-weight:var(--vwt,400); font-style:var(--vst,normal); }
 #viewer .missing { margin:8px 0 0; min-height:1em; } #vpre { white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:visible; line-height:1.45; background:var(--surface); border:1px solid var(--rule); padding:16px 18px; margin-top:18px; min-height:40vh; } section#viewer { margin-top:8px; } #viewer textarea { min-height:40vh; }
 textarea { width:100%; box-sizing:border-box; min-height:260px; margin-top:18px; padding:12px 14px; line-height:1.5; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; resize:vertical; }
 textarea:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -143,6 +145,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
     </select>
     <label for="vsz">size</label><input type="range" id="vsz" min="10" max="96" step="1" value="18"><output id="vszo" for="vsz">18px</output>
     <label for="vwt">weight</label><input type="range" id="vwt" min="300" max="700" step="10" value="400"><output id="vwto" for="vwt">Regular</output>
+    <label class="chk"><input type="checkbox" id="vit"> italic</label>
     <label class="chk"><input type="checkbox" id="vhl" checked> syntax colors</label>
     <fieldset id="vsets"><legend>text</legend></fieldset>
   </div>
@@ -207,6 +210,8 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   }
   var vw = document.getElementById('vwt'), vwo = document.getElementById('vwto'), WN = __WNAMES__;
   function weight() { root.style.setProperty('--vwt', vw.value); vwo.textContent = vw.value + (WN[vw.value] ? ' ' + WN[vw.value] : ''); put('fm-weight', vw.value); }
+  var vi = document.getElementById('vit');
+  function ital() { root.style.setProperty('--vst', vi.checked ? 'italic' : 'normal'); put('fm-italic', vi.checked ? '1' : ''); }
   function size() { root.style.setProperty('--vsz', vs.value + 'px'); vo.textContent = vs.value + 'px'; put('fm-size', vs.value); }
   var SETS = __SETS__, box = document.getElementById('vsets');
   SETS.concat([['custom', 'custom', null]]).forEach(function (t) {
@@ -263,11 +268,12 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   vs.addEventListener('input', size); vw.addEventListener('input', weight);
   if (get('fm-weight')) vw.value = get('fm-weight');
   weight();
+  vi.addEventListener('change', ital); vi.checked = !!get('fm-italic'); ital();
   ta.addEventListener('input', function () { put('fm-text', ta.value); });
   pick(vf.selectedIndex); size(); set(get('fm-set') || 'glyphs');
 })();
 </script>
 """
 out = os.path.join(ROOT, 'build', 'field-mono-proof.html')
-open(out, 'w').write(HTML.replace('__B64__', b64).replace('__FACES__', FACES).replace('__WNAMES__', WNAMES).replace('__STEP_OPTS__', STEP_OPTS).replace('__OPEN__', open_html()).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
+open(out, 'w').write(HTML.replace('__B64__', b64).replace('__B64I__', b64i).replace('__FACES__', FACES).replace('__WNAMES__', WNAMES).replace('__STEP_OPTS__', STEP_OPTS).replace('__OPEN__', open_html()).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
 print(out, os.path.getsize(out))
