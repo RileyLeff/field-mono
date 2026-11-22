@@ -1,8 +1,16 @@
 """Write build/field-mono-proof.html: Field Mono embedded, next to locally installed reference monos."""
-import base64, json, os
+import base64, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-b64 = base64.b64encode(open(os.path.join(ROOT, 'build', 'FieldMono-Regular.otf'), 'rb').read()).decode()
+sys.path.insert(0, ROOT)
+import build
+enc = lambda path: base64.b64encode(open(path, 'rb').read()).decode()
+# Steps from the font as it stands toward Commit Mono: rounder curves and slightly wider bowls. (name, K, KC, bowl width, squareness of o)
+STEPS = [('C1', 0.78, 0.76, 460, '2.74'), ('C2', 0.69, 0.67, 466, '2.37'), ('C3', 0.60, 0.58, 472, '2.07')]
+FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
+                % (n, enc(build.build('Field Mono ' + n, 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
+STEP_OPTS = ''.join("<option value='\"Field Mono %s\"'>Field Mono %s · squareness %s</option>" % (n, n, sq) for n, *_, sq in STEPS)
+b64 = enc(build.build())
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
     pub fn sap_flux(&self, dt: f64, k: f64) -> Result<f64, Error> {
@@ -64,6 +72,7 @@ HTML = r"""<title>Field Mono Proof</title>
 <style>
 /* Layout: one column; each test is the same text set three times, ours first, so the eye can drop straight down. */
 @font-face { font-family: "Field Mono"; src: url(data:font/otf;base64,__B64__) format("opentype"); }
+__FACES__
 :root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C; --no:#A63D2F;
   --ui:"IBM Plex Sans",system-ui,sans-serif; --label:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sz:13px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; --no:#E88A7A; color-scheme:dark } }
@@ -109,6 +118,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   <p class="eyebrow">Field type family · mono · draft 2</p>
   <h1>Field Mono Proof</h1>
   <p>All 95 ASCII characters, one weight. Pick a font, a size and a text. Fonts other than Field Mono and IBM Plex Mono are read from this device.</p>
+  <p>C1, C2 and C3 in the font menu are three steps from Field Mono as it stands toward Commit Mono: the same drawings with rounder curves and slightly wider bowls. C3 is as round as Commit.</p>
   <p>Berkeley's trial font deliberately swaps a few characters (0 becomes O, / becomes \, * becomes #). That is the trial, not a bug here.</p>
 </header>
 
@@ -117,6 +127,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
     <label for="vfont">font</label>
     <select id="vfont">
       <option value='"Field Mono"'>Field Mono</option>
+      __STEP_OPTS__
       <option value='"Berkeley Mono Trial","Berkeley Mono"'>Berkeley Mono</option>
       <option value='"CommitMono","Commit Mono"'>Commit Mono</option>
       <option value='"Geist Mono"'>Geist Mono</option>
@@ -211,5 +222,5 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
 </script>
 """
 out = os.path.join(ROOT, 'build', 'field-mono-proof.html')
-open(out, 'w').write(HTML.replace('__B64__', b64).replace('__OPEN__', open_html()).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
+open(out, 'w').write(HTML.replace('__B64__', b64).replace('__FACES__', FACES).replace('__STEP_OPTS__', STEP_OPTS).replace('__OPEN__', open_html()).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
 print(out, os.path.getsize(out))
