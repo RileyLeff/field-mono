@@ -283,7 +283,7 @@ def _P(g):
 @glyph('Q')
 def _Q(g):
     g.ring(62, -OV, 538, CAP + OV)
-    g.S(200, B).L(200, -106 + FOLD).A(200 + FOLD, -106, 'v').L(538, -106)
+    g.S(300, B).L(300, -106 + FOLD).A(300 + FOLD, -106, 'v').L(506, -106)   # stops short of the bowl's edge, clear of a following _
 
 @glyph('R')
 def _R(g):
@@ -538,16 +538,4 @@ def build_glyph(ch):
 # Candidates still being decided, at private-use code points so the proof page can show them side by side.
 # ALT maps each to the character it would replace, so the build treats it the same way.
 
-ALT = {'\ue020': 'Q', '\ue021': 'Q'}
-
-@glyph('\ue020')
-def _Q_mid(g):
-    """Tail hangs from the middle of the bowl instead of the left."""
-    g.ring(62, -OV, 538, CAP + OV)
-    g.S(300, B).L(300, -106 + FOLD).A(300 + FOLD, -106, 'v').L(538, -106)
-
-@glyph('\ue021')
-def _Q_raised(g):
-    """The previous Q: a short bowl with the whole letter above the baseline."""
-    g.ring(62, 128, 538, CAP + OV)
-    g.S(200, 160).L(200, BF + FOLD).A(200 + FOLD, BF, 'v').L(538, BF)
+ALT = {}

@@ -49,9 +49,6 @@ SETS = [
 ]
 # Open comparisons: (title, note, sample, [(label, {char in the sample: candidate glyph})]). The first option is the font as it is.
 OPEN = [
-    ('Capital Q', 'The bowl now matches O, and the tail hangs from the bottom edge and folds right below the baseline, without rising into the bowl. A starts the tail at the middle. B is the previous Q.',
-     'LIQUOR JUGS QUOTE IQ EQ Query',
-     [('now', {}), ('A tail from middle', {'Q': '\ue020'}), ('B previous, raised', {'Q': '\ue021'})]),
 ]
 def open_html():
     out = []
@@ -63,7 +60,7 @@ def open_html():
             cells += ('<div class="cell%s"><p class="eyebrow">%s</p><div class="g field">%s</div><pre class="field c1">%s</pre><pre class="field c2">%s</pre></div>'
                       % (' ours' if i == 0 else '', esc(lab), sub(chars), sub(sample), sub(sample)))
         out.append('<h3>%s</h3><p>%s</p><div class="big3 open">%s</div>' % (esc(title), esc(note), cells))
-    return ''.join(out)
+    return ''.join(out) or '<p><em>Nothing is open right now.</em></p>'
 esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 HTML = r"""<title>Field Mono Proof</title>
