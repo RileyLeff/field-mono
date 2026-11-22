@@ -536,8 +536,9 @@ def _hash(g):
 
 @glyph('%')
 def _percent(g):
-    g.ring(44, 400, 272, CAP + OV, wt=0.74); g.ring(328, -OV, 556, 300, wt=0.74)
-    tb(g.line(116, 0, 484, CAP, wt=0.74), CAP)
+    r, d = bw(0.74, 0.65), bw(0, 16)      # the bold rings widen and lighten to keep their counters open
+    g.ring(44 - d, 400, 272 + d, CAP + OV, wt=r); g.ring(328 - d, -OV, 556 + d, 300, wt=r)
+    tb(g.line(116, 0, 484, CAP, wt=bw(0.74, 0.68)), CAP)
 
 @glyph('&')
 def _amp(g, k=0.93, kb=0.96):
