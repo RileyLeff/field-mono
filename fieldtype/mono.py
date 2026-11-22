@@ -154,8 +154,8 @@ def _i(g):
 
 @glyph('j')
 def _j(g):
-    g.S(330, XH).L(330, DESC + 38 + FOLD).A(330 - FOLD, DESC + 38, 'v').L(92, DESC + 38)
-    g.bar(150, 372, TF); g.blob(268, 622, 392, 746)
+    g.S(366, XH).L(366, DESC + 38 + FOLD).A(366 - FOLD, DESC + 38, 'v').L(116, DESC + 38)
+    g.bar(176, 408, TF); g.blob(304, 622, 428, 746)
 
 @glyph('l')
 def _l(g):
