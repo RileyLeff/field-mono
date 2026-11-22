@@ -52,9 +52,6 @@ OPEN = [
     ('Capital Q', 'The bowl now matches O, and the tail hangs from the bottom edge and folds right below the baseline, without rising into the bowl. A starts the tail at the middle. B is the previous Q.',
      'LIQUOR JUGS QUOTE IQ EQ Query',
      [('now', {}), ('A tail from middle', {'Q': '\ue020'}), ('B previous, raised', {'Q': '\ue021'})]),
-    ('Ampersand and at sign', 'Both still carry their own boxy curves from before the font got rounder. A gives them the same roundness as the letters. B is halfway.',
-     'fn run(&mut self, to: &str) { mail@field.dev && a & b }',
-     [('now, boxy', {}), ('A match the letters', {'&': '\ue040', '@': '\ue041'}), ('B halfway', {'&': '\ue042', '@': '\ue043'})]),
 ]
 def open_html():
     out = []

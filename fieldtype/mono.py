@@ -549,9 +549,3 @@ def _Q_raised(g):
     """The previous Q: a short bowl with the whole letter above the baseline."""
     g.ring(62, 128, 538, CAP + OV)
     g.S(200, 160).L(200, BF + FOLD).A(200 + FOLD, BF, 'v').L(538, BF)
-
-# & and @ at the font's own roundness, and halfway between that and their boxy drawings.
-glyph('\ue040')(lambda g: _amp(g, P.KC, P.KC))
-glyph('\ue041')(lambda g: _at(g, P.KC, P.KC))
-glyph('\ue042')(lambda g: _amp(g, 0.80, 0.82))
-glyph('\ue043')(lambda g: _at(g, 0.81, 0.80))
