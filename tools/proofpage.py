@@ -1,5 +1,5 @@
 """Write build/field-mono-proof.html: Field Mono embedded, next to locally installed reference monos."""
-import base64, os
+import base64, json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 b64 = base64.b64encode(open(os.path.join(ROOT, 'build', 'FieldMono-Regular.otf'), 'rb').read()).decode()
@@ -21,6 +21,24 @@ PY = '''def sap_flux(dt, dt_max, k=119e-6):
 
 for probe in probes:
     print(probe.id, sap_flux(probe.dt, probe.dt_max))'''
+JS_TEXT = '''const total = items.reduce((sum, { price, qty }) => sum + price * qty, 0);
+export async function load(id: string): Promise<Probe | null> {
+  const res = await fetch(`/api/probes/${id}?fields=dt,k`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as Probe;
+}'''
+SHELL = '''$ git log --oneline | head -3
+9c583ed Carry flat-fold terminals into g, j, f, t, l, r
+215da87 Readability pass
+$ rg -n "fn \\w+<" src/ | wc -l && echo "ok: 100%" || exit 1
+~/dev/font  main*  ->  uv run python build.py  # 0.42s'''
+SETS = [
+    ('glyphs', 'all glyphs', 'abcdefghijklm\nnopqrstuvwxyz\nABCDEFGHIJKLM\nNOPQRSTUVWXYZ\n0123456789\n.,:;!? \'"` ()[]{}<>\n/\\|-_+= *#%&@$^~'),
+    ('fox', 'quick brown fox', 'The quick brown fox jumps over the lazy dog.\nSphinx of black quartz, judge my vow.\nPACK MY BOX WITH FIVE DOZEN LIQUOR JUGS.\n0123456789'),
+    ('rust', 'rust', RUST), ('python', 'python', PY), ('ts', 'typescript', JS_TEXT), ('shell', 'shell', SHELL),
+    ('look', 'lookalikes', "0O 1lI| oce bdpq\nrn m  5S 2Z 8B 6b 9g\n<'a> :: -> => != <= {}\n,;.: '\"` ()[]{}"),
+    ('prose', 'prose', 'Sap moves upward through the xylem when water evaporates from the leaves. A heated probe and an unheated one sit a few centimetres apart in the trunk, and the temperature difference between them falls as flow rises.\n\nTX-02 sap flux sensor, SN 00421, 3.3 V, 2026-11-22 14:05'),
+]
 esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 HTML = r"""<title>Field Mono Proof</title>
@@ -54,12 +72,12 @@ input[type=range] { width:min(260px,60vw); accent-color:var(--accent); }
 .big3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule); margin:18px 0; }
 .big3 .s { font-size:clamp(40px,7vw,64px); line-height:1.2; overflow-wrap:anywhere; }
 .bar { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; font:500 12px var(--label); background:var(--bg); border-bottom:1px solid var(--rule); padding:10px 0; margin:14px 0 0; }
-.bar fieldset { display:flex; gap:12px; align-items:center; border:0; padding:0; margin:0; } .bar legend { float:left; padding:0; margin-right:12px; color:var(--muted); }
+.bar fieldset { display:flex; flex-wrap:wrap; flex-basis:100%; gap:6px 14px; align-items:center; border:0; padding:0; margin:0; } .bar legend { float:left; padding:0; margin-right:12px; color:var(--muted); }
 .bar label { color:var(--muted); } .bar fieldset label { color:var(--ink); display:flex; gap:5px; align-items:center; cursor:pointer; }
 select { font:500 13px var(--label); color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; padding:5px 8px; }
 input[type=radio] { accent-color:var(--accent); margin:0; }
 .vfont, .vfont pre { font-family:var(--vf,"Field Mono"),monospace; } #viewer pre, #viewer textarea { font-size:var(--vsz,16px); }
-#viewer .missing { margin:8px 0 0; min-height:1em; } pre.wrapit { white-space:pre-wrap; overflow-wrap:anywhere; }
+#viewer .missing { margin:8px 0 0; min-height:1em; } #vpre { white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:visible; line-height:1.45; background:var(--surface); border:1px solid var(--rule); padding:16px 18px; margin-top:18px; min-height:40vh; } section#viewer { margin-top:8px; } #viewer textarea { min-height:40vh; }
 textarea { width:100%; box-sizing:border-box; min-height:260px; margin-top:18px; padding:12px 14px; line-height:1.5; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; resize:vertical; }
 textarea:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .tw { overflow-x:auto; margin:18px 0; }
@@ -72,14 +90,11 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
 <header>
   <p class="eyebrow">Field type family · mono · draft 2</p>
   <h1>Field Mono Proof</h1>
-  <p>The first full draft: all 95 ASCII characters, one weight. Field Mono is always on top, then Berkeley Mono, then Commit Mono, so you can compare straight down.</p>
+  <p>All 95 ASCII characters, one weight. Pick a font, a size and a text. Fonts other than Field Mono and IBM Plex Mono are read from this device.</p>
   <p>Berkeley's trial font deliberately swaps a few characters (0 becomes O, / becomes \, * becomes #). That is the trial, not a bug here.</p>
 </header>
 
 <section id="viewer">
-  <p class="eyebrow">Viewer</p>
-  <h2>One font at a time</h2>
-  <p>Pick a font and a text. Fonts other than Field Mono and IBM Plex Mono are read from this device, so they only show where they are installed.</p>
   <div class="bar">
     <label for="vfont">font</label>
     <select id="vfont">
@@ -90,67 +105,12 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
       <option value='"SF Mono","SFMono-Regular"'>SF Mono</option>
       <option value='"IBM Plex Mono"'>IBM Plex Mono</option>
     </select>
-    <fieldset><legend>text</legend>
-      <label><input type="radio" name="vset" value="premade" checked> premade</label>
-      <label><input type="radio" name="vset" value="custom"> custom</label>
-    </fieldset>
-    <label for="vsz">size</label><input type="range" id="vsz" min="10" max="72" step="1" value="16"><output id="vszo" for="vsz">16px</output>
+    <label for="vsz">size</label><input type="range" id="vsz" min="10" max="96" step="1" value="18"><output id="vszo" for="vsz">18px</output>
+    <fieldset id="vsets"><legend>text</legend></fieldset>
   </div>
   <p class="missing" id="vmiss" role="status"></p>
-  <div id="vpre" class="vfont">
-    <div class="stack">
-      <div class="cell"><p class="eyebrow">Rust</p><pre>__RUST__</pre></div>
-      <div class="cell"><p class="eyebrow">Python</p><pre>__PY__</pre></div>
-      <div class="cell"><p class="eyebrow">Lookalikes</p><pre>0O 1lI| oce bdpq &lt;'a&gt; :: -&gt; {} rn m  5S 2Z 8B  ,;.: '"`</pre></div>
-      <div class="cell"><p class="eyebrow">Every character</p><pre class="wrapit">abcdefghijklm nopqrstuvwxyz
-ABCDEFGHIJKLM NOPQRSTUVWXYZ
-0123456789 .,:;!? '"` ()[]{}&lt;&gt; /\|-_+= *#%&amp;@$^~</pre></div>
-    </div>
-  </div>
-  <div id="vcus" hidden>
-    <textarea id="try" class="vfont" aria-label="Custom text" spellcheck="false">The quick brown fox jumps over the lazy dog.
-let flux: Vec&lt;f64&gt; = probes.iter().map(|p| p.sap_flux()).collect();
-TX-02 sap flux sensor, SN 00421, 3.3 V</textarea>
-  </div>
-</section>
-
-<section>
-  <p class="eyebrow">Test 1 · the hard case</p>
-  <h2>Dense Rust type signatures</h2>
-  <p>This is the test we agreed on. Is ours easier to parse, and does it still look square?</p>
-  <div class="ctl"><label for="sz">size</label><input type="range" id="sz" min="10" max="22" step="1" value="13"><output id="szo" for="sz">13px</output></div>
-  <div class="stack">
-    <div class="cell ours"><p class="eyebrow">Field Mono</p><pre class="field">__RUST__</pre></div>
-    <div class="cell"><p class="eyebrow">Berkeley Mono <span class="missing" data-font="Berkeley Mono Trial"></span></p><pre class="berk">__RUST__</pre></div>
-    <div class="cell"><p class="eyebrow">Commit Mono <span class="missing" data-font="CommitMono"></span></p><pre class="commit">__RUST__</pre></div>
-  </div>
-</section>
-
-<section>
-  <p class="eyebrow">Test 2 · the easy case</p>
-  <h2>A Python demo</h2>
-  <div class="stack">
-    <div class="cell ours"><p class="eyebrow">Field Mono</p><pre class="field">__PY__</pre></div>
-    <div class="cell"><p class="eyebrow">Berkeley Mono</p><pre class="berk">__PY__</pre></div>
-    <div class="cell"><p class="eyebrow">Commit Mono</p><pre class="commit">__PY__</pre></div>
-  </div>
-</section>
-
-<section>
-  <p class="eyebrow">Test 3 · lookalikes</p>
-  <h2>Characters that get confused</h2>
-  <div class="big3">
-    <div class="cell ours"><p class="eyebrow">Field Mono</p><div class="s field">0O 1lI| oce bdpq &lt;'a&gt; :: -&gt; {}</div></div>
-    <div class="cell"><p class="eyebrow">Berkeley Mono</p><div class="s berk">0O 1lI| oce bdpq &lt;'a&gt; :: -&gt; {}</div></div>
-    <div class="cell"><p class="eyebrow">Commit Mono</p><div class="s commit">0O 1lI| oce bdpq &lt;'a&gt; :: -&gt; {}</div></div>
-  </div>
-</section>
-
-<section>
-  <p class="eyebrow">The whole set</p>
-  <h2>Every character, large</h2>
-  <p>Large sizes show the flaws. Point at any letter that looks wrong.</p>
-  <div class="sheet">abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ 0123456789 .,:;!? '"` ()[]{}&lt;&gt; /\|-_+= *#%&amp;@$^~</div>
+  <pre id="vpre" class="vfont"></pre>
+  <textarea id="try" class="vfont" aria-label="Custom text" spellcheck="false" hidden>Type anything here.</textarea>
 </section>
 
 <section>
@@ -184,8 +144,6 @@ TX-02 sap flux sensor, SN 00421, 3.3 V</textarea>
 </div>
 <script>
 (function () {
-  var sz = document.getElementById('sz'), out = document.getElementById('szo');
-  sz.addEventListener('input', function () { document.documentElement.style.setProperty('--sz', sz.value + 'px'); out.textContent = sz.value + 'px'; });
   var cv = document.createElement('canvas').getContext('2d');
   function has(name) {
     var s = 'mmmmmmmmlliWW@#0Oag', ok = false;
@@ -195,7 +153,7 @@ TX-02 sap flux sensor, SN 00421, 3.3 V</textarea>
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   var root = document.documentElement, vf = document.getElementById('vfont'), vs = document.getElementById('vsz'), vo = document.getElementById('vszo');
-  var pre = document.getElementById('vpre'), cus = document.getElementById('vcus'), miss = document.getElementById('vmiss'), ta = document.getElementById('try');
+  var pre = document.getElementById('vpre'), miss = document.getElementById('vmiss'), ta = document.getElementById('try');
   function font() {
     root.style.setProperty('--vf', vf.value); put('fm-font', vf.selectedIndex);
     var names = vf.value.split(',').map(function (n) { return n.replace(/"/g, ''); });
@@ -203,24 +161,30 @@ TX-02 sap flux sensor, SN 00421, 3.3 V</textarea>
     document.fonts && document.fonts.load ? document.fonts.load('16px ' + vf.value).then(apply, apply) : apply();
   }
   function size() { root.style.setProperty('--vsz', vs.value + 'px'); vo.textContent = vs.value + 'px'; put('fm-size', vs.value); }
-  function set(v) { pre.hidden = v !== 'premade'; cus.hidden = v === 'premade'; put('fm-set', v); }
-  var i = get('fm-font'), z = get('fm-size'), t = get('fm-set'), c = get('fm-text');
+  var SETS = __SETS__, box = document.getElementById('vsets');
+  SETS.concat([['custom', 'custom', null]]).forEach(function (t) {
+    var l = document.createElement('label'), r = document.createElement('input');
+    r.type = 'radio'; r.name = 'vset'; r.value = t[0];
+    l.appendChild(r); l.appendChild(document.createTextNode(' ' + t[1])); box.appendChild(l);
+    r.addEventListener('change', function () { set(t[0]); });
+  });
+  function set(v) {
+    var t = SETS.filter(function (x) { return x[0] === v; })[0];
+    if (!t && v !== 'custom') { v = SETS[0][0]; t = SETS[0]; }
+    box.querySelector('input[value=' + v + ']').checked = true;
+    pre.hidden = !t; ta.hidden = !!t; if (t) pre.textContent = t[2];
+    put('fm-set', v);
+  }
+  var i = get('fm-font'), z = get('fm-size'), c = get('fm-text');
   if (i !== null && vf.options[i]) vf.selectedIndex = i;
   if (z) vs.value = z;
   if (c !== null) ta.value = c;
-  if (t === 'custom') document.querySelector('input[name=vset][value=custom]').checked = true;
   vf.addEventListener('change', font); vs.addEventListener('input', size);
   ta.addEventListener('input', function () { put('fm-text', ta.value); });
-  document.querySelectorAll('input[name=vset]').forEach(function (r) { r.addEventListener('change', function () { set(r.value); }); });
-  font(); size(); set(t === 'custom' ? 'custom' : 'premade');
-  document.querySelectorAll('.missing').forEach(function (el) {
-    var s = 'mmmmmmmmlliWW@#0Oag', ok = false;
-    ['monospace', 'serif'].forEach(function (b) { cv.font = '72px ' + b; var a = cv.measureText(s).width; cv.font = '72px "' + el.dataset.font + '", ' + b; if (cv.measureText(s).width !== a) ok = true; });
-    if (!ok) el.textContent = '· not installed on this device, showing a fallback';
-  });
+  font(); size(); set(get('fm-set') || 'glyphs');
 })();
 </script>
 """
 out = os.path.join(ROOT, 'build', 'field-mono-proof.html')
-open(out, 'w').write(HTML.replace('__B64__', b64).replace('__RUST__', esc(RUST)).replace('__PY__', esc(PY)))
+open(out, 'w').write(HTML.replace('__B64__', b64).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
 print(out, os.path.getsize(out))
