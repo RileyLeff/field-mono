@@ -442,14 +442,6 @@ def _lbrace(g):
 def _rbrace(g):
     _lbrace(g); g.mirror()
 
-@glyph('\ue000')
-def _lbrace_mild(g):
-    lft(g.poly([(456, 762), (310, 762), (310, 410), (190, 330), (310, 250), (310, -102), (456, -102)]), 176)
-
-@glyph('\ue001')
-def _rbrace_mild(g):
-    _lbrace_mild(g); g.mirror()
-
 @glyph('<')
 def _less(g):
     for y in (584, 36): lft(g.line(498, y, 112, 310, wt=1.04, ext=(0, 60)), 112)
