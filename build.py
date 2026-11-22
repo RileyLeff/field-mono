@@ -28,31 +28,34 @@ def _draw(ch, pen, xscale):
         P.V = v
 
 
-def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None):
+def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None):
     """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings.
-    swap maps characters to the candidate glyphs drawn in their place."""
+    swap maps characters to the candidate glyphs drawn in their place. advance sets a different cell width, with
+    every glyph kept centred in it."""
     P = mono.P
     xscale = P.XS if xscale is None else xscale
     saved = (P.K, P.KC)
     P.K, P.KC = K or P.K, KC or P.KC
     P.KMIN = min(P.K, P.KC) if (K or KC) else 0
     try:
-        return _build(family, style, xscale, swap or {})
+        return _build(family, style, xscale, swap or {}, advance or P.W)
     finally:
         P.K, P.KC = saved; P.KMIN = 0
 
 
-def _build(family, style, xscale, swap):
+def _build(family, style, xscale, swap, adv):
     P = mono.P
+    dx = (adv - P.W) / 2
     names, cmap, charstrings = ['.notdef'], {}, {}
-    pen = T2CharStringPen(P.W, None)
+    pen = T2CharStringPen(adv, None)
     for c in ([(60, 0), (540, 0), (540, 700), (60, 700)], [(120, 60), (120, 640), (480, 640), (480, 60)]):
+        c = [(x + dx, y) for x, y in c]
         pen.moveTo(c[0]); [pen.lineTo(p) for p in c[1:]]; pen.closePath()
     charstrings['.notdef'] = pen.getCharString()
     for ch in sorted(mono.GLYPHS):
         name = UV2AGL.get(ord(ch), 'uni%04X' % ord(ch)) if ord(ch) < 0xE000 else 'uni%04X' % ord(ch)
-        pen = T2CharStringPen(P.W, None, roundTolerance=0.5)
-        _draw(swap.get(ch, ch), pen, xscale)
+        pen = T2CharStringPen(adv, None, roundTolerance=0.5)
+        _draw(swap.get(ch, ch), TransformPen(pen, (1, 0, 0, 1, dx, 0)) if dx else pen, xscale)
         charstrings[name] = pen.getCharString()
         names.append(name); cmap[ord(ch)] = name
     fb = FontBuilder(1000, isTTF=False)
@@ -60,11 +63,11 @@ def _build(family, style, xscale, swap):
     fb.setupCharacterMap(cmap)
     ps = family.replace(' ', '') + '-' + style
     fb.setupCFF(ps, {'FullName': family + ' ' + style, 'FamilyName': family, 'Weight': style}, charstrings, {})
-    fb.setupHorizontalMetrics({n: (P.W, 0) for n in names})
+    fb.setupHorizontalMetrics({n: (adv, 0) for n in names})
     fb.setupHorizontalHeader(ascent=960, descent=-260, lineGap=0)
     fb.setupNameTable({'familyName': family, 'styleName': style, 'psName': ps, 'fullName': family + ' ' + style})
     fb.setupOS2(sTypoAscender=960, sTypoDescender=-260, sTypoLineGap=0, usWinAscent=960, usWinDescent=260,
-                sxHeight=P.XH, sCapHeight=P.CAP, xAvgCharWidth=P.W)
+                sxHeight=P.XH, sCapHeight=P.CAP, xAvgCharWidth=round(adv))
     fb.setupPost(isFixedPitch=1, underlinePosition=-120, underlineThickness=P.H)
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, ps + '.otf')
