@@ -28,9 +28,10 @@ def _draw(ch, pen, xscale):
         P.V = v
 
 
-def build(family='Field Mono', style='Regular', xscale=1.0, K=None, KC=None):
+def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None):
     """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings."""
     P = mono.P
+    xscale = P.XS if xscale is None else xscale
     saved = (P.K, P.KC)
     P.K, P.KC = K or P.K, KC or P.KC
     P.KMIN = min(P.K, P.KC) if (K or KC) else 0

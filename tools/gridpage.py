@@ -58,7 +58,7 @@ input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 <header>
   <p class="eyebrow">Field type family · mono · proportions</p>
   <h1>Field Mono Grid</h1>
-  <p>Fifteen versions of the same font. Across: bowl width, from today's (A) to Commit Mono's (C). Down: squareness, from two steps rounder than today (-1, 0), through today's (1), to the level of the @ sign (3). A1 is the font as it stands.</p>
+  <p>Fifteen versions of the same font. Across: bowl width, from today's (A) to Commit Mono's (C). Down: squareness, from two steps rounder than today (-1, 0), through today's (1), to the level of the @ sign (3). B2 is the font as it stands.</p>
   <p>The hand-tuned glyphs (&amp;, @, Q, 8, $) keep their own squarer curves and do not follow the width setting yet, so judge the ordinary letters and the code, not those.</p>
   <div class="ctl"><label for="sz">code size</label><input type="range" id="sz" min="10" max="22" step="1" value="13"><output id="szo" for="sz">13px</output></div>
 </header>

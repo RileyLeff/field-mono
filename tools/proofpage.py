@@ -63,7 +63,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
 </style>
 <div class="wrap">
 <header>
-  <p class="eyebrow">Field type family · mono · draft 1</p>
+  <p class="eyebrow">Field type family · mono · draft 2</p>
   <h1>Field Mono Proof</h1>
   <p>The first full draft: all 95 ASCII characters, one weight. Field Mono is always on top, then Berkeley Mono, then Commit Mono, so you can compare straight down.</p>
   <p>Berkeley's trial font deliberately swaps a few characters (0 becomes O, / becomes \, * becomes #). That is the trial, not a bug here.</p>
@@ -124,7 +124,7 @@ TX-02 sap flux sensor, SN 00421, 3.3 V</textarea>
   <p>I measured the monos on your Mac before drawing. All values are in thousandths of the font size. Squareness is the superellipse exponent of the lowercase o, the same number as the slider on the tour: 2 is an ellipse.</p>
   <div class="tw"><table>
     <tr><th>font</th><th>x-height</th><th>cap</th><th>ascender</th><th>descender</th><th>stem</th><th>o width</th><th>squareness</th></tr>
-    <tr class="ours"><td>Field Mono</td><td>520</td><td>700</td><td>740</td><td>−220</td><td>84</td><td>444</td><td>2.92</td></tr>
+    <tr class="ours"><td>Field Mono</td><td>520</td><td>700</td><td>740</td><td>−220</td><td>84</td><td>460</td><td>3.26</td></tr>
     <tr><td>Berkeley Mono</td><td>522</td><td>680</td><td>728</td><td>−215</td><td>84</td><td>447</td><td>2.94</td></tr>
     <tr><td>Commit Mono</td><td>540</td><td>700</td><td>740</td><td>−200</td><td>84</td><td>472</td><td>2.08</td></tr>
     <tr><td>Geist Mono</td><td>530</td><td>710</td><td>710</td><td>−150</td><td>84</td><td>484</td><td>2.17</td></tr>

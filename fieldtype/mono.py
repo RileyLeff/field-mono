@@ -7,8 +7,10 @@ class P:
     W = 600        # advance
     V = 84         # vertical stem weight
     H = 76         # horizontal stroke weight
-    K = 0.83       # curve tension of lowercase centerlines: 0.55 is a circle, 1.0 is a box
-    KC = 0.80      # the same for capitals and figures, whose larger bowls need less
+    K = 0.87       # curve tension of lowercase centerlines: 0.55 is a circle, 1.0 is a box
+    KC = 0.86      # the same for capitals and figures, whose larger bowls need less
+    XS = 460 / 444 # letters and figures are drawn on a 444 bowl and widened to 460 at build time, stems kept at V
+    # @ and & are the one deliberate exception: they carry their own squarer tensions (0.92-0.96).
     XH = 520
     CAP = 700
     ASC = 740
@@ -272,8 +274,8 @@ def _P(g):
 
 @glyph('Q')
 def _Q(g):
-    g.ring(62, 128, 538, CAP + OV, k=0.9)
-    g.S(200, 160).L(200, BF + 56).A(256, BF, 'v', k=0.9).L(538, BF)
+    g.ring(62, 128, 538, CAP + OV)
+    g.S(200, 160).L(200, BF + 56).A(256, BF, 'v').L(538, BF)
 
 @glyph('R')
 def _R(g):
@@ -367,7 +369,7 @@ def _seven(g):
 
 @glyph('8')
 def _eight(g):
-    g.ring(94, 312, 506, CAP + OV, k=0.86); g.ring(82, -OV, 518, 388, k=0.86)
+    g.ring(94, 312, 506, CAP + OV); g.ring(82, -OV, 518, 388)
 
 
 # ---------------------------------------------------------------- punctuation
@@ -506,14 +508,14 @@ def _at(g):
 
 @glyph('$')
 def _dollar(g):
-    _S(g, 0.92); g.stem(300, -100, 800, wt=0.72)
+    _S(g); g.stem(300, -100, 800, wt=0.72)
 
 @glyph('^')
 def _caret(g):
     for x in (146, 454): bot(top(g.line(x, 420, 300, 716), 716), 410)
 
 @glyph('~')
-def _tilde(g): g.S(88, 250).L(88, 290).A(180, 372, 'v', k=0.9).C((262, 372), (338, 248), (420, 248)).A(512, 330, 'h', k=0.9).L(512, 370)
+def _tilde(g): g.S(88, 250).L(88, 290).A(180, 372, 'v').C((262, 372), (338, 248), (420, 248)).A(512, 330, 'h').L(512, 370)
 
 @glyph(' ')
 def _space(g): pass
