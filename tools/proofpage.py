@@ -43,7 +43,7 @@ $ rg -n "fn \\w+<" src/ | wc -l && echo "ok: 100%" || exit 1
 SETS = [
     ('glyphs', 'all glyphs', 'abcdefghijklm\nnopqrstuvwxyz\nABCDEFGHIJKLM\nNOPQRSTUVWXYZ\n0123456789\n.,:;!? \'"` ()[]{}<>\n/\\|-_+= *#%&@$^~'),
     ('fox', 'quick brown fox', 'The quick brown fox jumps over the lazy dog.\nSphinx of black quartz, judge my vow.\nPACK MY BOX WITH FIVE DOZEN LIQUOR JUGS.\n0123456789'),
-    ('rust', 'rust', RUST), ('python', 'python', PY), ('ts', 'typescript', JS_TEXT), ('shell', 'shell', SHELL),
+    ('rust', 'rust', RUST, 'rust'), ('python', 'python', PY, 'py'), ('ts', 'typescript', JS_TEXT, 'ts'), ('shell', 'shell', SHELL, 'sh'),
     ('look', 'lookalikes', "0O 1lI| oce bdpq\nrn m  5S 2Z 8B 6b 9g\n<'a> :: -> => != <= {}\n,;.: '\"` ()[]{}"),
     ('prose', 'prose', 'Sap moves upward through the xylem when water evaporates from the leaves. A heated probe and an unheated one sit a few centimetres apart in the trunk, and the temperature difference between them falls as flow rises.\n\nTX-02 sap flux sensor, SN 00421, 3.3 V, 2026-11-22 14:05'),
 ]
@@ -73,10 +73,10 @@ HTML = r"""<title>Field Mono Proof</title>
 /* Layout: one column; each test is the same text set three times, ours first, so the eye can drop straight down. */
 @font-face { font-family: "Field Mono"; src: url(data:font/otf;base64,__B64__) format("opentype"); }
 __FACES__
-:root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C; --no:#A63D2F;
+:root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C; --no:#A63D2F; --hk:#7A3E9D; --hs:#2F6F3E; --hc:#7C8A83; --hn:#A5531B; --ht:#0F5E8C; --hf:#8A5A00;
   --ui:"IBM Plex Sans",system-ui,sans-serif; --label:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sz:13px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; --no:#E88A7A; color-scheme:dark } }
-:root[data-theme="dark"] { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; --no:#E88A7A; color-scheme:dark }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; --no:#E88A7A; --hk:#C79BE8; --hs:#8FCB9B; --hc:#76847C; --hn:#E8A66B; --ht:#6DB6E0; --hf:#E3C678; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; --no:#E88A7A; --hk:#C79BE8; --hs:#8FCB9B; --hc:#76847C; --hn:#E8A66B; --ht:#6DB6E0; --hf:#E3C678; color-scheme:dark }
 body { background:var(--bg); color:var(--ink); font:16px/1.55 var(--ui); }
 .wrap { max-width:980px; margin:0 auto; padding-block:40px 96px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); }
 h1 { font:600 clamp(30px,5vw,44px)/1.1 var(--ui); letter-spacing:-0.02em; margin:0 0 14px; }
@@ -111,6 +111,8 @@ table { border-collapse:collapse; font:13px/1.4 var(--label); font-variant-numer
 th, td { text-align:right; padding:6px 12px; border-bottom:1px solid var(--rule); white-space:nowrap; }
 th:first-child, td:first-child { text-align:left; } th { color:var(--muted); font-weight:500; } tr.ours td { color:var(--accent); font-weight:500; }
 h3 { font:600 17px/1.3 var(--ui); margin:28px 0 4px; } .open .g { font-size:clamp(72px,12vw,120px); line-height:1.15; } .open pre { white-space:pre-wrap; overflow-wrap:anywhere; } .open .c1 { font-size:22px; margin-top:10px; } .open .c2 { font-size:14px; margin-top:6px; }
+.hk { color:var(--hk); } .hs { color:var(--hs); } .hc { color:var(--hc); } .hn { color:var(--hn); } .ht { color:var(--ht); } .hf { color:var(--hf); }
+.bar .chk { display:flex; gap:5px; align-items:center; color:var(--ink); cursor:pointer; } input[type=checkbox] { accent-color:var(--accent); margin:0; }
 ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6px; }
 </style>
 <div class="wrap">
@@ -135,6 +137,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
       <option value='"IBM Plex Mono"'>IBM Plex Mono</option>
     </select>
     <label for="vsz">size</label><input type="range" id="vsz" min="10" max="96" step="1" value="18"><output id="vszo" for="vsz">18px</output>
+    <label class="chk"><input type="checkbox" id="vhl" checked> syntax colors</label>
     <fieldset id="vsets"><legend>text</legend></fieldset>
   </div>
   <p class="missing" id="vmiss" role="status"></p>
@@ -204,11 +207,35 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
     l.appendChild(r); l.appendChild(document.createTextNode(' ' + t[1])); box.appendChild(l);
     r.addEventListener('change', function () { set(t[0]); });
   });
+  var hlc = document.getElementById('vhl'), cur = null;
+  var C = { sl: '\\/\\/.*', hash: '#.*', dq: '"(?:\\\\.|[^"\\\\])*"', sq: "'(?:\\\\.|[^'\\\\])*'" };
+  var LANG = {
+    rust: { c: C.sl, s: C.dq, x: "'[a-z_]+\\b(?!')", k: 'as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while' },
+    py: { c: C.hash, s: '"{3}[\\s\\S]*?"{3}|' + C.dq + '|' + C.sq, x: '(?!)', k: 'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield' },
+    ts: { c: C.sl, s: '`(?:\\\\.|[^`\\\\])*`|' + C.dq + '|' + C.sq, x: '(?!)', k: 'as async await break case catch class const continue default else export extends false finally for from function if import in instanceof interface let new null of return switch this throw true try type typeof undefined var void while' },
+    sh: { c: C.hash, s: C.dq + '|' + C.sq, x: '^\\$|^~\\S*', k: 'do done echo elif else esac exit fi for if in then while' }
+  };
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function hl(src, lang) {
+    var L = LANG[lang], kw = {}; L.k.split(' ').forEach(function (w) { kw[w] = 1; });
+    var re = new RegExp('(' + L.c + ')|(' + L.s + ')|(' + L.x + ')|(\\b0x[0-9A-Fa-f]+\\b|\\b\\d+(?:\\.\\d+)?(?:e-?\\d+)?\\b)|([A-Za-z_]\\w*)', 'gm');
+    var out = '', last = 0, m;
+    while ((m = re.exec(src))) {
+      if (m[0] === '') { re.lastIndex++; continue; }
+      out += esc(src.slice(last, m.index)); last = re.lastIndex;
+      var cls = m[1] ? 'hc' : m[2] ? 'hs' : m[3] ? 'ht' : m[4] ? 'hn' : kw[m[5]] === 1 ? 'hk' : /^[A-Z]/.test(m[5]) ? 'ht' : src.charAt(last) === '(' ? 'hf' : '';
+      out += cls ? '<span class="' + cls + '">' + esc(m[0]) + '</span>' : esc(m[0]);
+    }
+    return out + esc(src.slice(last));
+  }
+  if (get('fm-hl') === '0') hlc.checked = false;
+  hlc.addEventListener('change', function () { put('fm-hl', hlc.checked ? '1' : '0'); if (cur) set(cur[0]); });
   function set(v) {
     var t = SETS.filter(function (x) { return x[0] === v; })[0];
     if (!t && v !== 'custom') { v = SETS[0][0]; t = SETS[0]; }
     box.querySelector('input[value=' + v + ']').checked = true;
-    pre.hidden = !t; ta.hidden = !!t; if (t) pre.textContent = t[2];
+    cur = t; pre.hidden = !t; ta.hidden = !!t;
+    if (t) { if (t[3] && hlc.checked) pre.innerHTML = hl(t[2], t[3]); else pre.textContent = t[2]; }
     put('fm-set', v);
   }
   var i = get('fm-font'), z = get('fm-size'), c = get('fm-text');
