@@ -7,9 +7,9 @@ class P:
     W = 600        # advance
     V = 84         # vertical stem weight
     H = 76         # horizontal stroke weight
-    K = 0.87       # curve tension of lowercase centerlines: 0.55 is a circle, 1.0 is a box
-    KC = 0.86      # the same for capitals and figures, whose larger bowls need less
-    XS = 460 / 444 # letters and figures are drawn on a 444 bowl and widened to 460 at build time, stems kept at V
+    K = 0.69       # curve tension of lowercase centerlines: 0.55 is a circle, 1.0 is a box
+    KC = 0.67      # the same for capitals and figures, whose larger bowls need less
+    XS = 466 / 444 # letters and figures are drawn on a 444 bowl and widened to 466 at build time, stems kept at V
     # @ and & are the one deliberate exception: they carry their own squarer tensions (0.92-0.96).
     XH = 520
     CAP = 700
