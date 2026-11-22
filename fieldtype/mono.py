@@ -60,14 +60,18 @@ def _zdiag(g, x0, x1, ybot, ytop):
 
 # ---------------------------------------------------------------- lowercase
 
-def _bowl(g, xs, xfar, top_, bot_, w=0.58):
-    """Bowl attached to a stem at xs, bulging to xfar. Thins where it meets the stem."""
+def _bowl(g, xs, xfar, top_, bot_, w=0.58, deep=None):
+    """Bowl attached to a stem at xs, bulging to xfar. Thins where it meets the stem.
+    deep='top' or 'bottom' makes that junction branch deeper and thinner and the other one shallower, so b/p
+    (stem first, branch at the top) are not mirror images of d/q (bowl first)."""
     xm = xs + (xfar - xs) * 0.54
     mid = (top_ + bot_) / 2
-    br = (top_ - bot_) * 0.3
+    h = top_ - bot_
+    brt, wt_ = (h * 0.37, 0.5) if deep == 'top' else (h * 0.21, 0.72) if deep == 'bottom' else (h * 0.3, w)
+    brb, wb = (h * 0.37, 0.5) if deep == 'bottom' else (h * 0.21, 0.72) if deep == 'top' else (h * 0.3, w)
     hx = (xm - xs) * 0.62
-    return (g.S(xs, top_ - br, w=w).C((xs, top_ - br * 0.3), (xm - hx, top_), (xm, top_), w=1)
-            .A(xfar, mid, 'h').A(xm, bot_, 'v').C((xm - hx, bot_), (xs, bot_ + br * 0.3), (xs, bot_ + br), w=w))
+    return (g.S(xs, top_ - brt, w=wt_).C((xs, top_ - brt * 0.3), (xm - hx, top_), (xm, top_), w=1)
+            .A(xfar, mid, 'h').A(xm, bot_, 'v').C((xm - hx, bot_), (xs, bot_ + brb * 0.3), (xs, bot_ + brb), w=wb))
 
 
 def _arch(g, x0, x1, ybot=0, branch=350, drop=1.1):
@@ -81,11 +85,11 @@ def _arch(g, x0, x1, ybot=0, branch=350, drop=1.1):
 def _o(g): g.ring(LB, -OV, RB, XH + OV)
 
 @glyph('c')
-def _c(g): g.ring(LB, -OV, RB, XH + OV).cut(300, 152, BIG, 368)
+def _c(g): g.ring(LB, -OV, RB, XH + OV).cut(300, 128, BIG, 392)
 
 @glyph('e')
 def _e(g):
-    g.ring(LB, -OV, RB, XH + OV).cut(300, 150, BIG, 230)
+    g.ring(LB, -OV, RB, XH + OV).cut(300, 112, BIG, 230)
     g.bar(120, 480, 268)
 
 @glyph('n')
@@ -112,25 +116,25 @@ def _r(g):
 
 @glyph('a')
 def _a(g):
-    g.S(XR, 0).L(XR, 340).A(304, T, 'v').A(140, 356, 'h').cut(-BIG, -BIG, 304, 392)
+    g.S(XR, 0).L(XR, 340).A(304, T, 'v').A(140, 356, 'h').cut(-BIG, -BIG, 304, 406)
     (g.S(XR, 215, w=0.58).C((XR, 280), (372, 322), (296, 322), w=1).A(116, 172, 'h').A(280, B, 'v')
       .C((352, B), (404, 96), (XR - 24, 226), w=0.5))
 
 @glyph('b')
 def _b(g):
-    g.stem(XL, 0, ASC); _bowl(g, XL, 480, T, B)
+    g.stem(XL, 0, ASC); _bowl(g, XL, 480, T, B, deep='top')
 
 @glyph('d')
 def _d(g):
-    g.stem(XR, 0, ASC); _bowl(g, XR, 120, T, B)
+    g.stem(XR, 0, ASC); _bowl(g, XR, 120, T, B, deep='bottom')
 
 @glyph('p')
 def _p(g):
-    g.stem(XL, DESC, XH); _bowl(g, XL, 480, T, B)
+    g.stem(XL, DESC, XH); _bowl(g, XL, 480, T, B, deep='top')
 
 @glyph('q')
 def _q(g):
-    g.stem(XR, DESC, XH); _bowl(g, XR, 120, T, B)
+    g.stem(XR, DESC, XH); _bowl(g, XR, 120, T, B, deep='bottom')
 
 @glyph('g')
 def _g(g):
@@ -139,7 +143,7 @@ def _g(g):
 
 @glyph('s')
 def _s(g):
-    g.S(468, 384).A(300, T, 'v').A(134, 378, 'h').A(300, 262, 'v').A(472, 142, 'h').A(300, B, 'v').A(126, 136, 'h')
+    g.S(468, 402).A(300, T, 'v').A(134, 378, 'h').A(300, 262, 'v').A(472, 142, 'h').A(300, B, 'v').A(126, 118, 'h')
 
 @glyph('i')
 def _i(g):
@@ -210,7 +214,7 @@ def _B(g):
     g.S(CL, 372).L(310, 372).A(486, 205, 'h').A(310, BF, 'v').L(CL, BF)
 
 @glyph('C')
-def _C(g): g.ring(64, -OV, 536, CAP + OV).cut(300, 205, BIG, 495)
+def _C(g): g.ring(64, -OV, 536, CAP + OV).cut(300, 185, BIG, 515)
 
 @glyph('D')
 def _D(g):
@@ -285,8 +289,8 @@ def _R(g):
 
 @glyph('S')
 def _S(g, k=None):
-    (g.S(484, 522).A(300, CT, 'v', k).A(110, 506, 'h', k).A(300, 356, 'v', k).A(494, 192, 'h', k)
-      .A(300, B, 'v', k).A(100, 172, 'h', k))
+    (g.S(484, 540).A(300, CT, 'v', k).A(110, 506, 'h', k).A(300, 356, 'v', k).A(494, 192, 'h', k)
+      .A(300, B, 'v', k).A(100, 154, 'h', k))
 
 @glyph('T')
 def _T(g):
