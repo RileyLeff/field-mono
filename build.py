@@ -17,8 +17,8 @@ def _draw(ch, pen, xscale):
     if xscale == 1.0 or not mono.ALT.get(ch, ch).isalnum():
         return path.draw(pen)
     bp = BoundsPen(None); path.draw(bp)
-    s = min(xscale, 268 / max(300 - bp.bounds[0], bp.bounds[2] - 300))
-    if s <= 1.0:
+    s = min(xscale, max(1.0, 268 / max(300 - bp.bounds[0], bp.bounds[2] - 300)))   # the clamp only limits widening
+    if s == 1.0:
         return path.draw(pen)
     v = P.V
     P.V = v / s

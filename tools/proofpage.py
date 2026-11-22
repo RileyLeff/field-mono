@@ -10,10 +10,11 @@ STEPS = [('Square', 0.87, 0.86, 460, '3.26'), ('C1.5', 0.735, 0.715, 463, '2.57'
 FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
                 % (n, enc(build.build('Field Mono ' + n.replace('.', 'p'), 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
 STEP_OPTS = ''.join("<option value='\"Field Mono %s\"' data-s='%s'>Field Mono %s, squareness %s</option>" % (n, n, n, sq) for n, *_, sq in STEPS)
-# Readability trial: bowls narrowed from 466 to 454 so the gaps between letters open up, and the a with a more open top.
-FACES += '@font-face { font-family: "Field Mono Open"; src: url(data:font/otf;base64,%s) format("opentype"); }\n' % enc(
-    build.build('Field Mono Open', 'Regular', xscale=454 / 444, swap={'a': '\ue022'}))
-STEP_OPTS = "<option value='\"Field Mono Open\"' data-s='Open'>Field Mono Open, looser spacing and open a</option>" + STEP_OPTS
+# Readability trials: bowls narrowed from 466 so the gaps between letters open up, all with the open-top a. (name, bowl width, n counter / gap)
+OPENS = [('Open', 454, '1.45'), ('Open 2', 440, '1.32'), ('Open 3', 428, '1.20')]
+FACES += ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
+                 % (n, enc(build.build('Field Mono ' + n, 'Regular', xscale=w / 444, swap={'a': '\ue022'}))) for n, w, _ in OPENS)
+STEP_OPTS = ''.join("<option value='\"Field Mono %s\"' data-s='%s'>Field Mono %s, bowl %d, counter to gap %s, open a</option>" % (n, n, n, w, r) for n, w, r in OPENS) + STEP_OPTS
 b64 = enc(build.build())
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
