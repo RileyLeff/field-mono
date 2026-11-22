@@ -28,20 +28,21 @@ def _draw(ch, pen, xscale):
         P.V = v
 
 
-def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None):
-    """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings."""
+def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None):
+    """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings.
+    swap maps characters to the candidate glyphs drawn in their place."""
     P = mono.P
     xscale = P.XS if xscale is None else xscale
     saved = (P.K, P.KC)
     P.K, P.KC = K or P.K, KC or P.KC
     P.KMIN = min(P.K, P.KC) if (K or KC) else 0
     try:
-        return _build(family, style, xscale)
+        return _build(family, style, xscale, swap or {})
     finally:
         P.K, P.KC = saved; P.KMIN = 0
 
 
-def _build(family, style, xscale):
+def _build(family, style, xscale, swap):
     P = mono.P
     names, cmap, charstrings = ['.notdef'], {}, {}
     pen = T2CharStringPen(P.W, None)
@@ -51,7 +52,7 @@ def _build(family, style, xscale):
     for ch in sorted(mono.GLYPHS):
         name = UV2AGL.get(ord(ch), 'uni%04X' % ord(ch)) if ord(ch) < 0xE000 else 'uni%04X' % ord(ch)
         pen = T2CharStringPen(P.W, None, roundTolerance=0.5)
-        _draw(ch, pen, xscale)
+        _draw(swap.get(ch, ch), pen, xscale)
         charstrings[name] = pen.getCharString()
         names.append(name); cmap[ord(ch)] = name
     fb = FontBuilder(1000, isTTF=False)

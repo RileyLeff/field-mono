@@ -536,7 +536,7 @@ def build_glyph(ch):
 # Candidates still being decided, at private-use code points so the proof page can show them side by side.
 # ALT maps each to the character it would replace, so the build treats it the same way.
 
-ALT = {c: 'Q' for c in '\ue020\ue021'}
+ALT = {'\ue020': 'Q', '\ue021': 'Q', '\ue022': 'a'}
 
 @glyph('\ue020')
 def _Q_mid(g):
@@ -549,3 +549,10 @@ def _Q_raised(g):
     """The previous Q: a short bowl with the whole letter above the baseline."""
     g.ring(62, 128, 538, CAP + OV)
     g.S(200, 160).L(200, BF + FOLD).A(200 + FOLD, BF, 'v').L(538, BF)
+
+@glyph('\ue022')
+def _a_open(g):
+    """More open top: the hook stops higher and the bowl sits lower."""
+    g.S(XR, 0).L(XR, 340).A(304, T, 'v').A(140, 356, 'h').cut(-BIG, -BIG, 304, 430)
+    (g.S(XR, 180, w=0.58).C((XR, 256), (372, 302), (296, 302), w=1).A(116, 163, 'h').A(280, B, 'v')
+      .C((352, B), (404, 84), (XR - 24, 196), w=0.5))
