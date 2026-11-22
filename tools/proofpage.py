@@ -5,8 +5,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import build
 enc = lambda path: base64.b64encode(open(path, 'rb').read()).decode()
-# Steps from the font as it stands toward Commit Mono: rounder curves and slightly wider bowls. (name, K, KC, bowl width, squareness of o)
-STEPS = [('C1', 0.78, 0.76, 460, '2.77'), ('C1.5', 0.735, 0.715, 463, '2.57'), ('C2', 0.69, 0.67, 466, '2.40'), ('C3', 0.60, 0.58, 472, '2.08')]
+# The same drawings at other roundness levels, for comparison. The font itself is the old C2 step (2.40). (name, K, KC, bowl width, squareness of o)
+STEPS = [('Square', 0.87, 0.86, 460, '3.26'), ('C1.5', 0.735, 0.715, 463, '2.57'), ('C3', 0.60, 0.58, 472, '2.08')]
 FACES = ''.join('@font-face { font-family: "Field Mono %s"; src: url(data:font/otf;base64,%s) format("opentype"); }\n'
                 % (n, enc(build.build('Field Mono ' + n.replace('.', 'p'), 'Regular', xscale=w / 444, K=k, KC=kc))) for n, k, kc, w, _ in STEPS)
 STEP_OPTS = ''.join("<option value='\"Field Mono %s\"' data-s='%s'>Field Mono %s, squareness %s</option>" % (n, n, n, sq) for n, *_, sq in STEPS)
@@ -124,7 +124,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   <p class="eyebrow">Field type family · mono · draft 2</p>
   <h1>Field Mono Proof</h1>
   <p>All 95 ASCII characters, one weight. Pick a font, a size and a text. With a font button focused, the left and right arrow keys flip between fonts. Fonts other than Field Mono and IBM Plex Mono are read from this device.</p>
-  <p>C1, C1.5, C2 and C3 in the font menu are steps from Field Mono as it stands toward Commit Mono: the same drawings with rounder curves and slightly wider bowls. C3 is as round as Commit.</p>
+  <p>Field Mono now sits between Berkeley and Commit in roundness (the step that was called C2). Square is the previous, Berkeley-like version; C1.5 and C3 are one step squarer and one step rounder than the font, kept for comparison.</p>
   <p>Berkeley's trial font deliberately swaps a few characters (0 becomes O, / becomes \, * becomes #). That is the trial, not a bug here.</p>
 </header>
 
@@ -162,7 +162,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   <p>I measured the monos on your Mac before drawing. All values are in thousandths of the font size. Squareness is the superellipse exponent of the lowercase o, the same number as the slider on the tour: 2 is an ellipse.</p>
   <div class="tw"><table>
     <tr><th>font</th><th>x-height</th><th>cap</th><th>ascender</th><th>descender</th><th>stem</th><th>o width</th><th>squareness</th></tr>
-    <tr class="ours"><td>Field Mono</td><td>520</td><td>700</td><td>740</td><td>−220</td><td>84</td><td>460</td><td>3.26</td></tr>
+    <tr class="ours"><td>Field Mono</td><td>520</td><td>700</td><td>740</td><td>−220</td><td>84</td><td>466</td><td>2.40</td></tr>
     <tr><td>Berkeley Mono</td><td>522</td><td>680</td><td>728</td><td>−215</td><td>84</td><td>447</td><td>2.94</td></tr>
     <tr><td>Commit Mono</td><td>540</td><td>700</td><td>740</td><td>−200</td><td>84</td><td>472</td><td>2.08</td></tr>
     <tr><td>Geist Mono</td><td>530</td><td>710</td><td>710</td><td>−150</td><td>84</td><td>484</td><td>2.17</td></tr>
@@ -175,7 +175,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   <p class="eyebrow">What is different from Berkeley</p>
   <h2>The choices in this draft</h2>
   <ul>
-    <li>Same squareness, stem weight and letter width as Berkeley, so it should feel like the same kind of font.</li>
+    <li>Rounder than Berkeley and squarer than Commit, with Berkeley's stem weight and slightly wider bowls.</li>
     <li>Taller capitals and ascenders, so words have more outline.</li>
     <li>A slashed zero as wide and square as the O.</li>
     <li>Bowls on b, d, p, q, g and a thin slightly where they meet the stem, and shoulders on n, h, m and r thin where they branch.</li>
