@@ -74,6 +74,8 @@ def _bowl(g, xs, xfar, top_, bot_, w=0.58, deep=None):
             .A(xfar, mid, 'h').A(xm, bot_, 'v').C((xm - hx, bot_), (xs, bot_ + brb * 0.3), (xs, bot_ + brb), w=wb))
 
 
+FOLD = 62   # radius of the tight corner where a stem folds into a flat terminal (Q, g, j, f, t, l, r)
+
 def _arch(g, x0, x1, ybot=0, branch=350, drop=1.1):
     """Shoulder from a stem at x0 over to a leg at x1."""
     xm = x0 + (x1 - x0) * 0.53
@@ -112,7 +114,7 @@ def _m(g):
 @glyph('r')
 def _r(g):
     g.stem(186, 0, XH)
-    g.S(186, 340, w=0.55).C((186, 430), (280, T), (362, T), w=1).A(500, 330, 'h').cut(300, -BIG, BIG, 382)
+    g.S(186, TF).L(506 - FOLD, TF).A(506, TF - FOLD, 'h').L(506, TF - FOLD - 34)
 
 @glyph('a')
 def _a(g):
@@ -139,7 +141,7 @@ def _q(g):
 @glyph('g')
 def _g(g):
     _bowl(g, XR, 120, T, B)
-    g.S(XR, XH).L(XR, -40).A(296, DESC + 38, 'v').A(122, -30, 'h').cut(-BIG, -104, 296, BIG)
+    g.S(XR, XH).L(XR, DESC + 38 + FOLD).A(XR - FOLD, DESC + 38, 'v').L(140, DESC + 38)
 
 @glyph('s')
 def _s(g):
@@ -152,22 +154,22 @@ def _i(g):
 
 @glyph('j')
 def _j(g):
-    g.S(330, XH).L(330, -50).A(190, DESC + 38, 'v').L(92, DESC + 38)
+    g.S(330, XH).L(330, DESC + 38 + FOLD).A(330 - FOLD, DESC + 38, 'v').L(92, DESC + 38)
     g.bar(150, 372, TF); g.blob(268, 622, 392, 746)
 
 @glyph('l')
 def _l(g):
-    g.S(270, ASC).L(270, 170).A(410, BF, 'v').L(505, BF)
+    g.S(270, ASC).L(270, BF + FOLD).A(270 + FOLD, BF, 'v').L(505, BF)
     g.bar(100, 312, ASC - 38)
 
 @glyph('t')
 def _t(g):
-    g.S(250, 680).L(250, 170).A(390, BF, 'v').L(500, BF)
+    g.S(250, 680).L(250, BF + FOLD).A(250 + FOLD, BF, 'v').L(500, BF)
     g.bar(84, 480, TF)
 
 @glyph('f')
 def _f(g):
-    g.S(512, ASC - 38).L(420, ASC - 38).A(268, 560, 'h').L(268, 0)
+    g.S(512, ASC - 38).L(268 + FOLD, ASC - 38).A(268, ASC - 38 - FOLD, 'h').L(268, 0)
     g.bar(96, 484, TF)
 
 @glyph('k')
@@ -279,7 +281,7 @@ def _P(g):
 @glyph('Q')
 def _Q(g):
     g.ring(62, 128, 538, CAP + OV)
-    g.S(200, 160).L(200, BF + 56).A(256, BF, 'v').L(538, BF)
+    g.S(200, 160).L(200, BF + FOLD).A(200 + FOLD, BF, 'v').L(538, BF)
 
 @glyph('R')
 def _R(g):
