@@ -145,10 +145,11 @@ def _h(g):
 def _u(g):
     _n(g); g.rot180()
 
-@glyph('m', wt=0.95, bwt=0.8)
+@glyph('m', wt=0.95, bwt=0.88)
 def _m(g):
-    g.stem(104, 0, XH); g.stem(300, 0, XH - 40)
-    _arch(g, 104, 300, branch=370, drop=1.0); _arch(g, 300, 496, branch=370, drop=1.0)
+    x = bw(104, 91)      # the bold spreads to the cell edge, so its stems can stay heavy
+    g.stem(x, 0, XH); g.stem(300, 0, XH - 40)
+    _arch(g, x, 300, branch=370, drop=1.0); _arch(g, 300, 600 - x, branch=370, drop=1.0)
 
 @glyph('r')
 def _r(g):
