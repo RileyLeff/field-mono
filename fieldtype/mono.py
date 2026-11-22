@@ -163,6 +163,11 @@ def _a(g):
     (g.S(XR, 180, w=0.58).C((XR, y - 46), (372, y), (296, y), w=1).A(116, y / 2 + 12, 'h').A(280, B, 'v')
       .C((352, B), (404, 84), (XR - 24, 196), w=0.5))
 
+@glyph('\ue001')
+def _a_italic(g):
+    """The italic a: one storey, the bowl of d and q under a stem that stops at the x-height."""
+    g.stem(XR, 0, XH); _bowl(g, XR, 120, T, B, deep='bottom')
+
 @glyph('b')
 def _b(g):
     g.stem(XL, 0, ASC); _bowl(g, XL, 480, T, B, deep='top')
@@ -585,4 +590,6 @@ def build_glyph(ch):
 # Candidates still being decided, at private-use code points so the proof page can show them side by side.
 # ALT maps each to the character it would replace, so the build treats it the same way.
 
-ALT = {}
+SLANT = 10                  # italic angle, degrees
+ITALIC = {'a': '\ue001'}    # letters that change form in the italic
+ALT = {v: k for k, v in ITALIC.items()}      # alternate glyph -> the character it stands in for

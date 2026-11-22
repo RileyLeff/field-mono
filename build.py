@@ -1,4 +1,5 @@
 """Build Field Mono into build/FieldMono-Regular.otf."""
+import math
 import os
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.t2CharStringPen import T2CharStringPen
@@ -28,11 +29,13 @@ def _draw(ch, pen, xscale):
         P.V = v
 
 
-def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None, weight=None):
+def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, swap=None, advance=None, weight=None,
+          italic=False):
     """xscale / K / KC build exploratory variants (wider bowls, squarer curves) without touching the drawings.
     swap maps characters to the candidate glyphs drawn in their place. advance sets a different cell width, with
     every glyph kept centred in it.
-    The style name picks the weight (mono.WEIGHTS); weight overrides it with (V, H, XS)."""
+    The style name picks the weight (mono.WEIGHTS); weight overrides it with (V, H, XS).
+    italic slants the outlines by mono.SLANT degrees and swaps in the italic letterforms (mono.ITALIC)."""
     P = mono.P
     mono.set_weight(*(weight or mono.weight(mono.WEIGHTS.get(style, 400))))
     xscale = P.XS if xscale is None else xscale
@@ -40,14 +43,17 @@ def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, sw
     P.K, P.KC = K or P.K, KC or P.KC
     P.KMIN = min(P.K, P.KC) if (K or KC) else 0
     try:
-        return _build(family, style, xscale, swap or {}, advance or P.ADV)
+        swap = {**(mono.ITALIC if italic else {}), **(swap or {})}
+        return _build(family, style, xscale, swap, advance or P.ADV, italic)
     finally:
         P.K, P.KC = saved; P.KMIN = 0; mono.set_weight(*mono.REG)
 
 
-def _build(family, style, xscale, swap, adv):
+def _build(family, style, xscale, swap, adv, italic=False):
     P = mono.P
     dx = (adv - P.W) / 2
+    sl = math.tan(math.radians(mono.SLANT)) if italic else 0
+    place = (1, 0, sl, 1, dx - sl * P.XH / 2, 0)      # centre in the cell; the slant pivots at half x-height
     wght = mono.WEIGHTS.get(style, 400); bold = wght == 700
     names, cmap, charstrings = ['.notdef'], {}, {}
     pen = T2CharStringPen(adv, None)
@@ -55,25 +61,27 @@ def _build(family, style, xscale, swap, adv):
         c = [(x + dx, y) for x, y in c]
         pen.moveTo(c[0]); [pen.lineTo(p) for p in c[1:]]; pen.closePath()
     charstrings['.notdef'] = pen.getCharString()
-    for ch in sorted(mono.GLYPHS):
+    for ch in sorted(set(mono.GLYPHS) - set(mono.ALT)):
         name = UV2AGL.get(ord(ch), 'uni%04X' % ord(ch)) if ord(ch) < 0xE000 else 'uni%04X' % ord(ch)
         pen = T2CharStringPen(adv, None, roundTolerance=0.5)
-        _draw(swap.get(ch, ch), TransformPen(pen, (1, 0, 0, 1, dx, 0)) if dx else pen, xscale)
+        _draw(swap.get(ch, ch), TransformPen(pen, place), xscale)
         charstrings[name] = pen.getCharString()
         names.append(name); cmap[ord(ch)] = name
+    if italic:
+        style = 'Italic' if style == 'Regular' else style + ' Italic'
     fb = FontBuilder(1000, isTTF=False)
     fb.setupGlyphOrder(names)
     fb.setupCharacterMap(cmap)
-    ps = family.replace(' ', '') + '-' + style
+    ps = family.replace(' ', '') + '-' + style.replace(' ', '')
     fb.setupCFF(ps, {'FullName': family + ' ' + style, 'FamilyName': family, 'Weight': style}, charstrings, {})
     fb.setupHorizontalMetrics({n: (adv, 0) for n in names})
     fb.setupHorizontalHeader(ascent=960, descent=-260, lineGap=0)
     fb.setupNameTable({'familyName': family, 'styleName': style, 'psName': ps, 'fullName': family + ' ' + style})
     fb.setupOS2(sTypoAscender=960, sTypoDescender=-260, sTypoLineGap=0, usWinAscent=960, usWinDescent=260,
                 sxHeight=P.XH, sCapHeight=P.CAP, xAvgCharWidth=round(adv),
-                usWeightClass=wght, fsSelection=0x20 if bold else 0x40 if wght == 400 else 0)
-    fb.font['head'].macStyle = 1 if bold else 0
-    fb.setupPost(isFixedPitch=1, underlinePosition=-120, underlineThickness=round(P.H))
+                usWeightClass=wght, fsSelection=(0x20 if bold else 0x40 if wght == 400 and not italic else 0) | (1 if italic else 0))
+    fb.font['head'].macStyle = (1 if bold else 0) | (2 if italic else 0)
+    fb.setupPost(isFixedPitch=1, italicAngle=-mono.SLANT if italic else 0, underlinePosition=-120, underlineThickness=round(P.H))
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, ps + '.otf')
     fb.save(path)
@@ -82,4 +90,4 @@ def _build(family, style, xscale, swap, adv):
 
 if __name__ == '__main__':
     for style in mono.WEIGHTS:
-        print(build(style=style))
+        print(build(style=style)); print(build(style=style, italic=True))
