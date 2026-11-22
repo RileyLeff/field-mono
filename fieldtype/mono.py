@@ -222,11 +222,18 @@ def _k(g):
 def _v(g):
     tb(g.line(104, XH, 300, 0), XH); tb(g.line(496, XH, 300, 0), XH)
 
-@glyph('w', wt=0.93, bwt=0.77)
-def _w(g):
-    tb(g.line(82, XH, 186, 0), XH); tb(g.line(518, XH, 414, 0), XH)
-    a = bw(420, 372)     # the middle apex drops in the bold to keep the two top counters open
-    tb(g.line(300, a, 186, 0), a + 20); tb(g.line(300, a, 414, 0), a + 20)
+def _vv(g, xo, xb, top, a, lift):
+    """w and W. In the bold the outer strokes stand up, the middle apex rises to a flat top and the inner
+    strokes thin, so the two top counters stay open; the thinner inner strokes shift to stay flush with
+    the feet."""
+    r = bw(1, 0.76)
+    hw = lambda dx, h, wt: P.V * g.wt * wt / 2 * math.hypot(dx, h) / h      # horizontal half-width of a stroke
+    xi = xb + bw(0, hw(xb - xo, top, 1) - hw(300 - xb, a, r))
+    tb(g.line(xo, top, xb, 0), top); tb(g.line(600 - xo, top, 600 - xb, 0), top)
+    tb(g.line(300, a, xi, 0, wt=r), a + lift); tb(g.line(300, a, 600 - xi, 0, wt=r), a + lift)
+
+@glyph('w', wt=0.93, bwt=0.84)
+def _w(g): _vv(g, bw(82, 70), bw(186, 164), XH, bw(420, 520), bw(20, 0))
 
 @glyph('x')
 def _x(g):
@@ -347,11 +354,8 @@ def _U(g):
 def _V(g):
     tb(g.line(82, CAP, 300, 0), CAP); tb(g.line(518, CAP, 300, 0), CAP)
 
-@glyph('W', wt=0.93, bwt=0.78)
-def _W(g):
-    tb(g.line(50, CAP, 172, 0), CAP); tb(g.line(550, CAP, 428, 0), CAP)
-    a = bw(500, 440)
-    tb(g.line(300, a, 172, 0), a + 25); tb(g.line(300, a, 428, 0), a + 25)
+@glyph('W', wt=0.93, bwt=0.84)
+def _W(g): _vv(g, bw(50, 46), bw(172, 152), CAP, bw(500, 590), bw(25, 0))
 
 @glyph('X')
 def _X(g):
