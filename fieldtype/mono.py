@@ -74,7 +74,7 @@ def _bowl(g, xs, xfar, top_, bot_, w=0.58, deep=None):
             .A(xfar, mid, 'h').A(xm, bot_, 'v').C((xm - hx, bot_), (xs, bot_ + brb * 0.3), (xs, bot_ + brb), w=wb))
 
 
-FOLD = 62   # radius of the tight corner where a stem folds into a flat terminal (Q, g, j, f, t, l)
+FOLD = 62   # radius of the tight corner where a stem folds into a flat terminal (Q, g, j, f, t, l, ?)
 
 def _arch(g, x0, x1, ybot=0, branch=350, drop=1.1):
     """Shoulder from a stem at x0 over to a leg at x1."""
@@ -405,7 +405,8 @@ def _excl(g):
 
 @glyph('?')
 def _quest(g):
-    g.S(116, 540).A(300, CT, 'v').A(482, 520, 'h').C((482, 392), (300, 400), (300, 256)).L(300, 232)
+    (g.S(116, 540).A(300, CT, 'v').A(482, 540, 'h').L(482, 400 + FOLD).A(482 - FOLD, 400, 'v')
+      .L(300 + FOLD, 400).A(300, 400 - FOLD, 'h').L(300, 232))
     _dot(g)
 
 @glyph("'")
@@ -548,14 +549,3 @@ def _Q_raised(g):
     """The previous Q: a short bowl with the whole letter above the baseline."""
     g.ring(62, 128, 538, CAP + OV)
     g.S(200, 160).L(200, BF + FOLD).A(200 + FOLD, BF, 'v').L(538, BF)
-
-@glyph('\ue030')
-def _quest_fold(g):
-    (g.S(116, 540).A(300, CT, 'v').A(482, 540, 'h').L(482, 400 + FOLD).A(482 - FOLD, 400, 'v')
-      .L(300 + FOLD, 400).A(300, 400 - FOLD, 'h').L(300, 232))
-    _dot(g)
-
-@glyph('\ue031')
-def _quest_kink(g):
-    g.S(116, 540).A(300, CT, 'v').A(482, 540, 'h').L(482, 500).C((482, 450), (460, 430), (420, 404)).L(340, 352).C((312, 334), (300, 316), (300, 280)).L(300, 232)
-    _dot(g)

@@ -44,9 +44,6 @@ OPEN = [
     ('Capital Q', 'The bowl now matches O, and the tail hangs from the bottom edge and folds right below the baseline, without rising into the bowl. A starts the tail at the middle. B is the previous Q.',
      'LIQUOR JUGS QUOTE IQ EQ Query',
      [('now', {}), ('A tail from middle', {'Q': '\ue020'}), ('B previous, raised', {'Q': '\ue021'})]),
-    ('Question mark', 'The curved one is back in the font. Kink bends the way the braces do. Fold is the one you turned down, kept for reference.',
-     'why? ok?! is_ok()?; a ? b : c',
-     [('now, curved', {}), ('A kink', {'?': '\ue031'}), ('B fold', {'?': '\ue030'})]),
 ]
 def open_html():
     out = []
