@@ -530,3 +530,28 @@ def build_glyph(ch):
     g.K = k or (P.KC if ch.isupper() or ch.isdigit() or ch in '$&?@' else P.K)
     fn(g)
     return g
+
+
+# ---------------------------------------------------------------- open alternates
+# Candidates still being decided, at private-use code points so the proof page can show them side by side.
+# ALT maps each to the character it would replace, so the build treats it the same way.
+
+ALT = {'\ue010': ',', '\ue011': ',', '\ue012': ',', '\ue013': ';', '\ue014': ';', '\ue015': ';', '\ue016': 'r'}
+
+def _comma_thick(g):
+    _dot(g); bot(g.line(318, 40, 262, -150, wt=1.35, ext=30), -160).cut(372, -BIG, BIG, BIG)
+
+def _comma_block(g):
+    _dot(g); g.rect(290, -150, 372, 40)
+
+def _comma_fold(g):
+    _dot(g); g.S(331, 60).L(331, -90).A(261, -122, 'v').L(240, -122)
+
+for _i, _f in enumerate((_comma_thick, _comma_block, _comma_fold)):
+    glyph(chr(0xE010 + _i))(_f)
+    glyph(chr(0xE013 + _i))(lambda g, _f=_f: (_f(g), _dot(g, 388)))
+
+@glyph('\ue016')
+def _r_curved(g):
+    g.stem(186, 0, XH)
+    g.S(186, 340, w=0.55).C((186, 430), (280, T), (362, T), w=1).A(500, 330, 'h').cut(300, -BIG, BIG, 382)

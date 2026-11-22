@@ -14,7 +14,7 @@ def _draw(ch, pen, xscale):
     """Draw one glyph. xscale widens letters and figures about the cell centre, keeping stems at their weight."""
     P = mono.P
     path = mono.build_glyph(ch).path()
-    if xscale == 1.0 or not ch.isalnum():
+    if xscale == 1.0 or not mono.ALT.get(ch, ch).isalnum():
         return path.draw(pen)
     bp = BoundsPen(None); path.draw(bp)
     s = min(xscale, 268 / max(300 - bp.bounds[0], bp.bounds[2] - 300))

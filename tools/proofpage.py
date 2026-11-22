@@ -39,6 +39,21 @@ SETS = [
     ('look', 'lookalikes', "0O 1lI| oce bdpq\nrn m  5S 2Z 8B 6b 9g\n<'a> :: -> => != <= {}\n,;.: '\"` ()[]{}"),
     ('prose', 'prose', 'Sap moves upward through the xylem when water evaporates from the leaves. A heated probe and an unheated one sit a few centimetres apart in the trunk, and the temperature difference between them falls as flow rises.\n\nTX-02 sap flux sensor, SN 00421, 3.3 V, 2026-11-22 14:05'),
 ]
+# Open comparisons: (title, note, sample with ~ where the glyph goes, [(label, glyph(s) shown large, glyph substituted)])
+OPEN = [
+    ('Comma and semicolon tail', 'The current tail is about half the width of the dot. A is my pick.',
+     'foo(a~ b~ c)~ [1~ 2~ 3]', [('now', ',;', ','), ('A thick', '\ue010\ue013', '\ue010'), ('B block', '\ue011\ue014', '\ue011'), ('C fold', '\ue012\ue015', '\ue012')]),
+    ('Lowercase r', 'The folded r is in the font now. The curved one is the previous drawing.',
+     'for r in err.iter() { return rr; }', [('now, folded', 'r', 'r'), ('curved', '\ue016', '\ue016')]),
+]
+def open_html():
+    out = []
+    for title, note, sample, opts in OPEN:
+        cells = ''.join('<div class="cell%s"><p class="eyebrow">%s</p><div class="g field">%s</div><pre class="field c1">%s</pre><pre class="field c2">%s</pre></div>'
+                        % (' ours' if i == 0 else '', esc(lab), esc(big), *(2 * [esc(sample.replace('~', sub) if '~' in sample else sample.replace('r', sub))]))
+                        for i, (lab, big, sub) in enumerate(opts))
+        out.append('<h3>%s</h3><p>%s</p><div class="big3 open">%s</div>' % (esc(title), esc(note), cells))
+    return ''.join(out)
 esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 HTML = r"""<title>Field Mono Proof</title>
@@ -84,6 +99,7 @@ textarea:focus-visible, input:focus-visible, select:focus-visible { outline:2px 
 table { border-collapse:collapse; font:13px/1.4 var(--label); font-variant-numeric:tabular-nums; min-width:560px; }
 th, td { text-align:right; padding:6px 12px; border-bottom:1px solid var(--rule); white-space:nowrap; }
 th:first-child, td:first-child { text-align:left; } th { color:var(--muted); font-weight:500; } tr.ours td { color:var(--accent); font-weight:500; }
+h3 { font:600 17px/1.3 var(--ui); margin:28px 0 4px; } .open .g { font-size:clamp(72px,12vw,120px); line-height:1.15; } .open pre { overflow-x:auto; } .open .c1 { font-size:22px; margin-top:10px; } .open .c2 { font-size:14px; margin-top:6px; }
 ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6px; }
 </style>
 <div class="wrap">
@@ -111,6 +127,13 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   <p class="missing" id="vmiss" role="status"></p>
   <pre id="vpre" class="vfont"></pre>
   <textarea id="try" class="vfont" aria-label="Custom text" spellcheck="false" hidden>Type anything here.</textarea>
+</section>
+
+<section id="open">
+  <p class="eyebrow">Open comparisons</p>
+  <h2>Glyphs still being decided</h2>
+  <p>Each row shows what is in the font now next to the candidates, large and then in a line of code at 22px and 14px. These are always set in Field Mono.</p>
+  __OPEN__
 </section>
 
 <section>
@@ -186,5 +209,5 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
 </script>
 """
 out = os.path.join(ROOT, 'build', 'field-mono-proof.html')
-open(out, 'w').write(HTML.replace('__B64__', b64).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
+open(out, 'w').write(HTML.replace('__B64__', b64).replace('__OPEN__', open_html()).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
 print(out, os.path.getsize(out))
