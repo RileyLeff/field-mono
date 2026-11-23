@@ -105,7 +105,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 </section>
 
 <section>
-  <h2>Field Serif, third draft</h2>
+  <h2>Field Serif, fourth draft</h2>
   <p>A book face on the family's skeletons, set against Times New Roman and New Computer Modern: hairline thins against full stems with a vertical stress, round bowls, long flat serifs, ball terminals, wide classical capitals, figures of its own, and a smaller x-height under tall capitals and ascenders. Five weights, Light to Bold, upright and italic. Pick Serif above to set the rest of the page's samples in it.</p>
   <div class="box serif">
     <p class="big">Sap rises through the xylem <span class="it">at dawn</span></p>
@@ -192,7 +192,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
     <li>Black is set to the proportions of other sans Blacks (stem a third of the x-height, round letters and figures widened to keep their counters). Still rough there: small kinks inside the counters of a and s, a tick under the arm of r, heavy quotes and parentheses, and no kerning by eye.</li>
     <li>Gujarati has been checked against a system font for structure, not read by a Gujarati reader. Letters without a stem (ક ટ ડ દ હ and others) have no joined forms yet, so pairs like દ્ધ and દ્વ show the joining sign instead; રુ, રૂ, જી and હૃ use the generic signs, not their traditional shapes; the flags of િ and ી are one length whatever the letter's width.</li>
     <li>Ticks on ď ť ľ overhang their width.</li>
-    <li>The serif is a third draft. Its &amp;, G and the special letters (ß, æ, þ and others) are still the sans's shapes with the serif's contrast; the italic is the upright slanted with exit strokes, not yet a cursive of its own; it has no Gujarati and no variable font.</li>
+    <li>The serif is a fourth draft. In the Regular and its italic, a, g, r, s and y are drawn as outlines; every other letter, and those five in the other weights, are still strokes. Its &amp;, G and the special letters (ß, æ, þ and others) are still the sans's shapes with the serif's contrast; the italic is the upright slanted with exit strokes, not yet a cursive of its own; it has no Gujarati and no variable font.</li>
   </ul>
 </section>
 </div>
