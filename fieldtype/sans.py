@@ -12,7 +12,7 @@ from .mono import P, XH, CAP, ASC, DESC, OV, BIG, top, bot, lft, rgt, tb, bw
 
 DRAWN = {}
 # The mono's five weights, and a Black for headlines that the mono's cell could never hold: (wght, (V, H, XS))
-BLACK = (162, 124, 1.27)      # wide as well as heavy: the counters need the room
+BLACK = (172, 134, 1.08)      # stem a third of the x-height, as in other sans Blacks; see HEAVY for the round letters
 EXTRABOLD = tuple((a + b) / 2 for a, b in zip(mono.BOLD, BLACK))      # halfway there: also keeps the variable font honest between the two
 WEIGHTS = {**{n: (w, mono.weight(w)) for n, w in mono.WEIGHTS.items()}, 'Extrabold': (800, EXTRABOLD), 'Black': (900, BLACK)}
 
@@ -95,8 +95,13 @@ def _Q(g):
 
 @glyph('r')
 def _r(g):
+    """At Black the arm is drawn fatter than a horizontal and hangs lower, so it ends in a block, not a flag."""
+    a = w3(1, 1, 1.3)
+    t = mono.T - mono.P.H * (a - 1) / 2
+    hh = mono.P.H * a / 2
     g.stem(220, 0, XH)
-    g.S(220, 340, w=0.55).C((220, 430), (290, mono.T), (344, mono.T), w=1).A(446, 344, 'h').cut(320, -BIG, BIG, min(398, mono.T - mono.HH - 2))
+    (g.S(220, 340, w=w3(0.55, 0.55, 0.85)).C((220, w3(430, 430, 476)), (w3(290, 290, 258), t), (w3(344, 344, 330), t), w=a).A(w3(446, 446, 436), 344, 'h', w=1)
+      .cut(w3(320, 320, 232), -BIG, BIG, min(398, t - hh - w3(54, 20, 30))))
 
 def _lean(g, k, round_=None):
     """Lighten the horizontals of a crowded letter at Black (to k of their weight there; nothing changes up to
@@ -112,14 +117,20 @@ def _s(g):
     """The mono's s, built so it survives Black: the three horizontals go lighter there, the bowls turn at their
     own middles, and the terminals are full quarter turns cut off flat (as on c and a) instead of short hooks,
     which have no room to turn in once the stroke is wider than the hook is tall."""
-    t, b, _ = _lean(g, 0.86, 0.64)
-    side = w3(1, 1, 0.9)      # the sides of the bowls are lighter than a stem at Black, as the horizontals are
+    t, b, _ = _lean(g, 0.86, 0.6)
+    side = w3(1, 1, 0.8)      # the sides of the bowls are lighter than a stem at Black, as the horizontals are
     hh = mono.P.H * g.hs / 2
     ym = w3(262, 262, (t + b) / 2 + 4)
     r = w3(110, 120, 132)
-    g.S(484, t - r).A(300, t, 'v').cut(300, -BIG, BIG, t - hh - 3)
+    if mono.BT > 1.2:      # past Bold the terminals are plain bars cut square: a hanging lip would close the counter
+        g.S(w3(470, 470, 462), t).L(300, t)
+    else:
+        g.S(484, t - r).A(300, t, 'v').cut(300, -BIG, BIG, t - hh - 3)
     g.S(300, t).A(134, w3(378, 378, (t + ym) / 2), 'h', w=side).A(300, ym, 'v', w=1).A(472, w3(142, 142, (ym + b) / 2), 'h', w=side).A(300, b, 'v', w=1)
-    g.S(300, b).A(110, b + r, 'h').cut(-BIG, b + hh + w3(50, 44, 26), 300, BIG)
+    if mono.BT > 1.2:
+        g.S(300, b).L(w3(130, 130, 138), b)
+    else:
+        g.S(300, b).A(110, b + r, 'h').cut(-BIG, b + hh + w3(50, 44, 44), 300, BIG)
 
 @glyph('S')
 def _S(g):
@@ -152,6 +163,14 @@ def _G(g):
     wt = w3(1, 1, 0.9)
     g.ring(64, -OV, 536, CAP + OV).cut(300, 307 + mono.P.H * g.hs * wt / 2, BIG, 495)
     g.bar(306, 500, 307, wt=wt)
+
+@glyph('2')
+def _two(g):
+    """The mono's 2; at Black the neck runs straight into the foot, where a short upright would stand proud."""
+    x = 82 + mono.P.V / 2
+    (g.S(112, 524).A(300, mono.CT, 'v').A(486, 506, 'h').C((486, 360), (x, w3(290, 290, 210)), (x, w3(70, 70, 10)))
+      .L(x, w3(mono.HH, mono.HH, 0)))
+    g.bar(82, 512, mono.BF)
 
 @glyph('6')
 def _six(g):
@@ -320,6 +339,10 @@ WIDE = {'E': 0.93, 'F': 0.93, 'L': 0.92, 'O': 1.06, 'Q': 1.06, 'C': 1.05, 'G': 1
 # glyphs the cell had lightened, given their weight back now they have room: (wt, bwt)
 FULL = {'æ': (1.0, 0.94), 'œ': (1.0, 0.94), 'Æ': (1.0, 0.95), 'Œ': (1.0, 0.95), '%': (1.0, 0.92),
         'N': (1.0, 1.0)}
+# Extra width at Black. A stem keeps its place as it fattens but a bowl's outer edge does not move, so a round
+# letter loses its counter twice as fast as n does; these give it back.
+HEAVY = {**dict.fromkeys('oecæœ', 0.09), **dict.fromkeys('OQ', 0.2), **dict.fromkeys('CG', 0.15), **dict.fromkeys('sa', -0.06), 'S': -0.02,
+         **dict.fromkeys('0689', 0.22), **dict.fromkeys('2357', 0.14), **dict.fromkeys('14', 0.1), **dict.fromkeys('HNU', 0.05)}
 TABULAR = '0123456789+=<>~^'       # set on one width, so columns of figures line up
 FIG = 572
 SPACE = 250
@@ -338,7 +361,7 @@ def base(ch):
 
 def scale(ch):
     b = base(ch)
-    return WIDE.get(b, 1.0) * (P.XS if b.isalnum() or b in WIDE else 1.0)
+    return WIDE.get(b, 1.0) * (P.XS if b.isalnum() or b in WIDE else 1.0) * (1 + w3(0, 0, HEAVY.get(b, 0)))
 
 
 class _Flat(BasePen):
@@ -387,7 +410,7 @@ def metrics(ch, path):
     if ch == ' ':
         return 0, SPACE
     if ch in TABULAR:
-        fig = w3(FIG, FIG, FIG + 76)
+        fig = w3(FIG, FIG, FIG + 112)
         return (fig - P.W) / 2, fig
     x0, _, x1, _ = path.bounds
     if not ch.isalpha():

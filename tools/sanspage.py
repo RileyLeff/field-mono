@@ -154,7 +154,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
   <h2>Rough edges</h2>
   <ul>
     <li>Spacing and kerning are automatic. About seventy pairs were checked by eye and left alone; none is corrected by hand.</li>
-    <li>Black is wide as well as heavy, so its counters stay open. Its curly quotes and parentheses are still heavy for their size, and it has not been kerned by eye.</li>
+    <li>Black is set to the proportions of other sans Blacks (stem a third of the x-height, round letters and figures widened to keep their counters). Still rough there: small kinks inside the counters of a and s, a tick under the arm of r, heavy quotes and parentheses, and no kerning by eye.</li>
     <li>Gujarati has been checked against a system font for structure, not read by a Gujarati reader. Letters without a stem (ક ટ ડ દ હ and others) have no joined forms yet, so pairs like દ્ધ and દ્વ show the joining sign instead; રુ, રૂ, જી and હૃ use the generic signs, not their traditional shapes; the flags of િ and ી are one length whatever the letter's width.</li>
     <li>Ticks on ď ť ľ overhang their width.</li>
   </ul>
