@@ -126,6 +126,15 @@ def _q6(g, x=0, dy=616):
     """The same turned half round, on the same footprint."""
     mono._dot(g, dy - 154, x); top(g.line(274 + x, dy - 72, 354 + x, dy + 128, wt=0.85, ext=30), dy + 138)
 
+@glyph('*')
+def _aster(g):
+    """Smaller and raised: in text it is a reference mark, not an operator."""
+    import math
+    cx, cy, r = 300, 548, 158
+    for i in range(5):
+        t = math.radians(90 + 72 * i)
+        g.S(cx, cy, wt=0.82).L(cx + r * math.cos(t), cy + r * math.sin(t))
+
 @glyph('’')
 def _rsquo(g): _q9(g)
 
@@ -159,14 +168,15 @@ def _bullet(g): mono._blob(g, 198, 158, 402, 362)
 # widening about the centre, as a multiple of the mono's (P.XS), stems kept at weight
 WIDE = {'E': 0.93, 'F': 0.93, 'L': 0.92, 'O': 1.06, 'Q': 1.06, 'C': 1.05, 'G': 1.05, 'D': 1.05, 'H': 1.04, 'N': 1.04,
         'U': 1.03, 'S': 0.97, 's': 0.96, 'v': 0.97, 'x': 0.97, 'y': 0.97, 'z': 0.95, 'k': 0.97,
-        'æ': 1.42, 'œ': 1.5, 'Æ': 1.4, 'Œ': 1.42, '-': 0.72, '%': 1.34, '@': 1.4, '#': 0.96}
+        'æ': 1.42, 'œ': 1.5, 'Æ': 1.4, 'Œ': 1.42, '-': 0.72, '%': 1.34, '@': 1.22, '#': 0.96,
+        '[': 0.7, ']': 0.7, '{': 0.8, '}': 0.8, '/': 0.68, '\\': 0.68}
 # glyphs the cell had lightened, given their weight back now they have room: (wt, bwt)
 FULL = {'æ': (1.0, 0.94), 'œ': (1.0, 0.94), 'Æ': (1.0, 0.95), 'Œ': (1.0, 0.95), '%': (1.0, 0.92),
         'N': (1.0, 1.0)}
 TABULAR = '0123456789+=<>~^'       # set on one width, so columns of figures line up
 FIG = 572
 SPACE = 250
-PSB = {'_': 0, '/': 28, '\\': 28, '(': 52, ')': 52, '[': 64, ']': 64, '{': 44, '}': 44, '|': 84, '-': 52, '*': 44,
+PSB = {'_': 0, '/': 28, '\\': 28, '(': 52, ')': 52, '[': 70, ']': 70, '{': 44, '}': 44, '|': 84, '-': 52, '*': 44,
        '@': 48, '#': 40, '&': 44, '%': 46, '$': 52, '?': 44, '¿': 44,
        '–': 44, '—': 26, '•': 70, '·': 70, '‘': 44, '’': 44, '“': 46, '”': 46}
 
