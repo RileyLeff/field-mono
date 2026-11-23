@@ -4,6 +4,7 @@ import base64, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import build
+from samples import RUST, PY, JS_TEXT, SHELL, HL_JS
 enc = lambda path: base64.b64encode(open(path, 'rb').read()).decode()
 # The same drawings at other roundness levels, for comparison. The font itself is the old C2 step (2.40). (name, K, KC, bowl width, squareness of o)
 STEPS = [('Square', 0.87, 0.86, 460, '3.26'), ('C1.5', 0.735, 0.715, 463, '2.57'), ('C3', 0.60, 0.58, 472, '2.08')]
@@ -17,34 +18,6 @@ import variable
 b64 = enc(variable.build_variable())
 b64i = enc(variable.build_variable(italic=True))
 
-RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
-    pub fn sap_flux(&self, dt: f64, k: f64) -> Result<f64, Error> {
-        // Granier 1985: Fd = 119e-6 * K^1.231
-        if dt <= 0.0 { return Err(Error::Probe(0x1F)); }
-        Ok(119e-6 * k.powf(1.231))
-    }
-}
-
-fn map<F, U>(self, f: F) -> Option<U>
-where F: FnOnce(T) -> U + Send + 'static, U: Into<Box<dyn Any>> {}"""
-PY = '''def sap_flux(dt, dt_max, k=119e-6):
-    """Granier (1985) sap flux density."""
-    K = (dt_max - dt) / dt
-    return k * K ** 1.231
-
-for probe in probes:
-    print(probe.id, sap_flux(probe.dt, probe.dt_max))'''
-JS_TEXT = '''const total = items.reduce((sum, { price, qty }) => sum + price * qty, 0);
-export async function load(id: string): Promise<Probe | null> {
-  const res = await fetch(`/api/probes/${id}?fields=dt,k`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return (await res.json()) as Probe;
-}'''
-SHELL = '''$ git log --oneline | head -3
-9c583ed Carry flat-fold terminals into g, j, f, t, l, r
-215da87 Readability pass
-$ rg -n "fn \\w+<" src/ | wc -l && echo "ok: 100%" || exit 1
-~/dev/font  main*  ->  uv run python build.py  # 0.42s'''
 SETS = [
     ('glyphs', 'all glyphs', 'abcdefghijklm\nnopqrstuvwxyz\nABCDEFGHIJKLM\nNOPQRSTUVWXYZ\n0123456789\n.,:;!? \'"` ()[]{}<>\n/\\|-_+= *#%&@$^~'),
     ('fox', 'quick brown fox', 'The quick brown fox jumps over the lazy dog.\nSphinx of black quartz, judge my vow.\nPACK MY BOX WITH FIVE DOZEN LIQUOR JUGS.\n0123456789'),
@@ -226,27 +199,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
     r.addEventListener('change', function () { set(t[0]); });
   });
   var hlc = document.getElementById('vhl'), cur = null;
-  var C = { sl: '\\/\\/.*', hash: '#.*', dq: '"(?:\\\\.|[^"\\\\])*"', sq: "'(?:\\\\.|[^'\\\\])*'" };
-  var LANG = {
-    rust: { c: C.sl, s: C.dq, x: "'[a-z_]+\\b(?!')", k: 'as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while' },
-    py: { c: C.hash, s: '"{3}[\\s\\S]*?"{3}|' + C.dq + '|' + C.sq, x: '(?!)', k: 'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield' },
-    ts: { c: C.sl, s: '`(?:\\\\.|[^`\\\\])*`|' + C.dq + '|' + C.sq, x: '(?!)', k: 'as async await break case catch class const continue default else export extends false finally for from function if import in instanceof interface let new null of return switch this throw true try type typeof undefined var void while' },
-    sh: { c: C.hash, s: C.dq + '|' + C.sq, x: '^\\$|^~\\S*', k: 'do done echo elif else esac exit fi for if in then while' }
-  };
-  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function hl(src, lang) {
-    var L = LANG[lang], kw = {}; L.k.split(' ').forEach(function (w) { kw[w] = 1; });
-    var re = new RegExp('(' + L.c + ')|(' + L.s + ')|(' + L.x + ')|(\\b0x[0-9A-Fa-f]+\\b|\\b\\d+(?:\\.\\d+)?(?:e-?\\d+)?\\b)|([A-Za-z_]\\w*)', 'gm');
-    var out = '', last = 0, m;
-    while ((m = re.exec(src))) {
-      if (m[0] === '') { re.lastIndex++; continue; }
-      out += esc(src.slice(last, m.index)); last = re.lastIndex;
-      var cls = m[1] ? 'hc' : m[2] ? 'hs' : m[3] ? 'ht' : m[4] ? 'hn' : kw[m[5]] === 1 ? 'hk' : /^[A-Z]/.test(m[5]) ? 'ht' : src.charAt(last) === '(' ? 'hf' : '';
-      out += cls ? '<span class="' + cls + '">' + esc(m[0]) + '</span>' : esc(m[0]);
-    }
-    return out + esc(src.slice(last));
-  }
-  if (get('fm-hl') === '0') hlc.checked = false;
+__HL__  if (get('fm-hl') === '0') hlc.checked = false;
   hlc.addEventListener('change', function () { put('fm-hl', hlc.checked ? '1' : '0'); if (cur) set(cur[0]); });
   function set(v) {
     var t = SETS.filter(function (x) { return x[0] === v; })[0];
@@ -281,5 +234,5 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
 </script>
 """
 out = os.path.join(ROOT, 'build', 'field-mono-proof.html')
-open(out, 'w').write(HTML.replace('__B64__', b64).replace('__B64I__', b64i).replace('__FACES__', FACES).replace('__WNAMES__', WNAMES).replace('__STEP_OPTS__', STEP_OPTS).replace('__OPEN__', open_html()).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
+open(out, 'w').write(HTML.replace('__HL__', HL_JS).replace('__B64__', b64).replace('__B64I__', b64i).replace('__FACES__', FACES).replace('__WNAMES__', WNAMES).replace('__STEP_OPTS__', STEP_OPTS).replace('__OPEN__', open_html()).replace('__SETS__', json.dumps([list(t) for t in SETS]).replace('</', '<\\/')))
 print(out, os.path.getsize(out))
