@@ -623,6 +623,52 @@ def _exclamdown(g): _excl(g); g.rot180()
 def _questiondown(g): _quest(g); g.rot180()
 
 
+# ---------------------------------------------------------------- letters beyond the basic alphabet
+
+@glyph('\u00df')
+def _germandbls(g):
+    at = ASC + OV - HH
+    g.S(XL, 0).L(XL, 560).A(290, at, 'v').A(432, 588, 'h').A(318, 424, 'v')
+    g.S(300, 424).L(318, 424).A(482, 214, 'h').A(318, BF, 'v').L(236, BF)
+
+@glyph('\u00e6', wt=0.9, bwt=0.8)
+def _ae(g):
+    g.S(300, 60).L(300, 350).A(196, T, 'v').A(88, 372, 'h').cut(-BIG, -BIG, 196, bw(430, 410))
+    g.S(300, 300).L(196, 300).A(80, 156, 'h').A(196, B, 'v').L(300, B)
+    g.S(300, 150).A(410, B, 'v').A(522, 150, 'h').cut(410, bw(118, 112), BIG, BIG)
+    g.S(300, 350).A(410, T, 'v').A(522, 350, 'h').L(522, 268).L(300, 268)
+
+@glyph('\u00c6', wt=0.94, bwt=0.86)
+def _AE(g):
+    tb(g.line(300, CAP, 56, 0), CAP); g.stem(318, 0, CAP); g.bar(150, 318, 205)
+    g.bar(300, 540, CTF); g.bar(318, 510, CM + 8); g.bar(318, 540, BF)
+
+@glyph('\u0153', wt=0.9, bwt=0.8)
+def _oe(g):
+    g.ring(40, -OV, 336, XH + OV)
+    g.ring(264, -OV, 560, XH + OV).cut(412, 112, BIG, bw(230, 221)); g.bar(300, 520, bw(268, 276))
+
+@glyph('\u0152', wt=0.94, bwt=0.86)
+def _OE(g):
+    g.S(318, CTF).L(230, CTF).A(84, 520, 'h').L(84, 180).A(230, BF, 'v').L(318, BF)
+    g.stem(318, 0, CAP); g.bar(318, 540, CTF); g.bar(318, 510, CM + 8); g.bar(318, 540, BF)
+
+@glyph('\u00f0')
+def _eth(g):
+    g.ring(LB, -OV, RB, 480)
+    g.S(RB - P.V / 2, 230).C((RB - P.V / 2, 470), (420, 640), (218, 736))
+    tb(g.line(236, 598, 452, 716, wt=0.8, ext=30), 740, 574)
+
+@glyph('\u00fe')
+def _thorn(g):
+    g.stem(XL, DESC, ASC); _bowl(g, XL, 480, T, B, deep='top')
+
+@glyph('\u00de')
+def _Thorn(g):
+    g.stem(136, 0, CAP)
+    g.S(136, 556).L(306, 556).A(492, 372, 'h').A(306, 188, 'v').L(136, 188)
+
+
 # ---------------------------------------------------------------- accents
 # Each mark is drawn about a centre x inside a band (y0, y1): just above the x-height for lowercase, above the
 # capitals, or above an ascender. An accented letter is its base letter plus marks, so it follows the base
@@ -674,6 +720,15 @@ def _m_cedilla(g, x, y0, y1):
 def _m_ogonek(g, x, y0, y1):
     g.S(x, BF).C((x - 70, -20), (x - 104, -70), (x - 104, -112)).A(x - 40, -176, 'v', 0.6).L(x + 40, -176)
 
+def _m_tick(g, x, y0, y1):           # the caron of d, t, l and L: a stroke beside the ascender
+    tb(g.line(x + 16, y1, x - 16, y0, wt=0.9, ext=30), y1, y0)
+
+def _m_commabelow(g, x, y0, y1):
+    tb(g.line(x + 24, -76, x - 24, -196, ext=30), -76, -196)
+
+def _m_commaabove(g, x, y0, y1):     # g takes its comma turned, above
+    tb(g.line(x - 24, y1, x + 24, y0, ext=30), y1, y0)
+
 def _m_slash(g, x, y0, y1):          # through o and O
     g.line(x - 196, y0, x + 196, y1, ext=0)
 
@@ -686,29 +741,36 @@ def _m_lslash(g, x, y0, y1):
 MARKS = {0x300: _m_grave, 0x301: _m_acute, 0x302: _m_circ, 0x303: _m_tilde, 0x304: _m_macron, 0x306: _m_breve,
          0x307: _m_dot, 0x308: _m_dieresis, 0x30A: _m_ring, 0x30B: _m_dblacute, 0x30C: _m_caron,
          0x327: _m_cedilla, 0x328: _m_ogonek}
-BELOW = (0x327, 0x328)
+BELOW = (0x326, 0x327, 0x328)
 TOPX = {'h': 200, 'l': 270, '\u0131': 300, '\ue006': 276, '\u0237': 366, 'J': 326, 'L': 190}       # where a mark sits, if not centred
-CEDX = {}
+CEDX = {'t': 372, 'l': 388, 'L': 330, 'r': 190}
+TICK = {'d': (566, (600, 760)), 't': (424, (620, 790)), 'l': (424, (590, 760)), 'L': (300, (540, 712))}
 OGOX = {'a': 470, '\ue001': 500, 'e': 400, 'A': 520, 'E': 440, 'u': 470, '\ue005': 500, 'U': 350}
 DOTLESS = {'i': '\u0131', 'j': '\u0237'}
 
 ACCENTED = ('ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿ'
-            'ĀāĂăĄąĆćĈĉĊċČčĎĒēĔĕĖėĘęĚěĜĝĞğĠġĤĥĨĩĪīĬĭĮįİĴĵĹĺŃńŇňŌōŎŏŐőŔŕŘřŚśŜŝŞşŠšŢţŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž')
+            'ĀāĂăĄąĆćĈĉĊċČčĎĒēĔĕĖėĘęĚěĜĝĞğĠġĤĥĨĩĪīĬĭĮįİĴĵĹĺŃńŇňŌōŎŏŐőŔŕŘřŚśŜŝŞşŠšŢţŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž'
+            'ďťľĽȘșȚțĢģĶķĻļŅņŖŗ')
 # letters made by striking through a base: (base, mark, x, band)
 STRUCK = {'ø': ('o', _m_slash, 300, (-44, 564)), 'Ø': ('O', _m_slash, 300, (-40, 740)),
           'đ': ('d', _m_bar, 440, (600, 600)), 'Đ': ('D', _m_bar, 130, (CM, CM)), 'Ð': ('D', _m_bar, 130, (CM, CM)),
           'ł': ('l', _m_lslash, 270, (300, 470)), 'Ł': ('L', _m_lslash, 150, (270, 440))}
+SHIFT = {'ď': -34}     # d moves over to leave its caron room in the cell
 ITAL = False       # set by the build while it draws an italic
 
 
 class Compound:
     """Several glyphs set on top of one another."""
-    def __init__(self, parts): self.parts = parts
+    def __init__(self, parts, shift=0): self.parts, self.shift = parts, shift      # shift moves the first part
     def path(self):
         from pathops import Path, PathOp, op
+        from fontTools.pens.transformPen import TransformPen
         total = Path()
-        for g in self.parts:
-            total = op(total, g.path(), PathOp.UNION, fix_winding=True)
+        for i, g in enumerate(self.parts):
+            p = g.path()
+            if self.shift and i == 0:
+                q = Path(); p.draw(TransformPen(q.getPen(), (1, 0, 0, 1, self.shift, 0))); p = q
+            total = op(total, p, PathOp.UNION, fix_winding=True)
         return total
 
 
@@ -720,6 +782,11 @@ def _compose(ch):
         return b, [(fn, x, band)]
     d = unicodedata.decomposition(ch).split()
     base, mark = chr(int(d[0], 16)), int(d[1], 16)
+    if mark == 0x30C and base in TICK:
+        x, band = TICK[base]
+        return base, [(_m_tick, x, band)]
+    if base == 'g' and mark == 0x327:
+        return base, [(_m_commaabove, 300, LOW)]
     below = mark in BELOW
     if not below:
         base = DOTLESS.get(base, base)
@@ -727,6 +794,8 @@ def _compose(ch):
     if below:
         x = OGOX.get(shown, 300) if mark == 0x328 else CEDX.get(shown, 300)
         band = (0, 0)
+        if mark == 0x326 or base in 'GKkLlNnRr':        # these take a comma below, whatever Unicode calls it
+            return base, [(_m_commabelow, x, band)]
     else:
         x = TOPX.get(shown, 300)
         band = CAPS if base.isupper() else TALL if base in 'bdfhklt' else LOW
@@ -745,7 +814,7 @@ def build_glyph(ch):
         mg.K = P.K
         for fn, x, band in marks:
             fn(mg, x, *band)
-        return Compound([bg, mg])
+        return Compound([bg, mg], SHIFT.get(ch, 0))
     fn, wt, k, bwt = GLYPHS[ch]
     g = Glyph(P, bw(wt, bwt))
     g.K = k or (P.KC if ch.isupper() or ch.isdigit() or ch in '$&?@' else P.K)
