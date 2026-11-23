@@ -35,7 +35,7 @@ def outline(ch):
 
 def glyphs(style='Regular'):
     """{char: (path, dx, advance)} for one weight."""
-    mono.set_weight(*mono.weight(mono.WEIGHTS[style]))
+    mono.set_weight(*sans.WEIGHTS[style][1])
     try:
         with sans.active():
             paths = {ch: outline(ch) for ch in sans.chars()}
@@ -47,7 +47,7 @@ def glyphs(style='Regular'):
 
 def build(style='Regular', family='Field Sans'):
     P = mono.P
-    wght = mono.WEIGHTS[style]; bold = wght == 700
+    wght = sans.WEIGHTS[style][0]; bold = wght == 700
     names, cmap, charstrings, widths = ['.notdef'], {}, {}, {'.notdef': 600}
     pen = T2CharStringPen(600, None)
     for c in ([(60, 0), (540, 0), (540, 700), (60, 700)], [(120, 60), (120, 640), (480, 640), (480, 60)]):
@@ -73,7 +73,7 @@ def build(style='Regular', family='Field Sans'):
                 usWeightClass=wght, fsSelection=0x20 if bold else 0x40 if wght == 400 else 0)
     fb.font['head'].macStyle = 1 if bold else 0
     fb.setupPost(isFixedPitch=0, underlinePosition=-120, underlineThickness=round(mono.REG[1]))
-    mono.set_weight(*mono.weight(wght))
+    mono.set_weight(*sans.WEIGHTS[style][1])
     try:
         fea, pairs = kern_feature(drawn)
     finally:
@@ -86,5 +86,5 @@ def build(style='Regular', family='Field Sans'):
 
 
 if __name__ == '__main__':
-    for style in mono.WEIGHTS:
+    for style in sans.WEIGHTS:
         print(build(style))

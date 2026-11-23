@@ -11,6 +11,16 @@ from . import mono
 from .mono import P, XH, CAP, ASC, DESC, OV, BIG, top, bot, lft, rgt, tb, bw
 
 DRAWN = {}
+# The mono's five weights, and a Black for headlines that the mono's cell could never hold: (wght, (V, H, XS))
+BLACK = (168, 122, 1.12)
+WEIGHTS = {**{n: (w, mono.weight(w)) for n, w in mono.WEIGHTS.items()}, 'Black': (900, BLACK)}
+
+
+def w3(reg, bold, black):
+    """A value set at three weights: the mono's two, and the Black beyond them."""
+    t = mono.BT
+    tb_ = (BLACK[0] - mono.REG[0]) / (mono.BOLD[0] - mono.REG[0])
+    return reg + (bold - reg) * t if t <= 1 else bold + (black - bold) * (t - 1) / (tb_ - 1)
 
 
 def glyph(chars, wt=1.0, k=None, bwt=None):
@@ -41,15 +51,20 @@ def _hook(g, x, ytop, out):
 @glyph('ı')
 def _dotless_i(g): g.stem(300, 0, XH)
 
+def _idot(g):
+    """The dot grows with the stem, but never much wider than it."""
+    r = min(62 * mono.DS, P.V * 0.56)
+    g.blob(300 - r, 684 - r, 300 + r, 684 + r)
+
 @glyph('i')
-def _i(g): _dotless_i(g); mono._blob(g, 238, 622, 362, 746)
+def _i(g): _dotless_i(g); _idot(g)
 
 @glyph('ȷ')
 def _dotless_j(g):
     _hook(g, 300, XH, 150)
 
 @glyph('j')
-def _j(g): _dotless_j(g); mono._blob(g, 238, 622, 362, 746)
+def _j(g): _dotless_j(g); _idot(g)
 
 @glyph('l')
 def _l(g):
@@ -87,11 +102,17 @@ def _m(g):
     g.stem(x, 0, XH); g.stem(300, 0, XH - 40)
     mono._arch(g, x, 300); mono._arch(g, 300, 600 - x)
 
-@glyph('w', wt=0.97, bwt=0.92)
-def _w(g): mono._vv(g, -32, 128, XH, XH, 0)
+def _vv(g, xo, xb, h, wt):
+    """w and W: four even diagonals meeting at a flat-topped middle apex."""
+    g.wt = wt
+    for a, b in ((xo, xb), (300, xb), (300, 600 - xb), (600 - xo, 600 - xb)):
+        tb(g.line(a, h, b, 0), h)
 
-@glyph('W', wt=0.97, bwt=0.92)
-def _W(g): mono._vv(g, -78, 116, CAP, CAP, 0)
+@glyph('w')
+def _w(g): _vv(g, w3(-32, -40, -78), w3(128, 126, 112), XH, w3(0.97, 0.92, 0.8))
+
+@glyph('W')
+def _W(g): _vv(g, w3(-78, -86, -120), w3(116, 114, 100), CAP, w3(0.97, 0.92, 0.82))
 
 @glyph('M', bwt=0.95)
 def _M(g):
@@ -230,7 +251,7 @@ OPEN = 0.70      # how much of that white is taken off the sidebearing
 
 def _stem(ch):
     """The sidebearing of a straight stem."""
-    return bw(73, 56) + (16 if ch.isupper() else 0)
+    return w3(73, 56, 46) + (16 if ch.isupper() else 0)
 
 
 def metrics(ch, path):
@@ -240,10 +261,11 @@ def metrics(ch, path):
     if ch == ' ':
         return 0, SPACE
     if ch in TABULAR:
-        return (FIG - P.W) / 2, FIG
+        fig = w3(FIG, FIG, FIG + 76)
+        return (fig - P.W) / 2, fig
     x0, _, x1, _ = path.bounds
     if not ch.isalpha():
-        sb = PSB.get(ch, 58)
+        sb = PSB.get(ch, 58) + w3(0, 0, 8)
         return sb - x0, x1 - x0 + 2 * sb
     stem = _stem(ch)
     rows = profile(path, 0, CAP if ch.isupper() else XH)
@@ -301,8 +323,8 @@ def kerning(glyphs):
             ls.append([r[0] + dx if r else None for r in rows])           # white left of it
         merge = lambda cols: [min((v for v in vs if v is not None), default=None) for vs in zip(*cols)]
         left[key], right[key] = merge(rs), merge(ls)
-    normal = 2 * bw(73, 56) + 26
-    clear = bw(26, 20)
+    normal = 2 * w3(73, 56, 46) + 26
+    clear = w3(26, 20, 22)
     ldil = {k: _dilate(v, min) for k, v in left.items()}
     rdil = {k: _dilate(v, min) for k, v in right.items()}
     pairs = {}
