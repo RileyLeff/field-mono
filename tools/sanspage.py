@@ -14,6 +14,7 @@ MONO = enc(os.path.join(ROOT, 'build', 'FieldMono-Variable.ttf'))
 WBTN = ''.join('<button type="button" data-w="%d" aria-pressed="%s">%s</button>' % (w, 'true' if w == 400 else 'false', n)
                for n, w in mono.WEIGHTS.items())
 PAIRS = [('i j l', 'the slabs that filled their cells are gone; l keeps its foot'), ('f t r', 'shorter bars and a shorter arm'),
+         ('g j Q', 'folds round out a little; Q takes a plain diagonal tail'),
          ('m w', 'room for three stems and four diagonals'), ('M W', 'the same for the capitals'),
          ('I J 1 0', 'no serifs, no slash')]
 PAIRROWS = ''.join('<div class="pr"><div class="m">%s</div><div class="s">%s</div><p>%s</p></div>' % (esc(a), esc(a), esc(b)) for a, b in PAIRS)
@@ -24,7 +25,7 @@ TEXT = ('Sap moves upward through the xylem when water evaporates from the leave
         'the curve follows the sun: flat before dawn, a steep climb through the morning, a long plateau, and a slow return '
         'after dusk. Typical values for a mature oak run from 0 to 45 g per square metre per second.')
 SIZES = ''.join('<div class="tx" style="font-size:%dpx"><span class="eyebrow">%d px</span><p>%s</p></div>' % (s, s, TEXT) for s in (28, 20, 16, 13))
-GLYPHS = ('ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 .,:;!? \'"` ()[]{} /\\|-_ +=<>~^ *#%&@$\n'
+GLYPHS = ('ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 .,:;!? \'"` ‘’“” –—…·• ()[]{} /\\|-_ +=<>~^ *#%&@$\n'
           'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ\nàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿß\nĄĆĘŁŃŚŹŻ ąćęłńśźż ČĎĚŇŘŠŤŽŮ čďěňřšťžů ĞİŞ ğış ŐŰ őű Œœ')
 
 HTML = r"""<title>Field Sans Specimen</title>
@@ -78,7 +79,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
     <label for="sz">size</label><input type="range" id="sz" min="14" max="160" step="1" value="56"><output id="szo" for="sz">56px</output>
     <label class="chk"><input type="checkbox" id="kn" checked> kerning</label>
   </div>
-  <div id="try" class="live" contenteditable="true" spellcheck="false" aria-label="type here to try the font">Type here. Wavy Avocado Toast, Yorkville, 1024 fjords.</div>
+  <div id="try" class="live" contenteditable="true" spellcheck="false" aria-label="type here to try the font">Type here. “Wavy” Avocado Toast, Yorkville – 1024 fjords.</div>
 </section>
 
 <section>
@@ -104,7 +105,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 <section>
   <h2>Spacing and kerning</h2>
   <p>Nothing here is spaced by hand yet. Each letter's sidebearings are measured from the shape of its sides, and pairs whose sides fit into one another are pulled together by a rule. Untick kerning above to see what the rule does.</p>
-  <div class="box kern live">AVATAR Type Wave Yo. To Ty LTD P. F, r. fjord coffee illicit minimum WAVY Tokyo Kyoto "A" 'T'</div>
+  <div class="box kern live">AVATAR Type Wave Yo. To Ty LTD P. F, r. fjord coffee illicit minimum WAVY Tokyo Kyoto “A” ‘T’ r—T</div>
 </section>
 
 <section>
@@ -127,7 +128,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
   <ul>
     <li>Spacing and kerning are a first automatic pass and have not been reviewed pair by pair.</li>
     <li>No italic yet, and no variable font: the five weights are separate files.</li>
-    <li>Punctuation is still the mono's, which was drawn large to fill a cell.</li>
+    <li>Keyboard punctuation is still the mono's, which was drawn large to fill a cell. Curly quotes, dashes, the ellipsis and the bullet are new here.</li>
     <li>Gujarati is planned for this family and has not been started here.</li>
   </ul>
 </section>
