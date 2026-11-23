@@ -157,6 +157,7 @@ class Stroke:
                 segs.append((p, _lerp(p, q, 1 / 3), _lerp(p, q, 2 / 3), q)); ws.append(ws[-1])
         mult = self.wt * self.g.wt
         g = self.g
+        H = P.H * g.hs
         sl = g.slant()
         if sl:
             segs = [_slant_seg(seg, g) for seg in segs]
@@ -168,16 +169,16 @@ class Stroke:
                 c = _bez(s, t); T = _unit(_dbez(s, min(max(t, 1e-4), 1 - 1e-4)))
                 sc = w0 + (w1 - w0) * (t * t * (3 - 2 * t))
                 if not sl:
-                    hw = 0.5 * (P.H + (P.V - P.H) * T[1] * T[1]) * sc * mult
+                    hw = 0.5 * (H + (P.V - H) * T[1] * T[1]) * sc * mult
                     return (c[0] - T[1] * hw * sgn, c[1] + T[0] * hw * sgn)
                 # Slanted: offset along the slanted image of the upright normal, so stems keep their width and
                 # flat ends, then rescale so the thickness depends only on how steep the stroke is, not on
                 # which way it leans. A plain slant fattens strokes leaning back and thins those leaning forward.
                 U = _unit(g.lin(T, -1))                         # the direction this was before the slant
-                hw = 0.5 * (P.H + (P.V - P.H) * U[1] * U[1]) * sc * mult
+                hw = 0.5 * (H + (P.V - H) * U[1] * U[1]) * sc * mult
                 o = g.lin((-U[1] * hw * sgn, U[0] * hw * sgn))
                 u = min(1.0, T[1] * T[1] / (cosa * cosa))
-                want = 0.5 * (P.H + (P.V * cosa - P.H) * u) * sc * mult
+                want = 0.5 * (H + (P.V * cosa - H) * u) * sc * mult
                 have = abs(o[0] * T[1] - o[1] * T[0])
                 k = want / have if have > 1e-9 else 1.0
                 return (c[0] + o[0] * k, c[1] + o[1] * k)
@@ -253,6 +254,7 @@ def blob_contours(x0, y0, x1, y1, k=0.86):
 class Glyph:
     def __init__(self, P, wt=1.0):
         self.P, self.wt, self.shapes, self.matrix, self.width = P, wt, [], None, P.W
+        self.hs = 1.0      # horizontal strokes can be made lighter than the weight's own, glyph by glyph
         self.K = P.K
 
     def S(self, x, y, w=1.0, wt=1.0):
@@ -271,7 +273,7 @@ class Glyph:
 
     def ring(self, x0, y0, x1, y1, wt=1.0, k=None):
         """Closed bowl whose OUTER edge fills the box (x0, y0, x1, y1)."""
-        P = self.P; hv, hh = P.V * wt * self.wt / 2, P.H * wt * self.wt / 2
+        P = self.P; hv, hh = P.V * wt * self.wt / 2, P.H * self.hs * wt * self.wt / 2
         l, r, b, t = x0 + hv, x1 - hv, y0 + hh, y1 - hh
         cx, cy = (l + r) / 2, (b + t) / 2
         return self.S(cx, t, wt=wt).A(r, cy, 'h', k).A(cx, b, 'v', k).A(l, cy, 'h', k).A(cx, t, 'v', k).close()
@@ -319,7 +321,7 @@ class Glyph:
             lines = []
             for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
                 d = _unit((x1 - x0, y1 - y0))
-                h = 0.5 * (P.H + (P.V - P.H) * d[1] * d[1]) * wt * self.wt * sgn
+                h = 0.5 * (P.H * self.hs + (P.V - P.H * self.hs) * d[1] * d[1]) * wt * self.wt * sgn
                 lines.append(((x0 - d[1] * h, y0 + d[0] * h), (x1 - d[1] * h, y1 + d[0] * h), d))
             out = [lines[0][0]]
             for (a0, a1, da), (b0, b1, db) in zip(lines, lines[1:]):

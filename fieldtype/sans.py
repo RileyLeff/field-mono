@@ -94,7 +94,66 @@ def _Q(g):
 @glyph('r')
 def _r(g):
     g.stem(220, 0, XH)
-    g.S(220, 340, w=0.55).C((220, 430), (290, mono.T), (344, mono.T), w=1).A(446, 344, 'h').cut(320, -BIG, BIG, 398)
+    g.S(220, 340, w=0.55).C((220, 430), (290, mono.T), (344, mono.T), w=1).A(446, 344, 'h').cut(320, -BIG, BIG, min(398, mono.T - mono.HH - 2))
+
+def _lean(g, k, round_=None):
+    """Lighten the horizontals of a crowded letter at Black (to k of their weight there; nothing changes up to
+    Bold). Returns the centrelines of a round top and bottom for the lighter stroke, lowercase then capital."""
+    g.hs = w3(1, 1, k)
+    if round_:      # and its turns rounder: a square turn tighter than the stroke is wide buckles
+        g.K = w3(g.K, g.K, min(g.K, round_))
+    d = mono.P.H * (1 - g.hs) / 2
+    return mono.T + d, mono.B - d, mono.CT + d
+
+@glyph('s')
+def _s(g):
+    """The mono's s, built so it survives Black: the three horizontals go lighter there, the bowls turn at their
+    own middles, and the terminals are full quarter turns cut off flat (as on c and a) instead of short hooks,
+    which have no room to turn in once the stroke is wider than the hook is tall."""
+    t, b, _ = _lean(g, 0.78, 0.62)
+    side = w3(1, 1, 0.78)      # the sides of the bowls are lighter than a stem at Black, as the horizontals are
+    hh = mono.P.H * g.hs / 2
+    ym = w3(262, 262, (t + b) / 2 + 4)
+    r = w3(110, 120, 132)
+    g.S(484, t - r).A(300, t, 'v').cut(300, -BIG, BIG, t - hh - 3)
+    g.S(300, t).A(134, w3(378, 378, (t + ym) / 2), 'h', w=side).A(300, ym, 'v', w=1).A(472, w3(142, 142, (ym + b) / 2), 'h', w=side).A(300, b, 'v', w=1)
+    g.S(300, b).A(110, b + r, 'h').cut(-BIG, b + hh + w3(50, 44, 26), 300, BIG)
+
+@glyph('S')
+def _S(g):
+    _, b, ct = _lean(g, 0.8, 0.64)
+    side = w3(1, 1, 0.84)
+    (g.S(484, w3(540, 540, 524), w=side).A(300, ct, 'v', w=1).A(110, 506, 'h', w=side).A(300, 356, 'v', w=1).A(494, 192, 'h', w=side)
+      .A(300, b, 'v', w=1).A(100, w3(154, 154, 170), 'h', w=side))
+
+@glyph('e')
+def _e(g):
+    _lean(g, 0.62)
+    y = w3(268, 276, 262)
+    wt = w3(1, 1, 0.8)
+    g.ring(mono.LB, -OV, mono.RB, XH + OV).cut(300, w3(112, 112, 100), BIG, w3(230, 221, y - mono.P.H * g.hs * wt / 2))
+    g.bar(120, 480, y, wt=wt)
+
+@glyph('a')
+def _a(g):
+    t, b, _ = _lean(g, 0.72)
+    XR = mono.XR
+    g.S(XR, 0).L(XR, 340).A(304, t, 'v').A(140, 356, 'h').cut(-BIG, -BIG, 304, w3(430, 404, 398))
+    y = w3(302, 278, 276)
+    (g.S(XR, 180, w=0.58).C((XR, y - 46), (372, y), (296, y), w=1).A(116, y / 2 + 12, 'h', w=w3(1, 1, 0.8)).A(280, b, 'v', w=1)
+      .C((352, b), (404, 84), (XR - 24, 196), w=0.5))
+
+@glyph('\ue001')
+def _a_italic(g):
+    mono._tail(g, mono.XR, XH, _tail_out()); mono._bowl(g, mono.XR, 120, mono.T, mono.B, deep='bottom')
+
+@glyph('\ue002')
+def _d_italic(g):
+    mono._tail(g, mono.XR, ASC, _tail_out()); mono._bowl(g, mono.XR, 120, mono.T, mono.B, deep='bottom')
+
+def _tail_out():
+    """How far the italic foot runs: always past its own fold."""
+    return max(88, mono.FOLD + 36)
 
 @glyph('m', bwt=0.95)
 def _m(g):
