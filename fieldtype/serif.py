@@ -122,6 +122,91 @@ def arch(g, x0, x1, **kw):
     return mono._arch(g, x0, x1, ybot=200 if mono.ITAL else 0, **kw)
 
 
+# ---------------------------------------------------------------- letters drawn as outlines
+# A stroke with a rule for its thickness cannot make a join that tapers, a terminal that grows out of its stroke,
+# or a curve that is heavier on one side. The letters that need those are drawn here as outlines, each a list of
+# nodes (x, y, direction of travel in degrees); the curve between two nodes is fitted to their directions. They
+# are drawn for the Regular; other weights fall back to the strokes until they have outlines of their own.
+
+def _rho(t, p):
+    a = 2 + math.sqrt(2) * (math.sin(t) - math.sin(p) / 16) * (math.sin(p) - math.sin(t) / 16) * (math.cos(t) - math.cos(p))
+    return a / (3 * (1 + 0.5 * (math.sqrt(5) - 1) * math.cos(t) + 0.5 * (3 - math.sqrt(5)) * math.cos(p)))
+
+def _norm(a):
+    return (a + math.pi) % (2 * math.pi) - math.pi
+
+def curve(nodes):
+    """A closed contour through nodes: (x, y) is a corner, (x, y, a) a smooth point travelling at a degrees,
+    (x, y, a_in, a_out) a corner with a direction on each side (None for straight to the neighbour)."""
+    n = []
+    for q in nodes:
+        x, y = q[0], q[1]
+        i, o = (None, None) if len(q) == 2 else (q[2], q[2]) if len(q) == 3 else (q[2], q[3])
+        n.append(((x, y), None if i is None else math.radians(i), None if o is None else math.radians(o)))
+    out = [n[0][0]]
+    for (p0, _, a0), (p1, a1, _) in zip(n, n[1:] + n[:1]):
+        if a0 is None and a1 is None:
+            out.append(('L', p1)); continue
+        c = math.atan2(p1[1] - p0[1], p1[0] - p0[0]); d = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        a0 = c if a0 is None else a0; a1 = c if a1 is None else a1
+        t, f = _norm(a0 - c), _norm(c - a1)
+        l0, l1 = _rho(t, f) * d, _rho(f, t) * d
+        out.append(('C', (p0[0] + l0 * math.cos(a0), p0[1] + l0 * math.sin(a0)), (p1[0] - l1 * math.cos(a1), p1[1] - l1 * math.sin(a1)), p1))
+    return out
+
+def fine(ch):
+    """Whether ch is to be drawn from its outline: only at the Regular's weight."""
+    return abs(mono.P.V * sans.scale(ch) - REG[0]) < 0.5
+
+def X(ch, x):
+    """Outlines are drawn at their final width; the build will widen the glyph, so they go in narrowed."""
+    return 300 + (x - 300) / sans.scale(ch)
+
+def shape(g, ch, *contours):
+    g.shapes.append(Raw([[(X(ch, q[0]), q[1]) if not isinstance(q[0], str) else
+                          (q[0],) + tuple((X(ch, p[0]), p[1]) for p in q[1:]) for q in curve(c)] for c in contours]))
+
+
+def _r_fine(g):
+    """The arm leaves the stem as a hairline and swells into a drop."""
+    g.stem(220, 0, XH); flag(g, 220, XH)
+    if not mono.ITAL: feet(g, 220)
+    e = 220 + hv(g)
+    x = lambda v: e + (v - 267)
+    shape(g, 'r', [(240, 352), (240, 400), (267, 428, None, 72), (352, 530, 0), (424, 507, -50), (444, 466, -90),
+                   (406, 420, 180), (374, 466, 95, 205), (318, 448, 230), (267, 352, 258, None)])
+
+def _a_fine(g):
+    feet(g, X('a', 377), 0, 'r', l=44)
+    shape(g, 'a',
+          [(425, 0), (425, 370, None, 90), (290, 530, 180), (150, 474, 232), (98, 404, 270), (142, 352, 0), (188, 396, 90),
+           (180, 432, 100, 55), (282, 494, 0), (330, 400, 270, None), (330, 316, None, 180), (250, 300, 192), (52, 140, 270),
+           (166, -10, 0), (296, 44, 38), (330, 92, 70, None), (330, 0)],
+          [(330, 284, None, None), (330, 122, None, 240), (282, 56, 215), (214, 26, 180), (148, 138, 90), (250, 268, 12)])
+
+def _s_fine(g):
+    shape(g, 's',
+          [(338, 518, None, 150), (205, 530, 180), (52, 385, 270), (120, 256, -32), (215, 197, -32), (280, 135, 270),
+           (190, 22, 180), (84, 96, 112), (62, 180, 100, None), (44, 2, None, 18), (190, -12, 0), (368, 140, 90),
+           (290, 268, 148), (200, 324, 148), (140, 398, 90), (212, 498, 0), (300, 436, -68), (324, 350, -80, None)])
+
+def _y_fine(g):
+    slab(g, X('y', 78), X('y', 182), XH, 'lr', -1, DLEN); slab(g, X('y', 428), X('y', 464), XH, 'lr', -1, DLEN)
+    shape(g, 'y', [(78, 520), (182, 520), (296, 105), (258, -17)])
+    shape(g, 'y', [(428, 520), (464, 520), (294, -17, None, 250), (250, -122, 240), (170, -208, 180), (94, -152, 90),
+                   (136, -102, 0), (172, -132, -70, 50), (222, -88, 62), (252, -36, 70, None)])
+
+def _g_fine(g):
+    """The link runs into the top of the loop, which is heaviest at the lower right; the ear is a flag."""
+    shape(g, 'g', [(210, 530, 0), (372, 358, 270), (210, 186, 180), (50, 358, 90)],
+                  [(210, 498, 180), (142, 358, 270), (210, 218, 0), (280, 358, 90)])
+    shape(g, 'g', [(325, 430), (318, 496, None, 20), (396, 520, 6), (478, 526, 0, None), (480, 482, None, 180), (434, 486, 186),
+                   (382, 468, 218), (352, 424, 250, None)])
+    shape(g, 'g', [(140, 216), (86, 140, 268), (112, 84, -42, 205), (28, -100, 270), (250, -214, 0), (474, -80, 90),
+                   (360, 52, 172), (214, 68, 180), (160, 86, 140), (130, 134, 80), (180, 206, 52, None)],
+                  [(388, -84, 270), (250, -182, 180), (88, -100, 90), (146, 0, 8), (330, 2, 0)])
+
+
 # ---------------------------------------------------------------- lowercase
 
 @glyph('n')
@@ -153,6 +238,7 @@ def _u(g):
 @glyph('r')
 def _r(g):
     """The arm is a hairline that ends in a ball."""
+    if fine('r'): return _r_fine(g)
     T = mono.T
     g.stem(220, 0, XH); flag(g, 220, XH)
     if not mono.ITAL: feet(g, 220)
@@ -213,6 +299,7 @@ def _q(g): mono._q(g); feet(g, XR, DESC)
 @glyph('a')
 def _a(g):
     """The sans's a; the top ends in a ball and the stem in a small foot."""
+    if fine('a'): return _a_fine(g)
     T, B = mono.T, mono.B
     g.S(XR, 0).L(XR, 330).A(300, T, 'v').A(146, 424, 'h', w=0.5, t=0.8)
     r = min(ballr(g), 58)
@@ -225,6 +312,7 @@ def _a(g):
 @glyph('g', bwt=0.9)
 def _g(g):
     """Two storeys: a small bowl with an ear, and a wide round loop hung from it by a link."""
+    if fine('g'): return _g_fine(g)
     H = mono.HH
     g.ring(96, 186, 420, XH + OV, wt=min(1, 104 / (mono.P.V * g.wt)))
     g.S(398, 456, wt=1).C((424, 500), (466, mono.TF), (510, mono.TF))                 # ear
@@ -288,7 +376,9 @@ def _ess(g, xl, xr, t, b, cx=300, bk=40):
     _raw(g, [(xb - e, yb - 26), (xb - e, yb + bk), (xb - e + 8, yb + bk), ((xb, yb + bk * 0.4), (xb + e, yb + 6), (xb + e, yb - 26))])
 
 @glyph('s')
-def _s(g): _ess(g, 140, 462, mono.T, mono.B)
+def _s(g):
+    if fine('s'): return _s_fine(g)
+    _ess(g, 140, 462, mono.T, mono.B)
 
 @glyph('S')
 def _S(g): _ess(g, 112, 490, mono.CT, mono.B, bk=56)
@@ -329,6 +419,7 @@ def _X(g): _ex(g, 88, 512, CAP, 52)
 
 @glyph('y')
 def _y(g):
+    if fine('y'): return _y_fine(g)
     a, ha = diag(g, 104, XH, 262, 0); tb(a, XH)
     b, hb = diag(g, 496, XH, 232, DESC + 60, wt=thin(), ext=(60, 0)); top(b, XH)
     dslab(g, 104, XH, ha, -1); dslab(g, 496, XH, hb, -1)
