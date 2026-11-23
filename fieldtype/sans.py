@@ -13,7 +13,8 @@ from .mono import P, XH, CAP, ASC, DESC, OV, BIG, top, bot, lft, rgt, tb, bw
 DRAWN = {}
 # The mono's five weights, and a Black for headlines that the mono's cell could never hold: (wght, (V, H, XS))
 BLACK = (168, 122, 1.12)
-WEIGHTS = {**{n: (w, mono.weight(w)) for n, w in mono.WEIGHTS.items()}, 'Black': (900, BLACK)}
+EXTRABOLD = tuple((a + b) / 2 for a, b in zip(mono.BOLD, BLACK))      # halfway there: also keeps the variable font honest between the two
+WEIGHTS = {**{n: (w, mono.weight(w)) for n, w in mono.WEIGHTS.items()}, 'Extrabold': (800, EXTRABOLD), 'Black': (900, BLACK)}
 
 
 def w3(reg, bold, black):
