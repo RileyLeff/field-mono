@@ -669,6 +669,72 @@ def _Thorn(g):
     g.S(136, 556).L(306, 556).A(492, 372, 'h').A(306, 188, 'v').L(136, 188)
 
 
+# ---------------------------------------------------------------- Gujarati
+# No headline: letters stand GH tall, between the Latin x-height and capitals, and most hang off a full-height
+# stem on the right. Built from the same strokes and the same squareness as the Latin.
+
+GH = 600
+GX = 470                                   # the right-hand stem
+
+def _gt(): return GH + OV - HH             # centreline of a round top
+def _gtf(): return GH - HH                 # and of a flat one
+
+def _knot(g, x, y):
+    """The filled knot that ends a stroke on the left."""
+    g.blob(x - 62, y - 92, x + 58, y + 62, k=0.7)
+
+def _hooktop(g, x):
+    """A stem that starts with a short flag to the left."""
+    return g.S(x - 62, _gtf()).L(x - 44, _gtf()).A(x, _gtf() - 44, 'h')
+
+@glyph('\u0a97')      # ga
+def _gu_ga(g):
+    g.S(92, 528).A(212, _gt(), 'v').A(350, 386, 'h').A(212, 204, 'v').A(84, 304, 'h')
+    g.stem(GX + 8, 0, GH)
+
+@glyph('\u0aae')      # ma
+def _gu_ma(g):
+    _hooktop(g, 140).L(140, 290); g.bar(140, GX, 290); _knot(g, 128, 258)
+    g.stem(GX, 0, GH)
+
+@glyph('\u0aa8')      # na
+def _gu_na(g):
+    g.bar(150, GX, 330); _knot(g, 140, 300)
+    g.stem(GX, 0, GH)
+
+@glyph('\u0aaa')      # pa
+def _gu_pa(g):
+    _hooktop(g, 140).L(140, 330).A(300, 190, 'v').A(GX, 340, 'h')
+    g.stem(GX, 0, GH)
+
+@glyph('\u0ab0')      # ra
+def _gu_ra(g):
+    g.S(118, 500).A(268, _gt(), 'v').A(424, 444, 'h').A(280, 300, 'v').L(96, 300)
+    g.S(250, 300).A(136, 168, 'h').A(296, B, 'v').A(458, 100, 'h')
+
+@glyph('\u0ab5')      # va
+def _gu_va(g):
+    g.S(GX, _gtf()).L(288, _gtf()).A(104, 378, 'h').A(288, 182, 'v').A(GX, 256, 'h')
+    g.stem(GX, 0, GH)
+
+@glyph('\u0a9f')      # tta
+def _gu_tta(g):
+    g.S(104, 500).A(262, _gt(), 'v').A(420, 452, 'h').C((420, 330), (100, 286), (100, 152)).A(268, B, 'v').A(446, 92, 'h')
+
+@glyph('\u0aa1')      # dda
+def _gu_dda(g):
+    g.S(448, 500).A(276, _gt(), 'v').A(106, 446, 'h').C((106, 316), (452, 290), (452, 154)).A(276, B, 'v').A(96, 96, 'h')
+
+@glyph('\u0a95')      # ka
+def _gu_ka(g):
+    _gu_dda(g); g.line(70, 250, 530, 340, ext=0)
+
+@glyph('\u0aa4')      # ta
+def _gu_ta(g):
+    g.S(GX, 440).L(290, 440).A(110, 240, 'h').A(290, BF, 'v').L(352, BF)
+    g.stem(GX, 0, GH)
+
+
 # ---------------------------------------------------------------- accents
 # Each mark is drawn about a centre x inside a band (y0, y1): just above the x-height for lowercase, above the
 # capitals, or above an ascender. An accented letter is its base letter plus marks, so it follows the base
