@@ -7,6 +7,7 @@ from pathops import Path
 from fieldtype import mono, sans
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from build import OUT, glyph_name
+import build_guj
 
 
 def kern_feature(glyphs):
@@ -14,7 +15,7 @@ def kern_feature(glyphs):
     groups = sans.kern_groups(glyphs)
     pairs = sans.kerning(glyphs, groups)
     cls = lambda key: '[' + ' '.join(glyph_name(c) for c in groups[key]) + ']'
-    lines = ['languagesystem DFLT dflt;', 'languagesystem latn dflt;', 'feature kern {']
+    lines = ['languagesystem DFLT dflt;', 'languagesystem latn dflt;', 'languagesystem gjr2 dflt;', 'feature kern {']
     lines += ['    pos %s %s %d;' % (cls(a), cls(b), k) for (a, b), k in pairs.items()]
     return '\n'.join(lines + ['} kern;']), pairs
 
@@ -68,6 +69,14 @@ def build(style='Regular', family='Field Sans', italic=False):
         path.draw(TransformPen(pen, (1, 0, 0, 1, dx, 0)))
         charstrings[name] = pen.getCharString()
         names.append(name); cmap[ord(ch)] = name; widths[name] = round(adv)
+    guj = build_guj.glyphs(style, italic)
+    for name, g in guj.items():
+        pen = T2CharStringPen(round(g['adv']), None, roundTolerance=0.5)
+        g['path'].draw(TransformPen(pen, (1, 0, 0, 1, g['dx'], 0)))
+        charstrings[name] = pen.getCharString()
+        names.append(name); widths[name] = round(g['adv'])
+        if g['uni']:
+            cmap[g['uni']] = name
     fb = FontBuilder(1000, isTTF=False)
     fb.setupGlyphOrder(names)
     fb.setupCharacterMap(cmap)
@@ -89,7 +98,7 @@ def build(style='Regular', family='Field Sans', italic=False):
         fea, pairs = kern_feature(upright)
     finally:
         mono.set_weight(*mono.REG)
-    addOpenTypeFeaturesFromString(fb.font, fea)
+    addOpenTypeFeaturesFromString(fb.font, fea + '\n' + build_guj.features([(wght, guj)]))
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, ps + '.otf')
     fb.save(path)

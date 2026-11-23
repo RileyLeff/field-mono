@@ -12,8 +12,9 @@ def _three(g, x=0):
 @letter('અ')      # a
 def _gu_a(g):
     g.S(84, 310).L(226, 310).A(340, 450, 'h').A(220, gt(), 'v').A(84, 440, 'h', t=0.62)
-    g.S(200, 310).A(126, 190, 'h').A(300, mono.B, 'v').A(480, 190, 'h').L(480, 470)
-    g.bar(480, 740, 300); g.stem(740, 0, GH)
+    e = bw(0, 40)      # the heavier it gets, the further the right half stands off the bowls
+    g.S(200, 310).A(126, 190, 'h').A(300 + e / 2, mono.B, 'v').A(480 + e, 190, 'h').L(480 + e, 470)
+    g.bar(480 + e, 740 + e, 300); g.stem(740 + e, 0, GH)
 
 def _i_body(g):
     g.S(270, 310).L(200, 310).A(108, 448, 'h').A(206, gt(), 'v').A(330, 440, 'h', t=0.52)

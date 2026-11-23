@@ -45,7 +45,7 @@ def hooktop(g, x):
 @letter('\u0a97', half=True)      # ga
 def _gu_ga(g, half=False):
     g.S(92, 528).A(212, gt(), 'v').A(350, 386, 'h').A(212, 204, 'v').A(84, 304, 'h')
-    if not half: g.stem(GX + 8, 0, GH)
+    if not half: g.stem(GX + bw(8, 48), 0, GH)
 
 @letter('\u0aae', half=True)      # ma
 def _gu_ma(g, half=False):
@@ -90,4 +90,4 @@ def _gu_ta(g, half=False):
     if not half: g.stem(GX, 0, GH)
 
 
-from . import guj_a, guj_b, guj_c      # the rest of the letters, registered on import
+from . import guj_a, guj_b, guj_c, guj_m      # the rest of the letters and the signs, registered on import

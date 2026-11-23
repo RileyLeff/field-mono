@@ -11,6 +11,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools import varLib
 import build_sans
+import build_guj
 import variable
 from build import OUT, glyph_name
 from fieldtype import mono, sans
@@ -18,19 +19,20 @@ from fieldtype import mono, sans
 MASTERS = list(sans.WEIGHTS)       # style names; their weights are the axis positions
 
 
-def _master(glyphs, adv, family, wght, italic):
+def _master(glyphs, adv, family, wght, italic, named):
     P = mono.P
-    names = ['.notdef'] + [glyph_name(ch) for ch in sorted(glyphs)]
+    names = ['.notdef'] + [glyph_name(ch) for ch in sorted(glyphs)] + list(named)
     sl = math.tan(math.radians(mono.SLANT)) if italic else 0
     box = lambda c: [[('L', p, q) for p, q in zip(c, c[1:] + c[:1])]]
     sh = lambda c: [(x + sl * (y - P.XH / 2), y) for x, y in c]
     nd = box(sh([(60, 0), (540, 0), (540, 700), (60, 700)])) + box(sh([(120, 60), (120, 640), (480, 640), (480, 60)]))
     glyf = {'.notdef': variable._glyph(nd)}
     glyf.update({glyph_name(ch): variable._glyph(g) for ch, g in glyphs.items()})
-    widths = {'.notdef': 600, **{glyph_name(ch): round(adv[ch]) for ch in glyphs}}
+    glyf.update({n: variable._glyph(g) for n, (g, _, _) in named.items()})
+    widths = {'.notdef': 600, **{glyph_name(ch): round(adv[ch]) for ch in glyphs}, **{n: round(a) for n, (_, a, _) in named.items()}}
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(names)
-    fb.setupCharacterMap({ord(ch): glyph_name(ch) for ch in glyphs})
+    fb.setupCharacterMap({**{ord(ch): glyph_name(ch) for ch in glyphs}, **{u: n for n, (_, _, u) in named.items() if u}})
     fb.setupGlyf(glyf)
     fb.setupHorizontalMetrics({n: (widths[n], glyf[n].xMin if glyf[n].numberOfContours else 0) for n in names})
     fb.setupHorizontalHeader(ascent=960, descent=-260, lineGap=0)
@@ -65,7 +67,7 @@ def kern_feature(upright):
             finally:
                 mono.set_weight(*mono.REG)
     cls = lambda key: '[' + ' '.join(glyph_name(c) for c in groups[key]) + ']'
-    lines = ['languagesystem DFLT dflt;', 'languagesystem latn dflt;', 'feature kern {']
+    lines = ['languagesystem DFLT dflt;', 'languagesystem latn dflt;', 'languagesystem gjr2 dflt;', 'feature kern {']
     for a, b in pairs:
         ks = [v[a, b] for v in values]
         val = '%d' % ks[0] if len(set(ks)) == 1 else '(%s)' % ' '.join(
@@ -90,6 +92,19 @@ def build_variable(family='Field Sans', italic=False):
             continue
         for k in range(len(MASTERS)):
             glyphs[k][ch] = r[k]
+    guj = [build_guj.glyphs(s, italic) for s in MASTERS]
+    named = [dict() for _ in MASTERS]
+    for name in guj[0]:
+        raw = []
+        for g in guj:
+            rec = RecordingPen(); g[name]['path'].draw(rec)
+            raw.append(variable.structure(rec, g[name]['dx']))
+        r = variable.common(raw)
+        if isinstance(r, str):
+            failed[name] = r
+            continue
+        for k in range(len(MASTERS)):
+            named[k][name] = (r[k], guj[k][name]['adv'], guj[k][name]['uni'])
     if failed:
         for ch, why in failed.items():
             print('  %r: %s' % (ch, why), file=sys.stderr)
@@ -100,7 +115,7 @@ def build_variable(family='Field Sans', italic=False):
     doc.addAxis(axis)
     for k, (style, w) in enumerate(zip(MASTERS, ws)):
         s = SourceDescriptor()
-        s.font = _master(glyphs[k], {ch: d[2] for ch, d in drawn[k].items()}, family, w, italic)
+        s.font = _master(glyphs[k], {ch: d[2] for ch, d in drawn[k].items()}, family, w, italic, named[k])
         s.location = {'Weight': w}; s.name = 'master %d' % w
         doc.addSource(s)
     for name, w in zip(MASTERS, ws):
@@ -110,7 +125,8 @@ def build_variable(family='Field Sans', italic=False):
         i.postScriptFontName = family.replace(' ', '') + '-' + name.replace(' ', '')
         doc.addInstance(i)
     vf, _, _ = varLib.build(doc)
-    addOpenTypeFeaturesFromString(vf, kern_feature(upright))
+    addOpenTypeFeaturesFromString(vf, kern_feature(upright) + '\n' + build_guj.features(
+        [(sans.WEIGHTS[s][0], g) for s, g in zip(MASTERS, guj)]))
     path = os.path.join(OUT, family.replace(' ', '') + ('-Italic' if italic else '') + '-Variable.ttf')
     os.makedirs(OUT, exist_ok=True)
     vf.save(path)
