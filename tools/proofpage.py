@@ -50,6 +50,7 @@ SETS = [
     ('fox', 'quick brown fox', 'The quick brown fox jumps over the lazy dog.\nSphinx of black quartz, judge my vow.\nPACK MY BOX WITH FIVE DOZEN LIQUOR JUGS.\n0123456789'),
     ('rust', 'rust', RUST, 'rust'), ('python', 'python', PY, 'py'), ('ts', 'typescript', JS_TEXT, 'ts'), ('shell', 'shell', SHELL, 'sh'),
     ('accents', 'accents', 'ÀÁÂÃÄÅ ÇÈÉÊË ÌÍÎÏ Ñ ÒÓÔÕÖØ ÙÚÛÜ Ý\nàáâãäå çèéêë ìíîï ñ òóôõöø ùúûü ýÿ\nĄĆĘŁŃÓŚŹŻ ąćęłńóśźż  ČĎĚŇŘŠŽŮ čěňřšžů\nĞİŞ ğış  ŐŰ őű  Đđ ¡¿  ß æÆ œŒ ð þÞ  ďťľ șț ģķļņ\n\nZażółć gęślą jaźń. Příliš žluťoučký kůň úpěl ďábelské ódy.\nEl pingüino Wenceslao hizo kilómetros bajo exhaustiva lluvia y frío.\nPortez ce vieux whisky au juge blond qui fume: déjà, où, naïve, garçon.\nFalsches Üben von Xylophonmusik quält jeden größeren Zwerg.\nPijamalı hasta yağız şoföre çabucak güvendi. Blåbærsyltetøy på flåten.'),
+    ('liga', 'ligatures', 'Tick "ligatures" above to turn these on.\n\n->  =>  <-  ==  !=  ===  !==  <=  >=  ::  |>\n\nlet f = |x: u32| -> bool { x >= 10 && x != 42 };\nmatch std::env::var("HOME") { Ok(v) => v, Err(_) => exit(1) }\nif (a === b || c !== d) { xs.map(x => x * 2); }\nwhile i <= n { ch <- next(); data |> parse |> render; }\n\n====  ->>  <--  ::: stay as they are'),
     ('look', 'lookalikes', "0O 1lI| oce bdpq\nrn m  5S 2Z 8B 6b 9g\n<'a> :: -> => != <= {}\n,;.: '\"` ()[]{}"),
     ('prose', 'prose', 'Sap moves upward through the xylem when water evaporates from the leaves. A heated probe and an unheated one sit a few centimetres apart in the trunk, and the temperature difference between them falls as flow rises.\n\nTX-02 sap flux sensor, SN 00421, 3.3 V, 2026-11-22 14:05'),
 ]
@@ -106,7 +107,7 @@ input[type=range] { width:min(260px,60vw); accent-color:var(--accent); }
 .bar label { color:var(--muted); } .bar fieldset label { color:var(--ink); display:flex; gap:5px; align-items:center; cursor:pointer; }
 select { font:500 13px var(--label); color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; padding:5px 8px; }
 input[type=radio] { accent-color:var(--accent); margin:0; }
-.vfont, .vfont pre { font-family:var(--vf,"Field Mono"),monospace; } #viewer pre, #viewer textarea { font-size:var(--vsz,16px); font-weight:var(--vwt,400); font-style:var(--vst,normal); }
+.vfont, .vfont pre { font-family:var(--vf,"Field Mono"),monospace; } #viewer pre, #viewer textarea { font-size:var(--vsz,16px); font-weight:var(--vwt,400); font-style:var(--vst,normal); font-feature-settings:var(--vlig,normal); }
 #viewer .missing { margin:8px 0 0; min-height:1em; } #vpre { white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:visible; line-height:1.45; background:var(--surface); border:1px solid var(--rule); padding:16px 18px; margin-top:18px; min-height:40vh; } section#viewer { margin-top:8px; } #viewer textarea { min-height:40vh; }
 textarea { width:100%; box-sizing:border-box; min-height:260px; margin-top:18px; padding:12px 14px; line-height:1.5; color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; resize:vertical; }
 textarea:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -147,6 +148,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
     <label for="vsz">size</label><input type="range" id="vsz" min="10" max="96" step="1" value="18"><output id="vszo" for="vsz">18px</output>
     <label for="vwt">weight</label><input type="range" id="vwt" min="300" max="700" step="10" value="400"><output id="vwto" for="vwt">Regular</output>
     <label class="chk"><input type="checkbox" id="vit"> italic</label>
+    <label class="chk"><input type="checkbox" id="vlg"> ligatures</label>
     <label class="chk"><input type="checkbox" id="vhl" checked> syntax colors</label>
     <fieldset id="vsets"><legend>text</legend></fieldset>
   </div>
@@ -213,6 +215,8 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   function weight() { root.style.setProperty('--vwt', vw.value); vwo.textContent = vw.value + (WN[vw.value] ? ' ' + WN[vw.value] : ''); put('fm-weight', vw.value); }
   var vi = document.getElementById('vit');
   function ital() { root.style.setProperty('--vst', vi.checked ? 'italic' : 'normal'); put('fm-italic', vi.checked ? '1' : ''); }
+  var vl = document.getElementById('vlg');
+  function liga() { root.style.setProperty('--vlig', vl.checked ? '"dlig"' : 'normal'); put('fm-liga', vl.checked ? '1' : ''); }
   function size() { root.style.setProperty('--vsz', vs.value + 'px'); vo.textContent = vs.value + 'px'; put('fm-size', vs.value); }
   var SETS = __SETS__, box = document.getElementById('vsets');
   SETS.concat([['custom', 'custom', null]]).forEach(function (t) {
@@ -269,6 +273,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:68ch; } li { margin-bottom:6p
   vs.addEventListener('input', size); vw.addEventListener('input', weight);
   if (get('fm-weight')) vw.value = get('fm-weight');
   weight();
+  vl.addEventListener('change', liga); vl.checked = !!get('fm-liga'); liga();
   vi.addEventListener('change', ital); vi.checked = !!get('fm-italic'); ital();
   ta.addEventListener('input', function () { put('fm-text', ta.value); });
   pick(vf.selectedIndex); size(); set(get('fm-set') || 'glyphs');
