@@ -12,7 +12,7 @@ from .mono import P, XH, CAP, ASC, DESC, OV, BIG, top, bot, lft, rgt, tb, bw
 
 DRAWN = {}
 # The mono's five weights, and a Black for headlines that the mono's cell could never hold: (wght, (V, H, XS))
-BLACK = (168, 122, 1.12)
+BLACK = (162, 124, 1.27)      # wide as well as heavy: the counters need the room
 EXTRABOLD = tuple((a + b) / 2 for a, b in zip(mono.BOLD, BLACK))      # halfway there: also keeps the variable font honest between the two
 WEIGHTS = {**{n: (w, mono.weight(w)) for n, w in mono.WEIGHTS.items()}, 'Extrabold': (800, EXTRABOLD), 'Black': (900, BLACK)}
 
@@ -84,7 +84,8 @@ def _f(g):
 
 @glyph('g')
 def _g(g):
-    mono._bowl(g, mono.XR, 120, mono.T, mono.B); _hook(g, mono.XR, XH, mono.XR - 150)
+    t, b, _ = _lean(g, 0.88)
+    mono._bowl(g, mono.XR, 120, t, b); _hook(g, mono.XR, XH, mono.XR - 150)
 
 @glyph('Q')
 def _Q(g):
@@ -111,8 +112,8 @@ def _s(g):
     """The mono's s, built so it survives Black: the three horizontals go lighter there, the bowls turn at their
     own middles, and the terminals are full quarter turns cut off flat (as on c and a) instead of short hooks,
     which have no room to turn in once the stroke is wider than the hook is tall."""
-    t, b, _ = _lean(g, 0.78, 0.62)
-    side = w3(1, 1, 0.78)      # the sides of the bowls are lighter than a stem at Black, as the horizontals are
+    t, b, _ = _lean(g, 0.86, 0.64)
+    side = w3(1, 1, 0.9)      # the sides of the bowls are lighter than a stem at Black, as the horizontals are
     hh = mono.P.H * g.hs / 2
     ym = w3(262, 262, (t + b) / 2 + 4)
     r = w3(110, 120, 132)
@@ -122,27 +123,68 @@ def _s(g):
 
 @glyph('S')
 def _S(g):
-    _, b, ct = _lean(g, 0.8, 0.64)
-    side = w3(1, 1, 0.84)
+    _, b, ct = _lean(g, 0.88, 0.66)
+    side = w3(1, 1, 0.92)
     (g.S(484, w3(540, 540, 524), w=side).A(300, ct, 'v', w=1).A(110, 506, 'h', w=side).A(300, 356, 'v', w=1).A(494, 192, 'h', w=side)
       .A(300, b, 'v', w=1).A(100, w3(154, 154, 170), 'h', w=side))
 
 @glyph('e')
 def _e(g):
-    _lean(g, 0.62)
-    y = w3(268, 276, 262)
-    wt = w3(1, 1, 0.8)
+    _lean(g, 0.8)
+    y = w3(268, 276, 266)
+    wt = w3(1, 1, 0.88)
     g.ring(mono.LB, -OV, mono.RB, XH + OV).cut(300, w3(112, 112, 100), BIG, w3(230, 221, y - mono.P.H * g.hs * wt / 2))
     g.bar(120, 480, y, wt=wt)
 
 @glyph('a')
 def _a(g):
-    t, b, _ = _lean(g, 0.72)
+    t, b, _ = _lean(g, 0.84)
     XR = mono.XR
     g.S(XR, 0).L(XR, 340).A(304, t, 'v').A(140, 356, 'h').cut(-BIG, -BIG, 304, w3(430, 404, 398))
     y = w3(302, 278, 276)
     (g.S(XR, 180, w=0.58).C((XR, y - 46), (372, y), (296, y), w=1).A(116, y / 2 + 12, 'h', w=w3(1, 1, 0.8)).A(280, b, 'v', w=1)
       .C((352, b), (404, 84), (XR - 24, 196), w=0.5))
+
+@glyph('G')
+def _G(g):
+    """The mono's G with lighter horizontals at Black; the bowl is cut exactly at the top of the bar."""
+    _lean(g, 0.86)
+    wt = w3(1, 1, 0.9)
+    g.ring(64, -OV, 536, CAP + OV).cut(300, 307 + mono.P.H * g.hs * wt / 2, BIG, 495)
+    g.bar(306, 500, 307, wt=wt)
+
+@glyph('6')
+def _six(g):
+    _, _, ct = _lean(g, 0.82)
+    mono._six(g, ct, w3(440, 440, 452))
+
+@glyph('9')
+def _nine(g):
+    _six(g); g.rot180(300, CAP / 2)
+
+@glyph('&')
+def _amp(g, k=0.93, kb=0.96):
+    """The mono's ampersand, lighter all over at Black, where its two counters would otherwise close."""
+    _, b, ct = _lean(g, 0.9)
+    w = w3(0.93, 0.93, 0.8)
+    hv, hh = mono.P.V * w / 2, mono.P.H * g.hs * w / 2
+    st = (g.S(500, b, wt=w).L(280, b).A(98, 220, 'h', kb).L(98, 240)
+          .C((98, 290), (126, 314), (166, 340)).L(310, 433.6).C((350, 460), (366, 486), (366, 530))
+          .A(232, ct, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 462), (115, 444.9), (138, 420)).L(536, -11))
+    st.cut(-BIG, -BIG, BIG, b - hh); st.cut(500 + hv, -BIG, BIG, BIG)
+    g.S(500, b - hh, wt=w).L(500, 320)
+
+@glyph('#')
+def _hash(g):
+    r = w3(1, 0.8, 0.78)      # the mono thins these toward Bold; past it they hold
+    for d in (-112, 112):
+        g.stem(300 + d, 80, 600, wt=r * 78 / mono.REG[0]); g.bar(40, 560, 340 + d, wt=r * 78 / mono.REG[1])
+
+@glyph('%')
+def _percent(g):
+    r, d = w3(0.74, 0.65, 0.72), bw(0, 16)
+    g.ring(44 - d, 400, 272 + d, CAP + OV, wt=r); g.ring(328 - d, -OV, 556 + d, 300, wt=r)
+    tb(g.line(116, 0, 484, CAP, wt=w3(0.74, 0.68, 0.78)), CAP)
 
 @glyph('\ue001')
 def _a_italic(g):
