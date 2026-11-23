@@ -36,14 +36,14 @@ def outline(ch, slant=0):
     return path
 
 
-def glyphs(style='Regular', italic=False, slanted=True):
+def glyphs(style='Regular', italic=False, slanted=True, design=sans):
     """{char: (path, dx, advance)} for one weight. An italic is spaced and kerned as it stands upright
     (slanted=False gives those outlines), then slanted about the middle of the x-height."""
     import math
-    mono.set_weight(*sans.WEIGHTS[style][1])
+    mono.set_weight(*design.WEIGHTS[style][1])
     mono.ITAL = italic
     try:
-        with sans.active():
+        with design.active():
             paths = {ch: outline(ch) for ch in sans.chars()}
             met = {ch: sans.metrics(ch, p) for ch, p in paths.items() if sans.base(ch) == ch}
             if italic and slanted:
@@ -54,22 +54,24 @@ def glyphs(style='Regular', italic=False, slanted=True):
         mono.set_weight(*mono.REG); mono.ITAL = False
 
 
-def build(style='Regular', family='Field Sans', italic=False):
+def build(style='Regular', family='Field Sans', italic=False, design=sans):
+    """design is the module that holds the family's weights and drawings: sans, or serif on top of it."""
     P = mono.P
-    wght, master = sans.WEIGHTS[style]; bold = wght == 700
+    wght, master = design.WEIGHTS[style]; bold = wght == 700
+    gujarati = design is sans
     names, cmap, charstrings, widths = ['.notdef'], {}, {}, {'.notdef': 600}
     pen = T2CharStringPen(600, None)
     for c in ([(60, 0), (540, 0), (540, 700), (60, 700)], [(120, 60), (120, 640), (480, 640), (480, 60)]):
         pen.moveTo(c[0]); [pen.lineTo(p) for p in c[1:]]; pen.closePath()
     charstrings['.notdef'] = pen.getCharString()
-    drawn = glyphs(style, italic)
+    drawn = glyphs(style, italic, design=design)
     for ch, (path, dx, adv) in drawn.items():
         name = glyph_name(ch)
         pen = T2CharStringPen(round(adv), None, roundTolerance=0.5)
         path.draw(TransformPen(pen, (1, 0, 0, 1, dx, 0)))
         charstrings[name] = pen.getCharString()
         names.append(name); cmap[ord(ch)] = name; widths[name] = round(adv)
-    guj = build_guj.glyphs(style, italic)
+    guj = build_guj.glyphs(style, italic) if gujarati else {}
     for name, g in guj.items():
         pen = T2CharStringPen(round(g['adv']), None, roundTolerance=0.5)
         g['path'].draw(TransformPen(pen, (1, 0, 0, 1, g['dx'], 0)))
@@ -80,7 +82,7 @@ def build(style='Regular', family='Field Sans', italic=False):
     fb = FontBuilder(1000, isTTF=False)
     fb.setupGlyphOrder(names)
     fb.setupCharacterMap(cmap)
-    upright = glyphs(style, italic, slanted=False) if italic else drawn
+    upright = glyphs(style, italic, slanted=False, design=design) if italic else drawn
     if italic:
         style = 'Italic' if style == 'Regular' else style + ' Italic'
     ps = family.replace(' ', '') + '-' + style.replace(' ', '')
@@ -95,10 +97,11 @@ def build(style='Regular', family='Field Sans', italic=False):
     fb.setupPost(isFixedPitch=0, italicAngle=-mono.SLANT if italic else 0, underlinePosition=-120, underlineThickness=round(mono.REG[1]))
     mono.set_weight(*master)
     try:
-        fea, pairs = kern_feature(upright)
+        with design.active():
+            fea, pairs = kern_feature(upright)
     finally:
         mono.set_weight(*mono.REG)
-    addOpenTypeFeaturesFromString(fb.font, fea + '\n' + build_guj.features([(wght, guj)]))
+    addOpenTypeFeaturesFromString(fb.font, fea + ('\n' + build_guj.features([(wght, guj)]) if gujarati else ''))
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, ps + '.otf')
     fb.save(path)

@@ -398,9 +398,11 @@ DEPTH = 110      # how far into a glyph's side the white still counts as part of
 OPEN = 0.70      # how much of that white is taken off the sidebearing
 
 
+SB = (73, 56, 46)      # the sidebearing of a straight stem at Regular, Bold and Black
+
 def _stem(ch):
     """The sidebearing of a straight stem."""
-    return w3(73, 56, 46) + (16 if ch.isupper() else 0)
+    return w3(*SB) + (16 if ch.isupper() else 0)
 
 
 def metrics(ch, path):
@@ -479,7 +481,7 @@ def kerning(glyphs, groups=None, only=None):
             ls.append([r[0] + dx if r else None for r in rows])           # white left of it
         merge = lambda cols: [min((v for v in vs if v is not None), default=None) for vs in zip(*cols)]
         left[key], right[key] = merge(rs), merge(ls)
-    normal = 2 * w3(73, 56, 46) + 26
+    normal = 2 * w3(*SB) + 26
     clear = w3(26, 20, 22)
     ldil = {k: _dilate(v, min) for k, v in left.items()}
     rdil = {k: _dilate(v, min) for k, v in right.items()}
