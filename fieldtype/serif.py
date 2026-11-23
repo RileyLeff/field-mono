@@ -154,10 +154,6 @@ def curve(nodes):
         out.append(('C', (p0[0] + l0 * math.cos(a0), p0[1] + l0 * math.sin(a0)), (p1[0] - l1 * math.cos(a1), p1[1] - l1 * math.sin(a1)), p1))
     return out
 
-def fine(ch):
-    """Whether ch is to be drawn from its outline: only at the Regular's weight."""
-    return abs(mono.P.V * sans.scale(ch) - REG[0]) < 0.5
-
 def X(ch, x):
     """Outlines are drawn at their final width; the build will widen the glyph, so they go in narrowed."""
     return 300 + (x - 300) / sans.scale(ch)
@@ -166,45 +162,119 @@ def shape(g, ch, *contours):
     g.shapes.append(Raw([[(X(ch, q[0]), q[1]) if not isinstance(q[0], str) else
                           (q[0],) + tuple((X(ch, p[0]), p[1]) for p in q[1:]) for q in curve(c)] for c in contours]))
 
+def dq(ch):
+    """How much thicker than the Regular's a stem and a hairline are at this weight. Every outline is the Regular's
+    drawing with its points moved by multiples of these two."""
+    return mono.P.V * sans.scale(ch) - REG[0], mono.P.H - REG[1]
 
-def _r_fine(g):
+
+@glyph('r')
+def _r(g):
     """The arm leaves the stem as a hairline and swells into a drop."""
+    d, q = dq('r')
     g.stem(220, 0, XH); flag(g, 220, XH)
     if not mono.ITAL: feet(g, 220)
-    e = 220 + hv(g)
-    x = lambda v: e + (v - 267)
-    shape(g, 'r', [(240, 352), (240, 400), (267, 428, None, 72), (352, 530, 0), (424, 507, -50), (444, 466, -90),
-                   (406, 420, 180), (374, 466, 95, 205), (318, 448, 230), (267, 352, 258, None)])
+    e = 300 - 80 * sans.scale('r') + (REG[0] + d) / 2          # right edge of the stem
+    shape(g, 'r', [(e - 27, 352), (e - 27, 400), (e, 428, None, 72), (e + 85, 530, 0), (e + 157 + d * .5, 507, -50),
+                   (e + 177 + d * .6, 466 - d * .1, -90), (e + 139 + d * .4, 420 - d * .3, 180), (e + 107, 466 - d * .2, 95, 205),
+                   (e + 51, 448 - q, 230), (e, 352 - q * 2, 258, None)])
 
-def _a_fine(g):
-    feet(g, X('a', 377), 0, 'r', l=44)
+@glyph('a')
+def _a(g):
+    """The arch ends in a drop; the bowl is heavy at the lower left and joins the stem as a hairline."""
+    d, q = dq('a')
+    m = d * .6
+    L, R = 330 + m, 425 + m + d
+    feet(g, X('a', (L + R) / 2), 0, 'r', l=44)
     shape(g, 'a',
-          [(425, 0), (425, 370, None, 90), (290, 530, 180), (150, 474, 232), (98, 404, 270), (142, 352, 0), (188, 396, 90),
-           (180, 432, 100, 55), (282, 494, 0), (330, 400, 270, None), (330, 316, None, 180), (250, 300, 192), (52, 140, 270),
-           (166, -10, 0), (296, 44, 38), (330, 92, 70, None), (330, 0)],
-          [(330, 284, None, None), (330, 122, None, 240), (282, 56, 215), (214, 26, 180), (148, 138, 90), (250, 268, 12)])
+          [(R, 0), (R, 370, None, 90), (290 + m * .6, 530, 180), (150, 474 - d * .1, 232), (98 - d * .2, 404, 270),
+           (142, 352 - d * .25, 0), (188 + d * .45, 396, 90), (180 + d * .45, 432, 100, 55), (282 + m * .6, 494 - q, 0),
+           (L, 400, 270, None), (L, 316 + q * .5, None, 180), (250 + m * .5, 300 + q * .5, 192), (52, 140, 270),
+           (166 + d * .3, -10, 0), (296 + m, 44, 38), (L, 92, 70, None), (L, 0)],
+          [(L, 284 - q * .5, None, None), (L, 122 + q, None, 240), (282 + m, 56 + q, 215), (214 + d * .6, 26 + q, 180),
+           (148 + d * .9, 138, 90), (250 + m * .5 + d * .2, 268 - q * .5, 12)])
 
-def _s_fine(g):
+@glyph('s')
+def _s(g):
+    """The weight is in the spine; both ends finish in a beak."""
+    d, q = dq('s')
+    w = d * .7
     shape(g, 's',
-          [(338, 518, None, 150), (205, 530, 180), (52, 385, 270), (120, 256, -32), (215, 197, -32), (280, 135, 270),
-           (190, 22, 180), (84, 96, 112), (62, 180, 100, None), (44, 2, None, 18), (190, -12, 0), (368, 140, 90),
-           (290, 268, 148), (200, 324, 148), (140, 398, 90), (212, 498, 0), (300, 436, -68), (324, 350, -80, None)])
+          [(338 + w, 518, None, 150), (205 + w / 2, 530, 180), (52, 385, 270), (120, 256 - d * .6, -32),
+           (215 + w, 197 - d * .6, -32), (280 - d * .2, 135, 270), (190 + w / 2, 22 + q, 180), (84 + d * .5, 96 + q, 112),
+           (62 + d * .4, 180, 100, None), (44, 2, None, 18), (190 + w / 2, -12, 0), (368 + w, 140, 90),
+           (290 + w, 268 + d * .6, 148), (200, 324 + d * .6, 148), (140 + d * .9, 398 + d * .3, 90),
+           (212 + w / 2 + d * .3, 498 - q, 0), (300 + w - d * .4, 436, -68), (324 + w - d * .4, 350, -80, None)])
 
-def _y_fine(g):
-    slab(g, X('y', 78), X('y', 182), XH, 'lr', -1, DLEN); slab(g, X('y', 428), X('y', 464), XH, 'lr', -1, DLEN)
-    shape(g, 'y', [(78, 520), (182, 520), (296, 105), (258, -17)])
-    shape(g, 'y', [(428, 520), (464, 520), (294, -17, None, 250), (250, -122, 240), (170, -208, 180), (94, -152, 90),
-                   (136, -102, 0), (172, -132, -70, 50), (222, -88, 62), (252, -36, 70, None)])
+@glyph('y')
+def _y(g):
+    """The thick stroke runs into the thin one, which carries on into a tail with a drop."""
+    d, q = dq('y')
+    xl, xr, xb = 428 + d * .8, 464 + d * .8 + q * 1.2, 258 + d * .3
+    tl = lambda y: xl + (xb - xl) * (520 - y) / 537
+    slab(g, X('y', 78), X('y', 182 + d * 1.1), XH, 'lr', -1, DLEN); slab(g, X('y', xl), X('y', xr), XH, 'lr', -1, DLEN)
+    shape(g, 'y', [(78, 520), (182 + d * 1.1, 520), (tl(105 + d * .8), 105 + d * .8), (xb, -17)])
+    shape(g, 'y', [(xl, 520), (xr, 520), (xb + 36 + q * 1.2, -17, None, 250), (250 + d * .3 + q, -122, 240),
+                   (170, -208 - d * .15, 180), (94 - d * .5, -152, 90), (136 - d * .2, -102 + d * .25, 0),
+                   (172 + d * .1, -132 + d * .2, -70, 50), (222 + d * .3, -88 + q, 62), (xb - 6, -36, 70, None)])
 
-def _g_fine(g):
+@glyph('g')
+def _g(g):
     """The link runs into the top of the loop, which is heaviest at the lower right; the ear is a flag."""
-    shape(g, 'g', [(210, 530, 0), (372, 358, 270), (210, 186, 180), (50, 358, 90)],
-                  [(210, 498, 180), (142, 358, 270), (210, 218, 0), (280, 358, 90)])
-    shape(g, 'g', [(325, 430), (318, 496, None, 20), (396, 520, 6), (478, 526, 0, None), (480, 482, None, 180), (434, 486, 186),
-                   (382, 468, 218), (352, 424, 250, None)])
-    shape(g, 'g', [(140, 216), (86, 140, 268), (112, 84, -42, 205), (28, -100, 270), (250, -214, 0), (474, -80, 90),
-                   (360, 52, 172), (214, 68, 180), (160, 86, 140), (130, 134, 80), (180, 206, 52, None)],
-                  [(388, -84, 270), (250, -182, 180), (88, -100, 90), (146, 0, 8), (330, 2, 0)])
+    d, q = dq('g')
+    shape(g, 'g', [(210 + d * .4, 530, 0), (372 + d * .8, 358, 270), (210 + d * .4, 186, 180), (50, 358, 90)],
+                  [(210 + d * .4, 498 - q, 180), (142 + d * .9, 358, 270), (210 + d * .4, 218 + q, 0), (280 - d * .1, 358, 90)])
+    e = d * .8
+    shape(g, 'g', [(325 + e, 430), (318 + e, 496, None, 20), (396 + e, 520, 6), (478 + d * .9, 526, 0, None),
+                   (480 + d * .9, 482 - d * .3, None, 180), (434 + e, 486 - d * .3, 186), (382 + e, 468 - d * .3, 218),
+                   (352 + e, 424 - d * .3, 250, None)])
+    shape(g, 'g', [(140, 216), (86, 140, 268), (112, 84, -42, 205), (28, -100, 270), (250 + d * .5, -214, 0), (474 + d, -80, 90),
+                   (360 + d * .8, 52 + d * .3, 172), (214 + d * .4, 68 + d * .3, 180), (160 + d * .5, 86 + d * .3, 140),
+                   (130 + d * .6, 134, 80), (180 + d * .6, 206, 52, None)],
+                  [(388 + d * .1, -84, 270), (250 + d * .5, -182 + q, 180), (88 + d * .6, -100, 90), (146 + d * .6, -d * .3, 8),
+                   (330 + d * .3, 2 - d * .3, 0)])
+
+@glyph('c')
+def _c(g):
+    """An open bowl that tapers to a point at the lower right and ends in a drop at the upper right."""
+    d, q = dq('c')
+    shape(g, 'c', [(398 + d * .9, 128, 55, 232), (236 + d * .45, -12, 180), (40, 258, 90), (240 + d * .45, 530, 0),
+                   (360 + d * .85, 492, -42), (404 + d * .9, 430 - d * .1, 270), (364 + d * .7, 378 - d * .3, 180),
+                   (326 + d * .5, 420 - d * .2, 90), (330 + d * .5, 452 - d * .1, 85, 150), (246 + d * .5, 498 - q, 180),
+                   (136 + d * .9, 258, 270), (250 + d * .5, 22 + q, 0), (350 + d * .8, 70 + q, 42)])
+
+@glyph('e')
+def _e(g):
+    """A small eye over a thin bar; the bowl tapers to a point like c's."""
+    d, q = dq('e')
+    h = REG[1] + q
+    shape(g, 'e', [(402 + d * .9, 120, 55, 232), (236 + d * .45, -12, 180), (40, 258, 90), (226 + d * .45, 530, 0),
+                   (398 + d * .9, 372, 270), (396 + d * .9, 286, 268, None), (138 + d * .9, 286, None, 262),
+                   (136 + d * .9, 236, 270), (250 + d * .5, 22 + q, 0), (352 + d * .8, 66 + q, 42)],
+                  [(134 + d * .9, 286 + h, 270, None), (310 - d * .02, 286 + h, None, 90), (224 + d * .45, 498 - q, 180)])
+
+@glyph('t')
+def _t(g):
+    """A slanted top, a bracket from the bar up to it, and a foot that turns up to a point."""
+    d, q = dq('t')
+    h = REG[1] + q
+    L, R = 150, 245 + d
+    shape(g, 't', [(348 + d, 84, 50, 225), (262 + d * .7, -12, 180), (L, 110, 90, None), (L, 520 - h), (84, 520 - h),
+                   (84, 520, None, 20), (L - 10, 560, 55), (L + 6, 640, 75, None), (R, 664), (R, 520), (310 + d * .8, 520),
+                   (310 + d * .8, 520 - h), (R, 520 - h), (R, 130, None, 270), (285 + d, 24 + q, 0)])
+
+@glyph('f')
+def _f(g):
+    """The stem arches over into a drop; the italic runs through the baseline."""
+    d, q = dq('f')
+    h = REG[1] + q
+    L, R = 150, 245 + d
+    y0 = DESC + 60 if mono.ITAL else 0
+    if not mono.ITAL: feet(g, X('f', (L + R) / 2))
+    shape(g, 'f', [(L, y0), (R, y0), (R, 520 - h), (332 + d * .8, 520 - h), (332 + d * .8, 520), (R, 520), (R, 640, None, 90),
+                   (R + 46 + d * .1, 778 - q, 15), (R + 66 + d * .15, 772 - q, 0, 275), (R + 98 + d * .3, 694 - d * .3, 0),
+                   (R + 132 + d * .5, 738 - d * .1, 90), (R + 108 + d * .4, 790, 150), (R + 52 + d * .2, 810, 180),
+                   (L, 660, 270, None), (L, 520), (84, 520), (84, 520 - h), (L, 520 - h)])
 
 
 # ---------------------------------------------------------------- lowercase
@@ -234,17 +304,6 @@ def _u(g):
     flag(g, 600 - x1, XH); flag(g, 600 - x0, XH)
     if mono.ITAL: mono._tail(g, 600 - x0, XH, sans._tail_out())
     else: g.stem(600 - x0, 0, XH); feet(g, 600 - x0, 0, 'r')
-
-@glyph('r')
-def _r(g):
-    """The arm is a hairline that ends in a ball."""
-    if fine('r'): return _r_fine(g)
-    T = mono.T
-    g.stem(220, 0, XH); flag(g, 220, XH)
-    if not mono.ITAL: feet(g, 220)
-    g.S(220, 330, w=0.5).C((220, 430), (286, T), (356, T), w=1).L(392, T)
-    r = ballr(g)
-    ball(g, 404, T + mono.HH - r)
 
 @glyph('ı')
 def _dotless_i(g):
@@ -296,65 +355,13 @@ def _p(g): mono._p(g); flag(g, XL, XH); feet(g, XL, DESC)
 @glyph('q')
 def _q(g): mono._q(g); feet(g, XR, DESC)
 
-@glyph('a')
-def _a(g):
-    """The sans's a; the top ends in a ball and the stem in a small foot."""
-    if fine('a'): return _a_fine(g)
-    T, B = mono.T, mono.B
-    g.S(XR, 0).L(XR, 330).A(300, T, 'v').A(146, 424, 'h', w=0.5, t=0.8)
-    r = min(ballr(g), 58)
-    ball(g, 158 + r * 0.25, 418, r)
-    y = 296 - max(0, mono.P.V - 95) * 0.5
-    (g.S(XR, 180, w=0.58).C((XR, y - 46), (372, y), (296, y), w=1).A(116, y / 2 + 12, 'h').A(280, B, 'v')
-      .C((352, B), (404, 84), (XR - 24, 196), w=0.5))
-    feet(g, XR, 0, 'r', l=44)
-
-@glyph('g', bwt=0.9)
-def _g(g):
-    """Two storeys: a small bowl with an ear, and a wide round loop hung from it by a link."""
-    if fine('g'): return _g_fine(g)
-    H = mono.HH
-    g.ring(96, 186, 420, XH + OV, wt=min(1, 104 / (mono.P.V * g.wt)))
-    g.S(398, 456, wt=1).C((424, 500), (466, mono.TF), (510, mono.TF))                 # ear
-    ball(g, 514, mono.TF + H - ballr(g) * 0.8, ballr(g) * 0.8)
-    yt = 30 - H                                                                      # centreline of the loop's top
-    lw = min(0.94, 90 / (mono.P.V * g.wt))          # the loop's sides must stay thinner than its turns are tight
-    g.ring(70, DESC - 6, 524, 30, wt=lw)
-    g.S(200, 204, w=0.6).C((150, 180), (126, 122), (150, 84), w=0.8).C((168, 54), (204, yt - 13), (242, yt - 5), w=1.0)   # link
-
-@glyph('f')
-def _f(g):
-    at = ASC + OV - mono.HH
-    s = g.S(300, DESC + 40 if mono.ITAL else 0).L(300, ASC - 150).A(408, at, 'v').L(430, at)
-    ball(g, 446, at + mono.HH - ballr(g))
-    g.bar(300 - 132, 300 + 148, mono.TF)
-    if not mono.ITAL: feet(g, 300)
-
 @glyph('')
 def _f_italic(g): _f(g)
-
-@glyph('t')
-def _t(g):
-    sans._foot(g, 300, 660, 172); g.bar(300 - 132, 300 + 150, mono.TF)
-    e = 300 - hv(g)
-    _raw(g, [(e, mono.TF), (e, 640), ((e - 6, 590), (e - 30, mono.TF + mono.HH + 6), (e - 64, mono.TF + mono.HH)), (e - 64, mono.TF)])      # the bracket from the bar up to the top
 
 def _cee(g, x0, x1, t, b, ytop, ybot, w0=0.9):
     """An open bowl: heavy where it starts at the upper right, tapering to a point where it ends at the lower right."""
     h = hv(g); l, r, cx, m = x0 + h, x1 - h, (x0 + x1) / 2 + 8, (t + b) / 2
     return g.S(r - 6, ytop, w=w0).A(cx, t, 'v', w=1).A(l, m, 'h').A(cx, b, 'v').A(r + 14, ybot, 'h', w=0.45, t=0.66)
-
-@glyph('c')
-def _c(g):
-    _cee(g, LB + 8, RB + 2, mono.T, mono.B, 396, 196, 0.6)
-    ball(g, RB + 2 - hv(g) - 10, 398)
-
-@glyph('e')
-def _e(g):
-    y, h = 302, hv(g)
-    l, r = LB + h, RB - h
-    g.bar(l, r, y)
-    g.S(r, y, w=0.96).A(300, mono.T, 'v', w=1).A(l, mono.M, 'h').A(304, mono.B, 'v').A(r + 12, 176, 'h', w=0.45, t=0.66)
 
 def _ess(g, xl, xr, t, b, cx=300, bk=40):
     """s with its weight in the spine: the engine would make the middle a hairline and the sides stems, so the
@@ -374,11 +381,6 @@ def _ess(g, xl, xr, t, b, cx=300, bk=40):
     e = V * end * g.wt / 2
     _raw(g, [(xa + e, ya + 26), (xa + e, ya - bk), (xa + e - 8, ya - bk), ((xa, ya - bk * 0.4), (xa - e, ya - 6), (xa - e, ya + 26))])
     _raw(g, [(xb - e, yb - 26), (xb - e, yb + bk), (xb - e + 8, yb + bk), ((xb, yb + bk * 0.4), (xb + e, yb + 6), (xb + e, yb - 26))])
-
-@glyph('s')
-def _s(g):
-    if fine('s'): return _s_fine(g)
-    _ess(g, 140, 462, mono.T, mono.B)
 
 @glyph('S')
 def _S(g): _ess(g, 112, 490, mono.CT, mono.B, bk=56)
@@ -416,15 +418,6 @@ def _x(g): _ex(g, 104, 496, XH, 42)
 
 @glyph('X')
 def _X(g): _ex(g, 88, 512, CAP, 52)
-
-@glyph('y')
-def _y(g):
-    if fine('y'): return _y_fine(g)
-    a, ha = diag(g, 104, XH, 262, 0); tb(a, XH)
-    b, hb = diag(g, 496, XH, 232, DESC + 60, wt=thin(), ext=(60, 0)); top(b, XH)
-    dslab(g, 104, XH, ha, -1); dslab(g, 496, XH, hb, -1)
-    g.S(232, DESC + 60, wt=thin()).C((214, DESC + 26), (190, DESC + mono.HH), (160, DESC + mono.HH))
-    ball(g, 150, DESC + ballr(g))
 
 @glyph('z')
 def _z(g): mono._z(g); beak(g, 92, mono.TF, -1, side=-1, h=60); beak(g, 508, mono.BF, 1, h=60)
