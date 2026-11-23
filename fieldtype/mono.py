@@ -431,7 +431,8 @@ def _one(g):
 
 @glyph('2')
 def _two(g):
-    g.S(112, 524).A(300, CT, 'v').A(486, 506, 'h').C((486, 360), (124, 290), (124, 70)).L(124, HH)   # down into the bar at every weight
+    x = 82 + P.V / 2      # flush with the end of the bar at every weight
+    g.S(112, 524).A(300, CT, 'v').A(486, 506, 'h').C((486, 360), (x, 290), (x, 70)).L(x, HH)   # down into the bar at every weight
     g.bar(82, 512, BF)
 
 @glyph('3')
