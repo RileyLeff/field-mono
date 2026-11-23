@@ -235,10 +235,20 @@ def _loop_spans(c, other):
 GAP, FAR = 30.0, 90.0     # cost of a corner with no partner at the other weight; partners are never further apart than FAR
 
 
-def _align(A, B):
+def _fit_box(pts, src, dst):
+    """Points moved from one bounding box into another."""
+    sx = (dst[2] - dst[0]) / max(src[2] - src[0], 1e-9); sy = (dst[3] - dst[1]) / max(src[3] - src[1], 1e-9)
+    return [(dst[0] + (x - src[0]) * sx, dst[1] + (y - src[1]) * sy) for x, y in pts]
+
+
+def _align(A, B, boxA=None, boxB=None):
     """Pair up the corners of one contour at two weights, in order round the contour, leaving unpaired the ones that
-    exist at only one of them. Returns ('M', i, j) / ('A', i, None) / ('B', None, j) steps, starting with a pair."""
+    exist at only one of them. Returns ('M', i, j) / ('A', i, None) / ('B', None, j) steps, starting with a pair.
+    Given the two contours' boxes, corners are compared by where they sit in their own contour, so that a letter
+    which widens a great deal with the weight (the sans's w at Black) still pairs up."""
     n, m = len(A), len(B)
+    if boxA and boxB:
+        B = _fit_box(B, boxB, boxA)
     best = None
     for r in range(m):
         Br = [(j + r) % m for j in range(m)]
@@ -296,7 +306,7 @@ def shared_spans(cs):
             elif A is not None and B is None:
                 st[k] = _loop_spans(cs[k], A)
             elif A is not None:
-                ops = _align([s[0] for s in A], [s[0] for s in B])
+                ops = _align([s[0] for s in A], [s[0] for s in B], _box(cs[k - 1 if k > REF else k + 1]), _box(cs[k]))
                 if ops is None:
                     return None
                 for d in done: st[d] = _apply(st[d], ops, 'A', lambda o: B[o[2]][0])
