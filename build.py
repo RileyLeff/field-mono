@@ -43,11 +43,12 @@ def build(family='Field Mono', style='Regular', xscale=None, K=None, KC=None, sw
     saved = (P.K, P.KC)
     P.K, P.KC = K or P.K, KC or P.KC
     P.KMIN = min(P.K, P.KC) if (K or KC) else 0
+    mono.ITAL = italic
     try:
         swap = {**(mono.ITALIC if italic else {}), **(swap or {})}
         return _build(family, style, xscale, swap, advance or P.ADV, italic)
     finally:
-        P.K, P.KC = saved; P.KMIN = 0; mono.set_weight(*mono.REG)
+        P.K, P.KC = saved; P.KMIN = 0; mono.ITAL = False; mono.set_weight(*mono.REG)
 
 
 def _build(family, style, xscale, swap, adv, italic=False):

@@ -482,13 +482,14 @@ def outlines(italic=False):
     sl = math.tan(math.radians(mono.SLANT)) if italic else 0
     swap = mono.ITALIC if italic else {}
     out = {ch: [] for ch in mono.GLYPHS if ch not in mono.ALT}
+    mono.ITAL = italic
     try:
         for w in MASTERS:
             mono.set_weight(*mono.weight(w))
             for ch in out:
                 out[ch].append(contours(swap.get(ch, ch), dx, sl))
     finally:
-        mono.set_weight(*mono.REG)
+        mono.ITAL = False; mono.set_weight(*mono.REG)
     return out
 
 

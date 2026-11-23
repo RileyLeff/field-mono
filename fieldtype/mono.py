@@ -188,8 +188,11 @@ def _f_italic(g):
 @glyph('\ue004')
 def _i_italic(g):
     """The foot of l in place of the base bar."""
+    _dotless_i_italic(g); _blob(g, 214, 622, 338, 746)
+
+@glyph('\ue006')
+def _dotless_i_italic(g):
     _tail(g, 276, XH, out=220); g.bar(110, 318, TF)
-    _blob(g, 214, 622, 338, 746)
 
 @glyph('\ue005')
 def _u_italic(g):
@@ -223,13 +226,20 @@ def _s(g):
 
 @glyph('i')
 def _i(g):
+    _dotless_i(g); _blob(g, 238, 622, 362, 746)
+
+@glyph('\u0131')
+def _dotless_i(g):
     g.stem(300, 0, XH); g.bar(134, 342, TF); g.bar(104, 504, BF)
-    _blob(g, 238, 622, 362, 746)
 
 @glyph('j')
 def _j(g):
+    _dotless_j(g); _blob(g, 304, 622, 428, 746)
+
+@glyph('\u0237')
+def _dotless_j(g):
     g.S(366, XH).L(366, DESC + HH + FOLD).A(366 - FOLD, DESC + HH, 'v').L(116, DESC + HH)
-    g.bar(176, 408, TF); _blob(g, 304, 622, 428, 746)
+    g.bar(176, 408, TF)
 
 @glyph('l')
 def _l(g):
@@ -606,7 +616,136 @@ def _tilde(g): g.S(88, 250).L(88, 290).A(180, 372, 'v').C((262, 372), (338, 248)
 def _space(g): pass
 
 
+@glyph('\u00a1')
+def _exclamdown(g): _excl(g); g.rot180()
+
+@glyph('\u00bf')
+def _questiondown(g): _quest(g); g.rot180()
+
+
+# ---------------------------------------------------------------- accents
+# Each mark is drawn about a centre x inside a band (y0, y1): just above the x-height for lowercase, above the
+# capitals, or above an ascender. An accented letter is its base letter plus marks, so it follows the base
+# through every weight and into the italic.
+
+LOW, CAPS, TALL = (612, 752), (772, 902), (812, 942)
+
+def _m_acute(g, x, y0, y1, d=1):
+    tb(g.line(x - 52 * d, y0, x + 62 * d, y1, ext=40), y1, y0)
+
+def _m_grave(g, x, y0, y1): _m_acute(g, x, y0, y1, -1)
+
+def _m_dblacute(g, x, y0, y1):
+    for dx in (-88, 82):
+        tb(g.line(x + dx - 44, y0, x + dx + 50, y1, ext=40), y1, y0)
+
+def _m_circ(g, x, y0, y1, up=True):
+    a, b = (y1, y0) if up else (y0, y1)
+    for d in (-1, 1):
+        tb(g.line(x, a, x + 128 * d, b, ext=40), y1, y0)
+
+def _m_caron(g, x, y0, y1): _m_circ(g, x, y0, y1, False)
+
+def _m_tilde(g, x, y0, y1):
+    m, a = (y0 + y1) / 2, (y1 - y0) / 2 - HH * 0.8
+    (g.S(x - 146, m - a).C((x - 146, m + a * 0.3), (x - 120, m + a), (x - 76, m + a))
+      .C((x - 26, m + a), (x + 26, m - a), (x + 76, m - a)).C((x + 120, m - a), (x + 146, m - a * 0.3), (x + 146, m + a)))
+
+def _m_macron(g, x, y0, y1): g.bar(x - 134, x + 134, (y0 + y1) / 2)
+
+def _m_breve(g, x, y0, y1):
+    g.S(x - 118, y1).A(x, y0 + HH * 0.8, 'v', 0.6).A(x + 118, y1, 'h', 0.6)
+
+def _m_ring(g, x, y0, y1): g.ring(x - bw(84, 104), y0, x + bw(84, 104), y1 + bw(16, 34), wt=bw(0.85, 0.56), k=0.6)
+
+def _m_dot(g, x, y0, y1):
+    m = (y0 + y1) / 2 + 2
+    _blob(g, x - 62, m - 62, x + 62, m + 62)
+
+def _m_dieresis(g, x, y0, y1):
+    m = (y0 + y1) / 2 + 2
+    for dx in (-100, 100):
+        _blob(g, x + dx - 54, m - 54, x + dx + 54, m + 54)
+
+def _m_cedilla(g, x, y0, y1):
+    g.stem(x, -70, 10)
+    g.S(x - 20, -70).L(x + 16, -70).A(x + 72, -128, 'h', 0.6).A(x + 16, -186, 'v', 0.6).L(x - 70, -186)
+
+def _m_ogonek(g, x, y0, y1):
+    g.S(x, BF).C((x - 70, -20), (x - 104, -70), (x - 104, -112)).A(x - 40, -176, 'v', 0.6).L(x + 40, -176)
+
+def _m_slash(g, x, y0, y1):          # through o and O
+    g.line(x - 196, y0, x + 196, y1, ext=0)
+
+def _m_bar(g, x, y0, y1):            # a short bar across a stem
+    g.bar(x - 120, x + 120, (y0 + y1) / 2)
+
+def _m_lslash(g, x, y0, y1):
+    g.line(x - 130, y0, x + 130, y1, ext=0)
+
+MARKS = {0x300: _m_grave, 0x301: _m_acute, 0x302: _m_circ, 0x303: _m_tilde, 0x304: _m_macron, 0x306: _m_breve,
+         0x307: _m_dot, 0x308: _m_dieresis, 0x30A: _m_ring, 0x30B: _m_dblacute, 0x30C: _m_caron,
+         0x327: _m_cedilla, 0x328: _m_ogonek}
+BELOW = (0x327, 0x328)
+TOPX = {'h': 200, 'l': 270, '\u0131': 300, '\ue006': 276, '\u0237': 366, 'J': 326, 'L': 190}       # where a mark sits, if not centred
+CEDX = {}
+OGOX = {'a': 470, '\ue001': 500, 'e': 400, 'A': 520, 'E': 440, 'u': 470, '\ue005': 500, 'U': 350}
+DOTLESS = {'i': '\u0131', 'j': '\u0237'}
+
+ACCENTED = ('ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿ'
+            'ĀāĂăĄąĆćĈĉĊċČčĎĒēĔĕĖėĘęĚěĜĝĞğĠġĤĥĨĩĪīĬĭĮįİĴĵĹĺŃńŇňŌōŎŏŐőŔŕŘřŚśŜŝŞşŠšŢţŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž')
+# letters made by striking through a base: (base, mark, x, band)
+STRUCK = {'ø': ('o', _m_slash, 300, (-44, 564)), 'Ø': ('O', _m_slash, 300, (-40, 740)),
+          'đ': ('d', _m_bar, 440, (600, 600)), 'Đ': ('D', _m_bar, 130, (CM, CM)), 'Ð': ('D', _m_bar, 130, (CM, CM)),
+          'ł': ('l', _m_lslash, 270, (300, 470)), 'Ł': ('L', _m_lslash, 150, (270, 440))}
+ITAL = False       # set by the build while it draws an italic
+
+
+class Compound:
+    """Several glyphs set on top of one another."""
+    def __init__(self, parts): self.parts = parts
+    def path(self):
+        from pathops import Path, PathOp, op
+        total = Path()
+        for g in self.parts:
+            total = op(total, g.path(), PathOp.UNION, fix_winding=True)
+        return total
+
+
+def _compose(ch):
+    """(base, [(mark, x, band)]) for an accented or struck letter."""
+    import unicodedata
+    if ch in STRUCK:
+        b, fn, x, band = STRUCK[ch]
+        return b, [(fn, x, band)]
+    d = unicodedata.decomposition(ch).split()
+    base, mark = chr(int(d[0], 16)), int(d[1], 16)
+    below = mark in BELOW
+    if not below:
+        base = DOTLESS.get(base, base)
+    shown = ITALIC.get(base, base) if ITAL else base
+    if below:
+        x = OGOX.get(shown, 300) if mark == 0x328 else CEDX.get(shown, 300)
+        band = (0, 0)
+    else:
+        x = TOPX.get(shown, 300)
+        band = CAPS if base.isupper() else TALL if base in 'bdfhklt' else LOW
+    return base, [(MARKS[mark], x, band)]
+
+
+for _ch in ACCENTED + ''.join(STRUCK):
+    GLYPHS[_ch] = None
+
+
 def build_glyph(ch):
+    if GLYPHS[ch] is None:
+        base, marks = _compose(ch)
+        bg = build_glyph(ITALIC.get(base, base) if ITAL else base)
+        mg = Glyph(P, 0.84)
+        mg.K = P.K
+        for fn, x, band in marks:
+            fn(mg, x, *band)
+        return Compound([bg, mg])
     fn, wt, k, bwt = GLYPHS[ch]
     g = Glyph(P, bw(wt, bwt))
     g.K = k or (P.KC if ch.isupper() or ch.isdigit() or ch in '$&?@' else P.K)
@@ -619,5 +758,5 @@ def build_glyph(ch):
 # ALT maps each to the character it would replace, so the build treats it the same way.
 
 SLANT = 10                  # italic angle, degrees
-ITALIC = {'a': '\ue001', 'd': '\ue002', 'f': '\ue003', 'i': '\ue004', 'u': '\ue005'}    # letters that change form in the italic
+ITALIC = {'a': '\ue001', 'd': '\ue002', 'f': '\ue003', 'i': '\ue004', 'u': '\ue005', '\u0131': '\ue006'}    # letters that change form in the italic
 ALT = {v: k for k, v in ITALIC.items()}      # alternate glyph -> the character it stands in for
