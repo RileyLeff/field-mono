@@ -450,9 +450,10 @@ def _five(g):
     g.S(150, 360, w=0.8).C((150, 404), (236, 424), (304, 424), w=1).A(488, 226, 'h').A(298, B, 'v').A(108, 160, 'h')
 
 @glyph('6')
-def _six(g):
-    g.ring(82, -OV, 518, 440)
-    g.S(124, 215).L(124, 470).A(304, CT, 'v').A(484, 530, 'h')
+def _six(g, ct=None, top=440):
+    x = 82 + P.V / 2      # the stem stays flush with the bowl's left edge at every weight
+    g.ring(82, -OV, 518, top)
+    g.S(x, 215).L(x, 470).A(304, CT if ct is None else ct, 'v').A(608 - x, 530, 'h')
 
 @glyph('9')
 def _nine(g):
