@@ -14,6 +14,7 @@ from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.reverseContourPen import ReverseContourPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 import build
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fieldtype import mono
 
 MASTERS = [300, 400, 500, 600, 700]
@@ -435,7 +436,7 @@ def common(masters):
 # ---------------------------------------------------------------- fonts
 
 def _name(ch):
-    return UV2AGL.get(ord(ch), 'uni%04X' % ord(ch)) if ord(ch) < 0xE000 else 'uni%04X' % ord(ch)
+    return build.glyph_name(ch)
 
 
 def _glyph(conts):
@@ -452,7 +453,7 @@ def _glyph(conts):
 
 def _master(glyphs, adv, family, wght, italic=False):
     P = mono.P
-    names = ['.notdef'] + [_name(ch) for ch in sorted(glyphs)]
+    names = ['.notdef'] + [_name(ch) for ch in sorted(glyphs)] + ['LIG']
     dx = (adv - P.W) / 2
     sl = math.tan(math.radians(mono.SLANT)) if italic else 0
     box = lambda c: [[('L', p, q) for p, q in zip(c, c[1:] + c[:1])]]
@@ -460,9 +461,10 @@ def _master(glyphs, adv, family, wght, italic=False):
     nd = box(sh([(60, 0), (540, 0), (540, 700), (60, 700)])) + box(sh([(120, 60), (120, 640), (480, 640), (480, 60)]))
     glyf = {'.notdef': _glyph(nd)}
     glyf.update({_name(ch): _glyph(g) for ch, g in glyphs.items()})
+    glyf['LIG'] = _glyph([])
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(names)
-    fb.setupCharacterMap({ord(ch): _name(ch) for ch in glyphs})
+    fb.setupCharacterMap({ord(ch): _name(ch) for ch in glyphs if ch not in mono.NAMES})
     fb.setupGlyf(glyf)
     fb.setupHorizontalMetrics({n: (adv, glyf[n].xMin if glyf[n].numberOfContours else 0) for n in names})
     fb.setupHorizontalHeader(ascent=960, descent=-260, lineGap=0)
@@ -520,6 +522,7 @@ def build_variable(family='Field Mono', verbose=True, italic=False):
         i.postScriptFontName = family.replace(' ', '') + '-' + name.replace(' ', '')
         doc.addInstance(i)
     vf, _, _ = varLib.build(doc)
+    addOpenTypeFeaturesFromString(vf, mono.ligature_features())
     path = os.path.join(build.OUT, family.replace(' ', '') + ('-Italic' if italic else '') + '-Variable.ttf')
     os.makedirs(build.OUT, exist_ok=True)
     vf.save(path)

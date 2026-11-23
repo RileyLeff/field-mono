@@ -6,9 +6,16 @@ from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.agl import UV2AGL
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fieldtype import mono
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build')
+
+
+def glyph_name(ch):
+    if ch in mono.NAMES:
+        return mono.NAMES[ch]
+    return UV2AGL.get(ord(ch), 'uni%04X' % ord(ch)) if ord(ch) < 0xE000 else 'uni%04X' % ord(ch)
 
 
 def _draw(ch, pen, xscale, slant=0):
@@ -63,11 +70,14 @@ def _build(family, style, xscale, swap, adv, italic=False):
         pen.moveTo(c[0]); [pen.lineTo(p) for p in c[1:]]; pen.closePath()
     charstrings['.notdef'] = pen.getCharString()
     for ch in sorted(set(mono.GLYPHS) - set(mono.ALT)):
-        name = UV2AGL.get(ord(ch), 'uni%04X' % ord(ch)) if ord(ch) < 0xE000 else 'uni%04X' % ord(ch)
+        name = glyph_name(ch)
         pen = T2CharStringPen(adv, None, roundTolerance=0.5)
         _draw(swap.get(ch, ch), TransformPen(pen, (1, 0, 0, 1, dx, 0)), xscale, sl)
         charstrings[name] = pen.getCharString()
-        names.append(name); cmap[ord(ch)] = name
+        names.append(name)
+        if ch not in mono.NAMES:
+            cmap[ord(ch)] = name
+    charstrings['LIG'] = T2CharStringPen(adv, None).getCharString(); names.append('LIG')      # ligature spacer
     if italic:
         style = 'Italic' if style == 'Regular' else style + ' Italic'
     fb = FontBuilder(1000, isTTF=False)
@@ -83,6 +93,7 @@ def _build(family, style, xscale, swap, adv, italic=False):
                 usWeightClass=wght, fsSelection=(0x20 if bold else 0x40 if wght == 400 and not italic else 0) | (1 if italic else 0))
     fb.font['head'].macStyle = (1 if bold else 0) | (2 if italic else 0)
     fb.setupPost(isFixedPitch=1, italicAngle=-mono.SLANT if italic else 0, underlinePosition=-120, underlineThickness=round(P.H))
+    addOpenTypeFeaturesFromString(fb.font, mono.ligature_features())
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, ps + '.otf')
     fb.save(path)

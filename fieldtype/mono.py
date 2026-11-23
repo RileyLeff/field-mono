@@ -899,6 +899,100 @@ def build_glyph(ch):
     return g
 
 
+# ---------------------------------------------------------------- code ligatures
+# Optional (the dlig feature, off unless asked for). Each is drawn across its run of cells and stored hanging
+# back over the cells before it, so the font can keep one glyph per character: the earlier characters become
+# blank spacers and the last one carries the drawing. Cell k is centred on x = 300 + 610k.
+
+LIGATURES = {}       # glyph char (private use) -> the characters it replaces
+NAMES = {}           # glyph char -> glyph name, for glyphs with no character of their own
+AXIS = 310
+
+def ligature(seq):
+    def deco(fn):
+        ch = chr(0xF100 + len(LIGATURES))
+        n = len(seq)
+        LIGATURES[ch] = seq
+        NAMES[ch] = '_'.join(_LIGNAME[c] for c in seq) + '.liga'
+        GLYPHS[ch] = (lambda g: fn(g, -(n - 1) * P.ADV), 1.0, None, 1.0)
+        return fn
+    return deco
+
+_LIGNAME = {'-': 'hyphen', '>': 'greater', '<': 'less', '=': 'equal', '!': 'exclam', ':': 'colon', '|': 'bar'}
+
+def _flip(g, o, n):
+    """Mirror a ligature left to right within its run of n cells."""
+    g.matrix = (-1, 0, 0, 1, 2 * (o + 300 + P.ADV * (n - 1) / 2), 0)
+
+def _head(g, tip, dx=270, dy=230):
+    for d in (1, -1):
+        rgt(g.line(tip - dx, AXIS + d * dy, tip, AXIS, wt=1.04, ext=(0, 60)), tip)
+
+@ligature('->')
+def _lig_arrow(g, o):
+    tip = o + 1098
+    g.bar(o + 112, tip - 50, AXIS); _head(g, tip)
+
+@ligature('<-')
+def _lig_arrow_left(g, o): _lig_arrow(g, o); _flip(g, o, 2)
+
+@ligature('=>')
+def _lig_fat_arrow(g, o):
+    tip = o + 1098
+    g.bar(o + 84, tip - 146, 412); g.bar(o + 84, tip - 146, 208); _head(g, tip, 386, 274)
+
+@ligature('==')
+def _lig_eq(g, o):
+    g.bar(o + 84, o + 1126, 412); g.bar(o + 84, o + 1126, 208)
+
+@ligature('!=')
+def _lig_neq(g, o):
+    _lig_eq(g, o); tb(g.line(o + 470, 40, o + 740, 580, ext=40), 600, 20)
+
+@ligature('===')
+def _lig_eq3(g, o):
+    for y in (480, AXIS, 140): g.bar(o + 84, o + 1736, y)
+
+@ligature('!==')
+def _lig_neq3(g, o):
+    _lig_eq3(g, o); tb(g.line(o + 760, 10, o + 1060, 610, ext=40), 640, -20)
+
+@ligature('<=')
+def _lig_le(g, o):
+    for y in (630, 210): lft(g.line(o + 880, y, o + 330, 420, wt=1.04, ext=(0, 60)), o + 330)
+    g.bar(o + 330, o + 880, 60)
+
+@ligature('>=')
+def _lig_ge(g, o): _lig_le(g, o); _flip(g, o, 2)
+
+@ligature('::')
+def _lig_colons(g, o):
+    for x in (104, 506):
+        _dot(g, 0, o + x); _dot(g, 388, o + x)
+
+@ligature('|>')
+def _lig_pipe(g, o):
+    g.stem(o + 330, -140, 800)
+    for d in (1, -1): rgt(g.line(o + 520, AXIS + d * 250, o + 1060, AXIS, wt=1.04, ext=(0, 60)), o + 1060)
+
+
+def ligature_features():
+    """Feature code for the ligatures: longest first, so === is taken before ==."""
+    out = ['languagesystem DFLT dflt;', 'languagesystem latn dflt;', 'feature dlig {']
+    for ch, seq in sorted(LIGATURES.items(), key=lambda kv: -len(kv[1])):
+        gs = [_LIGNAME[c] for c in seq]
+        n = len(gs)
+        out.append('  lookup %s {' % NAMES[ch].replace('.liga', ''))
+        out.append("    ignore sub %s %s' %s;" % (gs[0], gs[0], ' '.join(gs[1:])))        # part of a longer run
+        out.append("    ignore sub %s' %s %s;" % (gs[0], ' '.join(gs[1:]), gs[-1]))
+        out.append("    sub %s %s' by %s;" % (' '.join(['LIG'] * (n - 1)), gs[-1], NAMES[ch]))
+        for k in range(n - 2, -1, -1):
+            out.append("    sub %s %s' %s by LIG;" % (' '.join(['LIG'] * k), gs[k], ' '.join(gs[k + 1:])))
+        out.append('  } %s;' % NAMES[ch].replace('.liga', ''))
+    out.append('} dlig;')
+    return '\n'.join(out)
+
+
 # ---------------------------------------------------------------- open alternates
 # Candidates still being decided, at private-use code points so the proof page can show them side by side.
 # ALT maps each to the character it would replace, so the build treats it the same way.
