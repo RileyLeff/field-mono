@@ -50,7 +50,6 @@ SETS = [
     ('fox', 'quick brown fox', 'The quick brown fox jumps over the lazy dog.\nSphinx of black quartz, judge my vow.\nPACK MY BOX WITH FIVE DOZEN LIQUOR JUGS.\n0123456789'),
     ('rust', 'rust', RUST, 'rust'), ('python', 'python', PY, 'py'), ('ts', 'typescript', JS_TEXT, 'ts'), ('shell', 'shell', SHELL, 'sh'),
     ('accents', 'accents', 'ÀÁÂÃÄÅ ÇÈÉÊË ÌÍÎÏ Ñ ÒÓÔÕÖØ ÙÚÛÜ Ý\nàáâãäå çèéêë ìíîï ñ òóôõöø ùúûü ýÿ\nĄĆĘŁŃÓŚŹŻ ąćęłńóśźż  ČĎĚŇŘŠŽŮ čěňřšžů\nĞİŞ ğış  ŐŰ őű  Đđ ¡¿  ß æÆ œŒ ð þÞ  ďťľ șț ģķļņ\n\nZażółć gęślą jaźń. Příliš žluťoučký kůň úpěl ďábelské ódy.\nEl pingüino Wenceslao hizo kilómetros bajo exhaustiva lluvia y frío.\nPortez ce vieux whisky au juge blond qui fume: déjà, où, naïve, garçon.\nFalsches Üben von Xylophonmusik quält jeden größeren Zwerg.\nPijamalı hasta yağız şoföre çabucak güvendi. Blåbærsyltetøy på flåten.'),
-    ('gujarati', 'gujarati', 'ક ગ ટ ડ ત ન પ મ ર વ\n\nકગટડતનપમરવ\nનર મન તન વન પગ ગરમ કરમ નરમ મગર નગર રમત વતન મકર\n\nlet નગર = "વતન"; // મન'),
     ('look', 'lookalikes', "0O 1lI| oce bdpq\nrn m  5S 2Z 8B 6b 9g\n<'a> :: -> => != <= {}\n,;.: '\"` ()[]{}"),
     ('prose', 'prose', 'Sap moves upward through the xylem when water evaporates from the leaves. A heated probe and an unheated one sit a few centimetres apart in the trunk, and the temperature difference between them falls as flow rises.\n\nTX-02 sap flux sensor, SN 00421, 3.3 V, 2026-11-22 14:05'),
 ]
