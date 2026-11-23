@@ -10,15 +10,17 @@ esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'
 WEIGHTS = {n: w for n, (w, _) in sans.WEIGHTS.items()}
 FACES = ''.join('@font-face { font-family:"Field Sans"; font-weight:300 900; font-style:%s; src:url(data:font/ttf;base64,%s) format("truetype"); }\n'
                 % (st, enc(os.path.join(ROOT, 'build', f))) for st, f in (('normal', 'FieldSans-Variable.ttf'), ('italic', 'FieldSans-Italic-Variable.ttf')))
-MONO = enc(os.path.join(ROOT, 'build', 'FieldMono-Variable.ttf'))
-WBTN = ''.join('<button type="button" data-w="%d" aria-pressed="%s">%s</button>' % (w, 'true' if w == 400 else 'false', n)
+MONO = ''.join('@font-face { font-family:"Field Mono"; font-weight:300 700; font-style:%s; src:url(data:font/ttf;base64,%s) format("truetype"); }\n'
+               % (st, enc(os.path.join(ROOT, 'build', f))) for st, f in (('normal', 'FieldMono-Variable.ttf'), ('italic', 'FieldMono-Italic-Variable.ttf')))
+MONOMAX = 700      # the mono stops at Bold
+WBTN = ''.join('<button type="button" data-w="%d" aria-pressed="%s"%s>%s</button>' % (w, 'true' if w == 400 else 'false', ' class="so"' if w > MONOMAX else '', n)
                for n, w in WEIGHTS.items())
 PAIRS = [('i j l', 'the slabs that filled their cells are gone; l keeps its foot'), ('f t r', 'shorter bars and a shorter arm'),
          ('g j Q', 'folds round out a little; Q takes a plain diagonal tail'),
          ('m w', 'room for three stems and four diagonals'), ('M W', 'the same for the capitals'),
          ('I J 1 0', 'no serifs, no slash')]
 PAIRROWS = ''.join('<div class="pr"><div class="m">%s</div><div class="s">%s</div><p>%s</p></div>' % (esc(a), esc(a), esc(b)) for a, b in PAIRS)
-WATER = ''.join('<div class="wl" style="font-weight:%d"><span class="eyebrow">%s %d</span>Sap rises through the xylem at dawn</div>' % (w, n, w)
+WATER = ''.join('<div class="wl%s" style="font-weight:%d"><span class="eyebrow">%s %d</span>Sap rises through the xylem at dawn</div>' % (' so' if w > MONOMAX else '', w, n, w)
                 for n, w in WEIGHTS.items())
 TEXT = ('Sap moves upward through the xylem when water evaporates from the leaves. A heated probe and an unheated one sit '
         'a few centimetres apart in the trunk, and the temperature difference between them falls as flow rises. Over a day '
@@ -37,9 +39,11 @@ HTML = r"""<title>Field Sans Specimen</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 __FACES__
-@font-face { font-family:"Field Mono"; font-weight:300 700; src:url(data:font/ttf;base64,__MONO__) format("truetype"); }
+__MONO__
 :root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C;
-  --ui:"Field Sans",system-ui,sans-serif; --label:"Field Mono",ui-monospace,Menlo,monospace; --wt:400; --kern:normal; --ital:normal; }
+  --ui:"Field Sans",system-ui,sans-serif; --label:"Field Mono",ui-monospace,Menlo,monospace; --face:var(--ui); --wt:400; --kern:normal; --ital:normal; }
+:root[data-face="mono"] { --face:var(--label); }
+:root[data-face="mono"] .so { display:none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; color-scheme:dark } }
 :root[data-theme="dark"] { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; color-scheme:dark }
 body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 var(--ui); font-kerning:var(--kern); }
@@ -57,6 +61,7 @@ section { margin-top:64px; }
 button:focus-visible, input:focus-visible, [contenteditable]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 input[type=range] { width:min(220px,50vw); accent-color:var(--accent); } input[type=checkbox] { accent-color:var(--accent); margin:0; }
 .live { font-weight:var(--wt); font-style:var(--ital); }
+.live, .faced { font-family:var(--face); } [lang=gu] { font-family:var(--ui); }
 .huge { font:900 clamp(64px,17vw,190px)/0.88 var(--ui); letter-spacing:-0.02em; margin:18px 0; overflow-wrap:anywhere; }
 .huge i { font-style:italic; }
 #try { font-size:var(--sz,56px); line-height:1.12; background:var(--surface); border:1px solid var(--rule); padding:18px 20px; margin-top:18px; min-height:3em; overflow-wrap:anywhere; white-space:pre-wrap; }
@@ -82,6 +87,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 
 <section id="viewer">
   <div class="bar">
+    <div class="seg" id="fseg" role="group" aria-label="family"><button type="button" data-f="sans" aria-pressed="true">Sans</button><button type="button" data-f="mono" aria-pressed="false">Mono</button></div>
     <div class="seg" id="wseg" role="group" aria-label="weight">__WBTN__</div>
     <label for="sz">size</label><input type="range" id="sz" min="14" max="160" step="1" value="56"><output id="szo" for="sz">56px</output>
     <label class="chk"><input type="checkbox" id="it"> italic</label>
@@ -107,18 +113,18 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 
 <section>
   <h2>Weights</h2>
-  <div class="box">__WATER__</div>
+  <div class="box faced">__WATER__</div>
 </section>
 
 <section>
   <h2>Italic</h2>
   <p>Slanted ten degrees, with a single-storey a, a d to match and an f that descends. Every weight has one.</p>
-  <div class="box" style="font-style:italic">__ITAL__</div>
+  <div class="box faced" style="font-style:italic">__ITAL__</div>
 </section>
 
 <section>
   <h2>Text</h2>
-  <p>Set in the weight chosen above.</p>
+  <p>Set in the family and weight chosen above.</p>
   <div class="box live">__SIZES__</div>
 </section>
 
@@ -165,12 +171,18 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
   var root = document.documentElement, st = {};
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  var seg = document.getElementById('wseg'), sz = document.getElementById('sz'), szo = document.getElementById('szo'), kn = document.getElementById('kn');
+  var seg = document.getElementById('wseg'), fseg = document.getElementById('fseg'), wt = 400, sz = document.getElementById('sz'), szo = document.getElementById('szo'), kn = document.getElementById('kn');
   function weight(w) {
-    root.style.setProperty('--wt', w); put('fs-wt', w);
+    wt = +w; root.style.setProperty('--wt', w); put('fs-wt', w);
     Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute('aria-pressed', b.dataset.w === String(w) ? 'true' : 'false'); });
   }
   function size() { root.style.setProperty('--sz', sz.value + 'px'); szo.textContent = sz.value + 'px'; put('fs-sz', sz.value); }
+  function face(f) {
+    root.dataset.face = f; put('fs-face', f);
+    Array.prototype.forEach.call(fseg.children, function (b) { b.setAttribute('aria-pressed', b.dataset.f === f ? 'true' : 'false'); });
+    if (f === 'mono' && wt > __MONOMAX__) weight(__MONOMAX__);
+  }
+  fseg.addEventListener('click', function (e) { if (e.target.dataset.f) face(e.target.dataset.f); });
   var it = document.getElementById('it');
   function ital() { root.style.setProperty('--ital', it.checked ? 'italic' : 'normal'); }
   it.addEventListener('change', ital);
@@ -178,13 +190,13 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
   seg.addEventListener('click', function (e) { if (e.target.dataset.w) weight(e.target.dataset.w); });
   sz.addEventListener('input', size); kn.addEventListener('change', kern);
   if (get('fs-sz')) sz.value = get('fs-sz');
-  weight(get('fs-wt') || 400); size(); kern();
+  weight(get('fs-wt') || 400); face(get('fs-face') === 'mono' ? 'mono' : 'sans'); size(); kern();
 })();
 </script>
 """
 
 out = os.path.join(ROOT, 'build', 'field-sans-specimen.html')
-html = (HTML.replace('__FACES__', FACES).replace('__MONO__', MONO).replace('__WBTN__', WBTN).replace('__PAIRROWS__', PAIRROWS)
+html = (HTML.replace('__FACES__', FACES).replace('__MONO__', MONO).replace('__MONOMAX__', str(MONOMAX)).replace('__WBTN__', WBTN).replace('__PAIRROWS__', PAIRROWS)
         .replace('__WATER__', WATER).replace('__SIZES__', SIZES).replace('__GLYPHS__', esc(GLYPHS)).replace('__GUJROWS__', GUJROWS).replace('__GUJSET__', GUJSET).replace('__ITAL__', WATER))
 open(out, 'w').write(html)
 print(out, len(html))
