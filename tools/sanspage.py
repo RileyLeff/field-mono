@@ -48,7 +48,7 @@ __SERIF__:root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760
   --ui:"Field Sans",system-ui,sans-serif; --label:"Field Mono",ui-monospace,Menlo,monospace; --serif:"Field Serif",Charter,Georgia,serif; --face:var(--ui); --hk:#7A3E9D; --hs:#2F6F3E; --hc:#7C8A83; --hn:#A5531B; --ht:#0F5E8C; --hf:#8A5A00; --wt:400; --kern:normal; --ital:normal; }
 :root[data-face="mono"] { --face:var(--label); } :root[data-face="serif"] { --face:var(--serif); }
 :root[data-face="mono"] .so, :root[data-face="serif"] .so { display:none; }
-.serif { font-family:var(--serif); } .serif .big { font-size:clamp(34px,7vw,72px); line-height:1.08; margin:0 0 14px; max-width:none; } .serif p { font-size:19px; line-height:1.5; } .serif .it { font-style:italic; }
+.serif { font-family:var(--serif); } .serif .big { font-size:clamp(34px,7vw,72px); line-height:1.08; margin:0 0 14px; max-width:none; } .serif p { font-size:21px; line-height:1.45; } .serif .it { font-style:italic; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; --hk:#C79BE8; --hs:#8FCB9B; --hc:#76847C; --hn:#E8A66B; --ht:#6DB6E0; --hf:#E3C678; color-scheme:dark } }
 :root[data-theme="dark"] { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; --hk:#C79BE8; --hs:#8FCB9B; --hc:#76847C; --hn:#E8A66B; --ht:#6DB6E0; --hf:#E3C678; color-scheme:dark }
 body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 var(--ui); font-kerning:var(--kern); }
@@ -105,8 +105,8 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 </section>
 
 <section>
-  <h2>Field Serif, first draft</h2>
-  <p>The same letters with a light horizontal stroke, wedge serifs and thick-and-thin diagonals. Five weights, Light to Bold, upright and italic. Pick Serif above to set the rest of the page's samples in it.</p>
+  <h2>Field Serif, second draft</h2>
+  <p>A book face on the family's skeletons, set against Times New Roman and New Computer Modern: strong contrast with a vertical stress, round bowls, long thin bracketed serifs, ball terminals, and a smaller x-height under tall capitals and ascenders. Five weights, Light to Bold, upright and italic. Pick Serif above to set the rest of the page's samples in it.</p>
   <div class="box serif">
     <p class="big">Sap rises through the xylem <span class="it">at dawn</span></p>
     <p>__SERIFTEXT__</p>
@@ -192,7 +192,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
     <li>Black is set to the proportions of other sans Blacks (stem a third of the x-height, round letters and figures widened to keep their counters). Still rough there: small kinks inside the counters of a and s, a tick under the arm of r, heavy quotes and parentheses, and no kerning by eye.</li>
     <li>Gujarati has been checked against a system font for structure, not read by a Gujarati reader. Letters without a stem (ક ટ ડ દ હ and others) have no joined forms yet, so pairs like દ્ધ and દ્વ show the joining sign instead; રુ, રૂ, જી and હૃ use the generic signs, not their traditional shapes; the flags of િ and ી are one length whatever the letter's width.</li>
     <li>Ticks on ď ť ľ overhang their width.</li>
-    <li>The serif is a first draft drawn in one pass. c, s, C, G, S and the figures have no serifs of their own yet; ß, æ, þ and the other special letters are still the sans's shapes; the italic is the upright slanted with exit strokes, not yet a cursive of its own; it has no Gujarati and no variable font.</li>
+    <li>The serif is a second draft. Its figures, &amp;, ?, Q and the special letters (ß, æ, þ and others) are still the sans's shapes with the serif's contrast; the Bold g has kinks where its link meets the loop; the italic is the upright slanted with exit strokes, not yet a cursive of its own; it has no Gujarati and no variable font.</li>
   </ul>
 </section>
 </div>
