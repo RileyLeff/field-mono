@@ -160,6 +160,17 @@ def _q6(g, x=0, dy=616):
     """The same turned half round, on the same footprint."""
     mono._dot(g, dy - 154, x); top(g.line(274 + x, dy - 72, 354 + x, dy + 128, wt=0.85, ext=30), dy + 138)
 
+@glyph('?')
+def _quest(g):
+    """The mono's, with folds that cannot grow into one another in the Black."""
+    f = min(mono.FOLD, 84)
+    (g.S(116, 540).A(300, mono.CT, 'v').A(482, 540, 'h').L(482, 400 + f).A(482 - f, 400, 'v')
+      .L(300 + f, 400).A(300, 400 - f, 'h').L(300, 232))
+    mono._dot(g)
+
+@glyph('\u00bf')
+def _quest_down(g): _quest(g); g.rot180()
+
 @glyph('*')
 def _aster(g):
     """Smaller and raised: in text it is a reference mark, not an operator."""
@@ -176,10 +187,10 @@ def _rsquo(g): _q9(g)
 def _lsquo(g): _q6(g)
 
 @glyph('”')
-def _rdquo(g): _q9(g, -94); _q9(g, 94)
+def _rdquo(g): d = 72 * mono.DS + 44; _q9(g, -d); _q9(g, d)
 
 @glyph('“')
-def _ldquo(g): _q6(g, -94); _q6(g, 94)
+def _ldquo(g): d = 72 * mono.DS + 44; _q6(g, -d); _q6(g, d)
 
 @glyph('–')
 def _endash(g): g.bar(70, 530, 310)
@@ -188,7 +199,7 @@ def _endash(g): g.bar(70, 530, 310)
 def _emdash(g): g.bar(-90, 690, 310)
 
 @glyph('…')
-def _ellipsis(g): mono._dot(g, 0, -236); mono._dot(g); mono._dot(g, 0, 236)
+def _ellipsis(g): d = w3(236, 236, 292); mono._dot(g, 0, -d); mono._dot(g); mono._dot(g, 0, d)
 
 @glyph('·')
 def _middot(g): mono._dot(g, 194)
@@ -317,15 +328,22 @@ def _dilate(col, pick, r=2):
     return out
 
 
-def kerning(glyphs):
-    """Class kerning from the outlines: {((left chars), (right chars)): value}.
-    The sidebearings space each letter as if its neighbour were a stem. A pair is kerned when its two sides fit
-    into one another (T over o, A beside V, a full stop under r) and so leave more white than a pair of stems:
-    part of the extra is taken out, never closer than a minimum clearance. Pairs that would touch are opened."""
+def kern_groups(glyphs):
+    """{group: [chars]} for every glyph that kerns."""
     groups = {}
     for ch in glyphs:
         if base(ch) not in NOKERN:
             groups.setdefault(_group(ch, glyphs), []).append(ch)
+    return groups
+
+
+def kerning(glyphs, groups=None, only=None):
+    """Class kerning from the outlines: {(left group, right group): value}, the groups being kern_groups'.
+    only limits it to those pairs and keeps their small values too, so several weights can share one set.
+    The sidebearings space each letter as if its neighbour were a stem. A pair is kerned when its two sides fit
+    into one another (T over o, A beside V, a full stop under r) and so leave more white than a pair of stems:
+    part of the extra is taken out, never closer than a minimum clearance. Pairs that would touch are opened."""
+    groups = groups or kern_groups(glyphs)
     left, right = {}, {}
     for key, members in groups.items():
         rs, ls = [], []
@@ -341,18 +359,20 @@ def kerning(glyphs):
     ldil = {k: _dilate(v, min) for k, v in left.items()}
     rdil = {k: _dilate(v, min) for k, v in right.items()}
     pairs = {}
-    for a in groups:
-        for b in groups:
+    for a, b in (only if only is not None else ((a, b) for a in groups for b in groups)):
+        if True:
             gaps = [min(REACH, x + y) for x, y in zip(left[a], right[b]) if x is not None and y is not None]
             if not gaps:
+                if only is not None:
+                    pairs[a, b] = 0
                 continue
             k = min(0, -PULL * (sum(gaps) / len(gaps) - normal))
             if not (a[0].isalpha() or b[0].isalpha()) or (a[0] in 'rf' and b[0] in STEMMED):
                 k = 0      # these are only ever opened (so is punctuation against punctuation)
             tight = min(x + y for x, y in zip(ldil[a], rdil[b]) if x is not None and y is not None)
             k = max(min(0, max(k, -120, clear + 30 - tight)), clear - tight)
-            if abs(k) >= 10:
-                pairs[tuple(groups[a]), tuple(groups[b])] = round(k)
+            if abs(k) >= 10 or only is not None:
+                pairs[a, b] = round(k)
     return pairs
 
 
@@ -367,7 +387,9 @@ def active():
         mono.GLYPHS[ch] = (fn, wt, k, bwt)
     mono.TOPX.update({'l': 300, 'ı': 300, 'ȷ': 300, 'J': 414})
     mono.CEDX.update({'t': 378, 'l': 366})
-    mono.TICK.update({'t': (432, (620, 790)), 'l': (412, (590, 760))})
+    tick = lambda stem: stem + 0.92 * P.V + 50       # clear of the stem at every weight
+    mono.TICK.update({'d': (tick(mono.XR), (600, 760)), 't': (tick(300), (620, 790)), 'l': (tick(300), (590, 760)),
+                      'L': (tick(162), (540, 712))})
     mono.STRUCK['ł'] = ('l', mono._m_lslash, 300, (300, 470))
     mono.SHIFT.clear()
     mono.ITALIC.clear(); mono.ITALIC.update(ITALIC)

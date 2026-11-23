@@ -11,8 +11,9 @@ from build import OUT, glyph_name
 
 def kern_feature(glyphs):
     """The kern feature, as class pairs."""
-    pairs = sans.kerning(glyphs)
-    cls = lambda chars: '[' + ' '.join(glyph_name(c) for c in chars) + ']'
+    groups = sans.kern_groups(glyphs)
+    pairs = sans.kerning(glyphs, groups)
+    cls = lambda key: '[' + ' '.join(glyph_name(c) for c in groups[key]) + ']'
     lines = ['languagesystem DFLT dflt;', 'languagesystem latn dflt;', 'feature kern {']
     lines += ['    pos %s %s %d;' % (cls(a), cls(b), k) for (a, b), k in pairs.items()]
     return '\n'.join(lines + ['} kern;']), pairs

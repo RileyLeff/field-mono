@@ -100,6 +100,11 @@ def contours(ch, dx, sl=0):
     ('L', p0, p1) and ('C', p0, c1, c2, p3) segments. sl slants it (the italic), pivoting at half x-height."""
     rec = RecordingPen()
     build._draw(ch, rec, mono.P.XS, sl)
+    return structure(rec, dx)
+
+
+def structure(rec, dx=0):
+    """A recorded outline as contours of segments, moved dx to the right and cleaned of pathops' debris."""
     out, cur, start, pos = [], None, None, None
     for op, a in rec.value:
         if op == 'moveTo':

@@ -368,10 +368,10 @@ class Glyph:
             total.draw(TransformPen(out.getPen(), self.matrix))
             out.simplify(fix_winding=True, keep_starting_points=False)
             total = out
-        if any(abs(c.area) < 60 for c in total.contours):      # pinholes and specks left where strokes just touch
+        if any(abs(c.area) < 120 for c in total.contours):      # pinholes and specks left where strokes just touch
             keep = Path()
             for c in total.contours:
-                if abs(c.area) >= 60:
+                if abs(c.area) >= 120:
                     c.draw(keep.getPen())
             total = keep
         return total
