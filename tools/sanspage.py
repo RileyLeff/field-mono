@@ -3,7 +3,7 @@ import base64, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from fieldtype import mono, sans
+from fieldtype import mono, sans, serif
 from samples import CODE, HL_JS
 
 enc = lambda path: base64.b64encode(open(path, 'rb').read()).decode()
@@ -13,6 +13,9 @@ FACES = ''.join('@font-face { font-family:"Field Sans"; font-weight:300 900; fon
                 % (st, enc(os.path.join(ROOT, 'build', f))) for st, f in (('normal', 'FieldSans-Variable.ttf'), ('italic', 'FieldSans-Italic-Variable.ttf')))
 MONO = ''.join('@font-face { font-family:"Field Mono"; font-weight:300 700; font-style:%s; src:url(data:font/ttf;base64,%s) format("truetype"); }\n'
                % (st, enc(os.path.join(ROOT, 'build', f))) for st, f in (('normal', 'FieldMono-Variable.ttf'), ('italic', 'FieldMono-Italic-Variable.ttf')))
+SERIF = ''.join('@font-face { font-family:"Field Serif"; font-weight:%d; font-style:%s; src:url(data:font/otf;base64,%s) format("opentype"); }\n'
+                % (w, st, enc(os.path.join(ROOT, 'build', 'FieldSerif-%s.otf' % (n + suf if n != 'Regular' or not suf else 'Italic'))))
+                for n, (w, _) in serif.WEIGHTS.items() for st, suf in (('normal', ''), ('italic', 'Italic')))
 MONOMAX = 700      # the mono stops at Bold
 WBTN = ''.join('<button type="button" data-w="%d" aria-pressed="%s"%s>%s</button>' % (w, 'true' if w == 400 else 'false', ' class="so"' if w > MONOMAX else '', n)
                for n, w in WEIGHTS.items())
@@ -41,10 +44,11 @@ HTML = r"""<title>Field Sans Specimen</title>
 <style>
 __FACES__
 __MONO__
-:root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C;
-  --ui:"Field Sans",system-ui,sans-serif; --label:"Field Mono",ui-monospace,Menlo,monospace; --face:var(--ui); --hk:#7A3E9D; --hs:#2F6F3E; --hc:#7C8A83; --hn:#A5531B; --ht:#0F5E8C; --hf:#8A5A00; --wt:400; --kern:normal; --ital:normal; }
-:root[data-face="mono"] { --face:var(--label); }
-:root[data-face="mono"] .so { display:none; }
+__SERIF__:root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C;
+  --ui:"Field Sans",system-ui,sans-serif; --label:"Field Mono",ui-monospace,Menlo,monospace; --serif:"Field Serif",Charter,Georgia,serif; --face:var(--ui); --hk:#7A3E9D; --hs:#2F6F3E; --hc:#7C8A83; --hn:#A5531B; --ht:#0F5E8C; --hf:#8A5A00; --wt:400; --kern:normal; --ital:normal; }
+:root[data-face="mono"] { --face:var(--label); } :root[data-face="serif"] { --face:var(--serif); }
+:root[data-face="mono"] .so, :root[data-face="serif"] .so { display:none; }
+.serif { font-family:var(--serif); } .serif .big { font-size:clamp(34px,7vw,72px); line-height:1.08; margin:0 0 14px; max-width:none; } .serif p { font-size:19px; line-height:1.5; } .serif .it { font-style:italic; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; --hk:#C79BE8; --hs:#8FCB9B; --hc:#76847C; --hn:#E8A66B; --ht:#6DB6E0; --hf:#E3C678; color-scheme:dark } }
 :root[data-theme="dark"] { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; --hk:#C79BE8; --hs:#8FCB9B; --hc:#76847C; --hn:#E8A66B; --ht:#6DB6E0; --hf:#E3C678; color-scheme:dark }
 body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 var(--ui); font-kerning:var(--kern); }
@@ -91,13 +95,24 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 
 <section id="viewer">
   <div class="bar">
-    <div class="seg" id="fseg" role="group" aria-label="family"><button type="button" data-f="sans" aria-pressed="true">Sans</button><button type="button" data-f="mono" aria-pressed="false">Mono</button></div>
+    <div class="seg" id="fseg" role="group" aria-label="family"><button type="button" data-f="sans" aria-pressed="true">Sans</button><button type="button" data-f="serif" aria-pressed="false">Serif</button><button type="button" data-f="mono" aria-pressed="false">Mono</button></div>
     <div class="seg" id="wseg" role="group" aria-label="weight">__WBTN__</div>
     <label for="sz">size</label><input type="range" id="sz" min="14" max="160" step="1" value="56"><output id="szo" for="sz">56px</output>
     <label class="chk"><input type="checkbox" id="it"> italic</label>
     <label class="chk"><input type="checkbox" id="kn" checked> kerning</label>
   </div>
   <div id="try" class="live" contenteditable="true" spellcheck="false" aria-label="type here to try the font">Type here. “Wavy” Avocado Toast, Yorkville – 1024 fjords.</div>
+</section>
+
+<section>
+  <h2>Field Serif, first draft</h2>
+  <p>The same letters with a light horizontal stroke, wedge serifs and thick-and-thin diagonals. Five weights, Light to Bold, upright and italic. Pick Serif above to set the rest of the page's samples in it.</p>
+  <div class="box serif">
+    <p class="big">Sap rises through the xylem <span class="it">at dawn</span></p>
+    <p>__SERIFTEXT__</p>
+    <p class="it">__SERIFTEXT__</p>
+    <p style="font-weight:700">Typical values for a mature oak run from 0 to 45 g per square metre per second. <span class="it">Quercus robur</span>, 2026.</p>
+  </div>
 </section>
 
 <section>
@@ -177,6 +192,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
     <li>Black is set to the proportions of other sans Blacks (stem a third of the x-height, round letters and figures widened to keep their counters). Still rough there: small kinks inside the counters of a and s, a tick under the arm of r, heavy quotes and parentheses, and no kerning by eye.</li>
     <li>Gujarati has been checked against a system font for structure, not read by a Gujarati reader. Letters without a stem (ક ટ ડ દ હ and others) have no joined forms yet, so pairs like દ્ધ and દ્વ show the joining sign instead; રુ, રૂ, જી and હૃ use the generic signs, not their traditional shapes; the flags of િ and ી are one length whatever the letter's width.</li>
     <li>Ticks on ď ť ľ overhang their width.</li>
+    <li>The serif is a first draft drawn in one pass. c, s, C, G, S and the figures have no serifs of their own yet; ß, æ, þ and the other special letters are still the sans's shapes; the italic is the upright slanted with exit strokes, not yet a cursive of its own; it has no Gujarati and no variable font.</li>
   </ul>
 </section>
 </div>
@@ -194,7 +210,7 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
   function face(f) {
     root.dataset.face = f; put('fs-face', f);
     Array.prototype.forEach.call(fseg.children, function (b) { b.setAttribute('aria-pressed', b.dataset.f === f ? 'true' : 'false'); });
-    if (f === 'mono' && wt > __MONOMAX__) weight(__MONOMAX__);
+    if (f !== 'sans' && wt > __MONOMAX__) weight(__MONOMAX__);
   }
   fseg.addEventListener('click', function (e) { if (e.target.dataset.f) face(e.target.dataset.f); });
   var it = document.getElementById('it');
@@ -214,14 +230,14 @@ __HL__  function code(i) {
   if (get('fs-hl') === '0') hlc.checked = false;
   code(get('fs-lang') || 0);
   if (get('fs-sz')) sz.value = get('fs-sz');
-  weight(get('fs-wt') || 400); face(get('fs-face') === 'mono' ? 'mono' : 'sans'); size(); kern();
+  weight(get('fs-wt') || 400); face({ mono: 'mono', serif: 'serif' }[get('fs-face')] || 'sans'); size(); kern();
 })();
 </script>
 """
 
 out = os.path.join(ROOT, 'build', 'field-sans-specimen.html')
 html = (HTML.replace('__FACES__', FACES).replace('__CBTN__', ''.join('<button type="button" data-c="%d">%s</button>' % (i, c[0]) for i, c in enumerate(CODE)))
-        .replace('__HL__', HL_JS).replace('__CODE__', json.dumps(CODE).replace('</', '<\\/')).replace('__MONO__', MONO).replace('__MONOMAX__', str(MONOMAX)).replace('__WBTN__', WBTN).replace('__PAIRROWS__', PAIRROWS)
+        .replace('__HL__', HL_JS).replace('__CODE__', json.dumps(CODE).replace('</', '<\\/')).replace('__SERIF__', SERIF).replace('__SERIFTEXT__', TEXT).replace('__MONO__', MONO).replace('__MONOMAX__', str(MONOMAX)).replace('__WBTN__', WBTN).replace('__PAIRROWS__', PAIRROWS)
         .replace('__WATER__', WATER).replace('__SIZES__', SIZES).replace('__GLYPHS__', esc(GLYPHS)).replace('__GUJROWS__', GUJROWS).replace('__GUJSET__', GUJSET).replace('__ITAL__', WATER))
 open(out, 'w').write(html)
 print(out, len(html))
