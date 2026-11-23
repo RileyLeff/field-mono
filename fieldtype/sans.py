@@ -136,6 +136,19 @@ def _one(g):
     rgt(top(g.line(338, 688, 150, 548, ext=60), CAP), 372)
 
 
+# ---------------------------------------------------------------- italic
+# Slanted by the build like the mono's. Fewer letters change: a goes one-storey, a and d end in the mono's
+# exit stroke, and f runs through the baseline.
+
+@glyph('\ue013')
+def _f_italic(g):
+    y, f = ASC - mono.HH, _rf()
+    g.S(300 + 176, y).L(300 + f, y).A(300, y - f, 'h').L(300, DESC + 40)
+    g.bar(300 - 138, 300 + 152, mono.TF)
+
+ITALIC = {'a': '\ue001', 'd': '\ue002', 'f': '\ue013'}
+
+
 # ---------------------------------------------------------------- punctuation for prose
 # The mono stops at what a keyboard types. Text needs real quotes and dashes.
 
@@ -346,7 +359,7 @@ def kerning(glyphs):
 @contextlib.contextmanager
 def active():
     """Swap the sans drawings and mark positions into the mono's tables while a sans is being built."""
-    tables = (mono.GLYPHS, mono.TOPX, mono.CEDX, mono.TICK, mono.STRUCK, mono.SHIFT)
+    tables = (mono.GLYPHS, mono.TOPX, mono.CEDX, mono.TICK, mono.STRUCK, mono.SHIFT, mono.ITALIC)
     saved = [dict(t) for t in tables]
     mono.GLYPHS.update(DRAWN)
     for ch, (wt, bwt) in FULL.items():
@@ -357,6 +370,7 @@ def active():
     mono.TICK.update({'t': (432, (620, 790)), 'l': (412, (590, 760))})
     mono.STRUCK['ł'] = ('l', mono._m_lslash, 300, (300, 470))
     mono.SHIFT.clear()
+    mono.ITALIC.clear(); mono.ITALIC.update(ITALIC)
     try:
         yield
     finally:
@@ -365,4 +379,4 @@ def active():
 
 
 def chars():
-    return sorted(set(mono.GLYPHS) - set(mono.ALT) - set(mono.NAMES))
+    return sorted(set(mono.GLYPHS) - set(mono.ALT) - set(ITALIC.values()) - set(mono.NAMES))
