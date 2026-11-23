@@ -1,0 +1,159 @@
+"""Write build/field-sans-specimen.html: Field Sans at five weights, with the mono beside it where they differ."""
+import base64, os, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+import build_sans
+from fieldtype import mono
+
+enc = lambda path: base64.b64encode(open(path, 'rb').read()).decode()
+esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+FACES = ''.join('@font-face { font-family:"Field Sans"; font-weight:%d; src:url(data:font/otf;base64,%s) format("opentype"); }\n'
+                % (w, enc(build_sans.build(n))) for n, w in mono.WEIGHTS.items())
+MONO = enc(os.path.join(ROOT, 'build', 'FieldMono-Variable.ttf'))
+WBTN = ''.join('<button type="button" data-w="%d" aria-pressed="%s">%s</button>' % (w, 'true' if w == 400 else 'false', n)
+               for n, w in mono.WEIGHTS.items())
+PAIRS = [('i j l', 'the slabs that filled their cells are gone; l keeps its foot'), ('f t r', 'shorter bars and a shorter arm'),
+         ('m w', 'room for three stems and four diagonals'), ('M W', 'the same for the capitals'),
+         ('I J 1 0', 'no serifs, no slash')]
+PAIRROWS = ''.join('<div class="pr"><div class="m">%s</div><div class="s">%s</div><p>%s</p></div>' % (esc(a), esc(a), esc(b)) for a, b in PAIRS)
+WATER = ''.join('<div class="wl" style="font-weight:%d"><span class="eyebrow">%s %d</span>Sap rises through the xylem at dawn</div>' % (w, n, w)
+                for n, w in mono.WEIGHTS.items())
+TEXT = ('Sap moves upward through the xylem when water evaporates from the leaves. A heated probe and an unheated one sit '
+        'a few centimetres apart in the trunk, and the temperature difference between them falls as flow rises. Over a day '
+        'the curve follows the sun: flat before dawn, a steep climb through the morning, a long plateau, and a slow return '
+        'after dusk. Typical values for a mature oak run from 0 to 45 g per square metre per second.')
+SIZES = ''.join('<div class="tx" style="font-size:%dpx"><span class="eyebrow">%d px</span><p>%s</p></div>' % (s, s, TEXT) for s in (28, 20, 16, 13))
+GLYPHS = ('ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 .,:;!? \'"` ()[]{} /\\|-_ +=<>~^ *#%&@$\n'
+          'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ\nàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿß\nĄĆĘŁŃŚŹŻ ąćęłńśźż ČĎĚŇŘŠŤŽŮ čďěňřšťžů ĞİŞ ğış ŐŰ őű Œœ')
+
+HTML = r"""<title>Field Sans Specimen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+__FACES__
+@font-face { font-family:"Field Mono"; font-weight:300 700; src:url(data:font/ttf;base64,__MONO__) format("truetype"); }
+:root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C;
+  --ui:"Field Sans",system-ui,sans-serif; --label:"Field Mono",ui-monospace,Menlo,monospace; --wt:400; --kern:normal; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; color-scheme:dark }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 var(--ui); font-kerning:var(--kern); }
+.wrap { max-width:980px; margin:0 auto; padding-block:40px 96px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); }
+h1 { font:700 clamp(56px,13vw,148px)/0.95 var(--ui); letter-spacing:-0.02em; margin:6px 0 20px; }
+h2 { font:600 clamp(22px,3vw,28px)/1.2 var(--ui); margin:0 0 8px; text-wrap:balance; }
+p { margin:0 0 12px; max-width:66ch; }
+section { margin-top:64px; }
+.eyebrow { display:block; font:500 12px/1.3 var(--label); letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
+.bar { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; font:500 12px var(--label); background:var(--bg); border-bottom:1px solid var(--rule); padding:10px 0; margin-top:28px; }
+.bar label { color:var(--muted); } .bar .chk { display:flex; gap:5px; align-items:center; color:var(--ink); cursor:pointer; }
+.seg { display:flex; flex-wrap:wrap; gap:4px; }
+.seg button { font:500 12px var(--label); color:var(--ink); background:var(--surface); border:1px solid var(--rule); border-radius:2px; padding:5px 9px; cursor:pointer; }
+.seg button:hover { border-color:var(--muted); } .seg button[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+button:focus-visible, input:focus-visible, [contenteditable]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+input[type=range] { width:min(220px,50vw); accent-color:var(--accent); } input[type=checkbox] { accent-color:var(--accent); margin:0; }
+.live { font-weight:var(--wt); }
+#try { font-size:var(--sz,56px); line-height:1.12; background:var(--surface); border:1px solid var(--rule); padding:18px 20px; margin-top:18px; min-height:3em; overflow-wrap:anywhere; white-space:pre-wrap; }
+.box { background:var(--surface); border:1px solid var(--rule); padding:16px 20px; margin:18px 0; }
+.pr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 20px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--rule); }
+.pr:last-child { border-bottom:0; } .pr .m, .pr .s { font-size:clamp(40px,9vw,84px); line-height:1.15; white-space:nowrap; overflow:hidden; }
+.pr .m { font-family:"Field Mono",monospace; color:var(--muted); } .pr p { grid-column:1 / -1; font-size:14px; color:var(--muted); margin:0; }
+.cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 20px; } .cols .eyebrow { margin:0; }
+.wl { font-size:clamp(24px,5.4vw,52px); line-height:1.15; padding:10px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; } .wl:last-child { border-bottom:0; }
+.tx { padding:12px 0; border-bottom:1px solid var(--rule); line-height:1.45; } .tx:last-child { border-bottom:0; } .tx p { max-width:62ch; margin:0; }
+.kern { font-size:clamp(30px,6.6vw,64px); line-height:1.2; overflow-wrap:anywhere; }
+pre.gl { font:inherit; font-size:clamp(20px,3.6vw,34px); line-height:1.45; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.fig { font-size:clamp(18px,3vw,26px); line-height:1.5; } .fig td { padding:0 18px 0 0; text-align:right; } .fig td:first-child { text-align:left; color:var(--muted); } table { border-collapse:collapse; }
+ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6px; }
+</style>
+<div class="wrap">
+<header>
+  <span class="eyebrow">Field type family · sans · first draft</span>
+  <h1>Field Sans</h1>
+  <p>The proportional sibling of Field Mono, drawn from the same skeletons: the same squared bowls, flat terminals and stroke weights, with every letter set on the width it wants. This page is set in it; the small labels are Field Mono.</p>
+  <p>Five weights, Light to Bold, with the full accented Latin set. Upright only for now.</p>
+</header>
+
+<section id="viewer">
+  <div class="bar">
+    <div class="seg" id="wseg" role="group" aria-label="weight">__WBTN__</div>
+    <label for="sz">size</label><input type="range" id="sz" min="14" max="160" step="1" value="56"><output id="szo" for="sz">56px</output>
+    <label class="chk"><input type="checkbox" id="kn" checked> kerning</label>
+  </div>
+  <div id="try" class="live" contenteditable="true" spellcheck="false" aria-label="type here to try the font">Type here. Wavy Avocado Toast, Yorkville, 1024 fjords.</div>
+</section>
+
+<section>
+  <h2>What changed from the mono</h2>
+  <p>Most letters are the mono's own drawings; they were already close to a sans's proportions. These are the ones the fixed cell had shaped, redrawn.</p>
+  <div class="box">
+    <div class="cols"><span class="eyebrow">Field Mono</span><span class="eyebrow">Field Sans</span></div>
+    __PAIRROWS__
+  </div>
+</section>
+
+<section>
+  <h2>Weights</h2>
+  <div class="box">__WATER__</div>
+</section>
+
+<section>
+  <h2>Text</h2>
+  <p>Set in the weight chosen above.</p>
+  <div class="box live">__SIZES__</div>
+</section>
+
+<section>
+  <h2>Spacing and kerning</h2>
+  <p>Nothing here is spaced by hand yet. Each letter's sidebearings are measured from the shape of its sides, and pairs whose sides fit into one another are pulled together by a rule. Untick kerning above to see what the rule does.</p>
+  <div class="box kern live">AVATAR Type Wave Yo. To Ty LTD P. F, r. fjord coffee illicit minimum WAVY Tokyo Kyoto "A" 'T'</div>
+</section>
+
+<section>
+  <h2>Figures</h2>
+  <p>Figures and the maths signs share one width, so columns line up without a special setting.</p>
+  <div class="box fig live"><table>
+    <tr><td>Oak 12</td><td>1,024.50</td><td>+18.3%</td></tr>
+    <tr><td>Beech 07</td><td>911.08</td><td>-2.7%</td></tr>
+    <tr><td>Pine 31</td><td>47.11</td><td>+0.0%</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Glyphs</h2>
+  <div class="box live"><pre class="gl">__GLYPHS__</pre></div>
+</section>
+
+<section>
+  <h2>Rough edges</h2>
+  <ul>
+    <li>Spacing and kerning are a first automatic pass and have not been reviewed pair by pair.</li>
+    <li>No italic yet, and no variable font: the five weights are separate files.</li>
+    <li>Punctuation is still the mono's, which was drawn large to fill a cell.</li>
+    <li>Gujarati is planned for this family and has not been started here.</li>
+  </ul>
+</section>
+</div>
+<script>
+(function () {
+  var root = document.documentElement, st = {};
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var seg = document.getElementById('wseg'), sz = document.getElementById('sz'), szo = document.getElementById('szo'), kn = document.getElementById('kn');
+  function weight(w) {
+    root.style.setProperty('--wt', w); put('fs-wt', w);
+    Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute('aria-pressed', b.dataset.w === String(w) ? 'true' : 'false'); });
+  }
+  function size() { root.style.setProperty('--sz', sz.value + 'px'); szo.textContent = sz.value + 'px'; put('fs-sz', sz.value); }
+  function kern() { root.style.setProperty('--kern', kn.checked ? 'normal' : 'none'); }
+  seg.addEventListener('click', function (e) { if (e.target.dataset.w) weight(e.target.dataset.w); });
+  sz.addEventListener('input', size); kn.addEventListener('change', kern);
+  if (get('fs-sz')) sz.value = get('fs-sz');
+  weight(get('fs-wt') || 400); size(); kern();
+})();
+</script>
+"""
+
+out = os.path.join(ROOT, 'build', 'field-sans-specimen.html')
+html = (HTML.replace('__FACES__', FACES).replace('__MONO__', MONO).replace('__WBTN__', WBTN).replace('__PAIRROWS__', PAIRROWS)
+        .replace('__WATER__', WATER).replace('__SIZES__', SIZES).replace('__GLYPHS__', esc(GLYPHS)))
+open(out, 'w').write(html)
+print(out, len(html))
