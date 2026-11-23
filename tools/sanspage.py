@@ -1,30 +1,35 @@
-"""Write build/field-sans-specimen.html: Field Sans at five weights, with the mono beside it where they differ."""
+"""Write build/field-sans-specimen.html: Field Sans, upright and italic, from its two variable fonts."""
 import base64, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-import build_sans
-from fieldtype import mono
+from fieldtype import mono, sans
 
 enc = lambda path: base64.b64encode(open(path, 'rb').read()).decode()
 esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-FACES = ''.join('@font-face { font-family:"Field Sans"; font-weight:%d; src:url(data:font/otf;base64,%s) format("opentype"); }\n'
-                % (w, enc(build_sans.build(n))) for n, w in mono.WEIGHTS.items())
+WEIGHTS = {n: w for n, (w, _) in sans.WEIGHTS.items()}
+FACES = ''.join('@font-face { font-family:"Field Sans"; font-weight:300 900; font-style:%s; src:url(data:font/ttf;base64,%s) format("truetype"); }\n'
+                % (st, enc(os.path.join(ROOT, 'build', f))) for st, f in (('normal', 'FieldSans-Variable.ttf'), ('italic', 'FieldSans-Italic-Variable.ttf')))
 MONO = enc(os.path.join(ROOT, 'build', 'FieldMono-Variable.ttf'))
 WBTN = ''.join('<button type="button" data-w="%d" aria-pressed="%s">%s</button>' % (w, 'true' if w == 400 else 'false', n)
-               for n, w in mono.WEIGHTS.items())
+               for n, w in WEIGHTS.items())
 PAIRS = [('i j l', 'the slabs that filled their cells are gone; l keeps its foot'), ('f t r', 'shorter bars and a shorter arm'),
          ('g j Q', 'folds round out a little; Q takes a plain diagonal tail'),
          ('m w', 'room for three stems and four diagonals'), ('M W', 'the same for the capitals'),
          ('I J 1 0', 'no serifs, no slash')]
 PAIRROWS = ''.join('<div class="pr"><div class="m">%s</div><div class="s">%s</div><p>%s</p></div>' % (esc(a), esc(a), esc(b)) for a, b in PAIRS)
 WATER = ''.join('<div class="wl" style="font-weight:%d"><span class="eyebrow">%s %d</span>Sap rises through the xylem at dawn</div>' % (w, n, w)
-                for n, w in mono.WEIGHTS.items())
+                for n, w in WEIGHTS.items())
 TEXT = ('Sap moves upward through the xylem when water evaporates from the leaves. A heated probe and an unheated one sit '
         'a few centimetres apart in the trunk, and the temperature difference between them falls as flow rises. Over a day '
         'the curve follows the sun: flat before dawn, a steep climb through the morning, a long plateau, and a slow return '
         'after dusk. Typical values for a mature oak run from 0 to 45 g per square metre per second.')
 SIZES = ''.join('<div class="tx" style="font-size:%dpx"><span class="eyebrow">%d px</span><p>%s</p></div>' % (s, s, TEXT) for s in (28, 20, 16, 13))
+GUJ = [('ગુજરાતી', 'Gujarati'), ('નમસ્તે, કેમ છો?', 'Hello, how are you?'), ('પ્રેમ અને શાંતિ', 'Love and peace'),
+       ('ક્ષેત્ર · જ્ઞાન · શ્રી · ત્રણ', 'Conjuncts with shapes of their own')]
+GUJROWS = ''.join('<div class="wl" lang="gu"><span class="eyebrow" lang="en">%s</span>%s</div>' % (b, a) for a, b in GUJ)
+GUJSET = ('અ આ ઇ ઈ ઉ ઊ ઋ એ ઐ ઓ ઔ અં અઃ\nક ખ ગ ઘ ઙ ચ છ જ ઝ ઞ ટ ઠ ડ ઢ ણ\nત થ દ ધ ન પ ફ બ ભ મ ય ર લ વ\nશ ષ સ હ ળ ક્ષ જ્ઞ ૐ\n'
+          'કા કિ કી કુ કૂ કૃ કે કૈ કો કૌ કં ર્ક ક્ર\n૦ ૧ ૨ ૩ ૪ ૫ ૬ ૭ ૮ ૯')
 GLYPHS = ('ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 .,:;!? \'"` ‘’“” –—…·• ()[]{} /\\|-_ +=<>~^ *#%&@$\n'
           'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ\nàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿß\nĄĆĘŁŃŚŹŻ ąćęłńśźż ČĎĚŇŘŠŤŽŮ čďěňřšťžů ĞİŞ ğış ŐŰ őű Œœ')
 
@@ -34,7 +39,7 @@ HTML = r"""<title>Field Sans Specimen</title>
 __FACES__
 @font-face { font-family:"Field Mono"; font-weight:300 700; src:url(data:font/ttf;base64,__MONO__) format("truetype"); }
 :root { --bg:#F2F4F1; --surface:#FBFCFA; --ink:#18211D; --muted:#5A6760; --rule:#D3DAD5; --accent:#0F5E8C;
-  --ui:"Field Sans",system-ui,sans-serif; --label:"Field Mono",ui-monospace,Menlo,monospace; --wt:400; --kern:normal; }
+  --ui:"Field Sans",system-ui,sans-serif; --label:"Field Mono",ui-monospace,Menlo,monospace; --wt:400; --kern:normal; --ital:normal; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; color-scheme:dark } }
 :root[data-theme="dark"] { --bg:#121614; --surface:#1A201D; --ink:#E6EBE7; --muted:#95A39B; --rule:#2D3632; --accent:#6DB6E0; color-scheme:dark }
 body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 var(--ui); font-kerning:var(--kern); }
@@ -51,7 +56,9 @@ section { margin-top:64px; }
 .seg button:hover { border-color:var(--muted); } .seg button[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
 button:focus-visible, input:focus-visible, [contenteditable]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 input[type=range] { width:min(220px,50vw); accent-color:var(--accent); } input[type=checkbox] { accent-color:var(--accent); margin:0; }
-.live { font-weight:var(--wt); }
+.live { font-weight:var(--wt); font-style:var(--ital); }
+.huge { font:900 clamp(64px,17vw,190px)/0.88 var(--ui); letter-spacing:-0.02em; margin:18px 0; overflow-wrap:anywhere; }
+.huge i { font-style:italic; }
 #try { font-size:var(--sz,56px); line-height:1.12; background:var(--surface); border:1px solid var(--rule); padding:18px 20px; margin-top:18px; min-height:3em; overflow-wrap:anywhere; white-space:pre-wrap; }
 .box { background:var(--surface); border:1px solid var(--rule); padding:16px 20px; margin:18px 0; }
 .pr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 20px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--rule); }
@@ -70,16 +77,23 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
   <span class="eyebrow">Field type family · sans · first draft</span>
   <h1>Field Sans</h1>
   <p>The proportional sibling of Field Mono, drawn from the same skeletons: the same squared bowls, flat terminals and stroke weights, with every letter set on the width it wants. This page is set in it; the small labels are Field Mono.</p>
-  <p>Five weights, Light to Bold, with the full accented Latin set. Upright only for now.</p>
+  <p>Six weights, Light to Black, upright and italic, as two variable fonts or twelve separate files. Full accented Latin, and a first Gujarati.</p>
 </header>
 
 <section id="viewer">
   <div class="bar">
     <div class="seg" id="wseg" role="group" aria-label="weight">__WBTN__</div>
     <label for="sz">size</label><input type="range" id="sz" min="14" max="160" step="1" value="56"><output id="szo" for="sz">56px</output>
+    <label class="chk"><input type="checkbox" id="it"> italic</label>
     <label class="chk"><input type="checkbox" id="kn" checked> kerning</label>
   </div>
   <div id="try" class="live" contenteditable="true" spellcheck="false" aria-label="type here to try the font">Type here. “Wavy” Avocado Toast, Yorkville – 1024 fjords.</div>
+</section>
+
+<section>
+  <h2>Black, for headlines</h2>
+  <p>A sixth weight past Bold, meant to be set enormous. Counters close down and letters pack tight.</p>
+  <div class="huge">Sap rises <i>at dawn</i></div>
 </section>
 
 <section>
@@ -94,6 +108,12 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 <section>
   <h2>Weights</h2>
   <div class="box">__WATER__</div>
+</section>
+
+<section>
+  <h2>Italic</h2>
+  <p>Slanted ten degrees, with a single-storey a, a d to match and an f that descends. Every weight has one.</p>
+  <div class="box" style="font-style:italic">__ITAL__</div>
 </section>
 
 <section>
@@ -119,6 +139,13 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 </section>
 
 <section>
+  <h2>Gujarati</h2>
+  <p>The same strokes and squareness, with no headline, each letter hanging from its stem. Gujarati joins letters in ways Latin does not, and the font does that itself: a consonant followed by the joining sign loses its stem and leans on the next one (સ્ત), r before a consonant becomes a hook above it (ર્ક), r after one becomes a stroke under it (પ્ર), and vowel signs sit on the consonant's stem. Past Bold it gains weight more slowly than the Latin, to keep its counters open.</p>
+  <div class="box live">__GUJROWS__</div>
+  <div class="box live" lang="gu"><pre class="gl">__GUJSET__</pre></div>
+</section>
+
+<section>
   <h2>Glyphs</h2>
   <div class="box live"><pre class="gl">__GLYPHS__</pre></div>
 </section>
@@ -126,10 +153,10 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 <section>
   <h2>Rough edges</h2>
   <ul>
-    <li>Spacing and kerning are a first automatic pass and have not been reviewed pair by pair.</li>
-    <li>No italic yet, and no variable font: the five weights are separate files.</li>
-    <li>Keyboard punctuation is still the mono's, which was drawn large to fill a cell. Curly quotes, dashes, the ellipsis and the bullet are new here.</li>
-    <li>Gujarati is planned for this family and has not been started here.</li>
+    <li>Spacing and kerning are automatic. About seventy pairs were checked by eye and left alone; none is corrected by hand.</li>
+    <li>Black is a first draft: a e g G 6 9 &amp; have tight counters, and the curly quotes are heavy.</li>
+    <li>Gujarati has been checked against a system font for structure, not read by a Gujarati reader. Letters without a stem (ક ટ ડ દ હ and others) have no joined forms yet, so pairs like દ્ધ and દ્વ show the joining sign instead; રુ, રૂ, જી and હૃ use the generic signs, not their traditional shapes; the flags of િ and ી are one length whatever the letter's width.</li>
+    <li>Ticks on ď ť ľ overhang their width.</li>
   </ul>
 </section>
 </div>
@@ -144,6 +171,9 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
     Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute('aria-pressed', b.dataset.w === String(w) ? 'true' : 'false'); });
   }
   function size() { root.style.setProperty('--sz', sz.value + 'px'); szo.textContent = sz.value + 'px'; put('fs-sz', sz.value); }
+  var it = document.getElementById('it');
+  function ital() { root.style.setProperty('--ital', it.checked ? 'italic' : 'normal'); }
+  it.addEventListener('change', ital);
   function kern() { root.style.setProperty('--kern', kn.checked ? 'normal' : 'none'); }
   seg.addEventListener('click', function (e) { if (e.target.dataset.w) weight(e.target.dataset.w); });
   sz.addEventListener('input', size); kn.addEventListener('change', kern);
@@ -155,6 +185,6 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 
 out = os.path.join(ROOT, 'build', 'field-sans-specimen.html')
 html = (HTML.replace('__FACES__', FACES).replace('__MONO__', MONO).replace('__WBTN__', WBTN).replace('__PAIRROWS__', PAIRROWS)
-        .replace('__WATER__', WATER).replace('__SIZES__', SIZES).replace('__GLYPHS__', esc(GLYPHS)))
+        .replace('__WATER__', WATER).replace('__SIZES__', SIZES).replace('__GLYPHS__', esc(GLYPHS)).replace('__GUJROWS__', GUJROWS).replace('__GUJSET__', GUJSET).replace('__ITAL__', WATER))
 open(out, 'w').write(html)
 print(out, len(html))
