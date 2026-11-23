@@ -359,6 +359,14 @@ def base(ch):
     return chr(int(d[0], 16)) if len(d) == 2 and not d[0].startswith('<') else ch
 
 
+SIZE = 1.0       # every glyph is scaled by this about the baseline
+CAPY = 1.0       # and capitals and figures by this in height on top of it
+
+def yscale(ch):
+    b = base(ch)
+    return CAPY if b.isupper() or b.isdigit() else 1.0
+
+
 def scale(ch):
     b = base(ch)
     return WIDE.get(b, 1.0) * (P.XS if b.isalnum() or b in WIDE else 1.0) * (1 + w3(0, 0, HEAVY.get(b, 0)))

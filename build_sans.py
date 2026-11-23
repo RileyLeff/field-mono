@@ -32,7 +32,8 @@ def outline(ch, slant=0):
     finally:
         P.V, P.SL = v, 0
     path = Path()
-    src.draw(TransformPen(path.getPen(), (s, 0, 0, 1, 300 * (1 - s), 0)))
+    u = sans.SIZE      # the whole design can be drawn smaller, and its capitals and figures taller
+    src.draw(TransformPen(path.getPen(), (s * u, 0, 0, u * sans.yscale(ch), 300 * (1 - s * u), 0)))
     return path
 
 
