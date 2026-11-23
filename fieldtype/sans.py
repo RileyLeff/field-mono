@@ -1,0 +1,272 @@
+"""Field Sans: the mono's skeletons set on proportional widths.
+
+Most letters are the mono's own drawings, which were already near a sans's proportions. The ones the fixed cell had
+bent out of shape are redrawn here: i j l f t r I J 1 lose the slabs that filled their cells, m w M W take the room
+they need, and the zero loses its slash. Everything is still drawn about x = 300; the build measures each glyph and
+gives it its own sidebearings (see metrics)."""
+import contextlib
+import unicodedata
+from fontTools.pens.basePen import BasePen
+from . import mono
+from .mono import P, XH, CAP, ASC, DESC, OV, BIG, top, bot, lft, rgt, tb, bw
+
+DRAWN = {}
+
+
+def glyph(chars, wt=1.0, k=None, bwt=None):
+    def deco(fn):
+        for ch in chars:
+            DRAWN[ch] = (fn, wt, k, wt if bwt is None else bwt)
+        return fn
+    return deco
+
+
+# ---------------------------------------------------------------- redrawn letters
+
+@glyph('ı')
+def _dotless_i(g): g.stem(300, 0, XH)
+
+@glyph('i')
+def _i(g): _dotless_i(g); mono._blob(g, 238, 622, 362, 746)
+
+@glyph('ȷ')
+def _dotless_j(g):
+    y, f = DESC + mono.HH, mono.FOLD
+    g.S(300, XH).L(300, y + f).A(300 - f, y, 'v').L(300 - 142, y)
+
+@glyph('j')
+def _j(g): _dotless_j(g); mono._blob(g, 238, 622, 362, 746)
+
+@glyph('l')
+def _l(g):
+    """Keeps the mono's foot, so it is never mistaken for I or 1."""
+    mono._tail(g, 300, ASC, out=bw(122, 136))
+
+@glyph('t')
+def _t(g):
+    mono._tail(g, 300, 680, out=168); g.bar(300 - 138, 300 + 152, mono.TF)
+
+@glyph('f')
+def _f(g):
+    y, f = ASC - mono.HH, mono.FOLD
+    g.S(300 + 172, y).L(300 + f, y).A(300, y - f, 'h').L(300, 0)
+    g.bar(300 - 138, 300 + 152, mono.TF)
+
+@glyph('r')
+def _r(g):
+    g.stem(220, 0, XH)
+    g.S(220, 340, w=0.55).C((220, 430), (290, mono.T), (344, mono.T), w=1).A(446, 344, 'h').cut(320, -BIG, BIG, 398)
+
+@glyph('m', bwt=0.95)
+def _m(g):
+    x = 8
+    g.stem(x, 0, XH); g.stem(300, 0, XH - 40)
+    mono._arch(g, x, 300); mono._arch(g, 300, 600 - x)
+
+@glyph('w', wt=0.97, bwt=0.92)
+def _w(g): mono._vv(g, -32, 128, XH, XH, 0)
+
+@glyph('W', wt=0.97, bwt=0.92)
+def _W(g): mono._vv(g, -78, 116, CAP, CAP, 0)
+
+@glyph('M', bwt=0.95)
+def _M(g):
+    a, b = 36, 564
+    g.stem(a, 0, CAP); g.stem(b, 0, CAP)
+    for x in (a, b):
+        lft(rgt(bot(top(g.line(x, CAP, 300, 190, wt=0.94), CAP), 190), b + 30), a - 30)
+
+@glyph('I')
+def _I(g): g.stem(300, 0, CAP)
+
+@glyph('J')
+def _J(g): g.S(414, CAP).L(414, 215).A(256, mono.B, 'v').A(96, 200, 'h').cut(-BIG, 220, 256, BIG)
+
+@glyph('0')
+def _zero(g): g.ring(78, -OV, 522, CAP + OV)
+
+@glyph('1')
+def _one(g):
+    g.stem(330, 0, CAP)
+    rgt(top(g.line(338, 688, 150, 548, ext=60), CAP), 372)
+
+
+# ---------------------------------------------------------------- widths
+
+# widening about the centre, as a multiple of the mono's (P.XS), stems kept at weight
+WIDE = {'E': 0.93, 'F': 0.93, 'L': 0.92, 'O': 1.06, 'Q': 1.06, 'C': 1.05, 'G': 1.05, 'D': 1.05, 'H': 1.04, 'N': 1.04,
+        'U': 1.03, 'S': 0.97, 's': 0.96, 'v': 0.97, 'x': 0.97, 'y': 0.97, 'z': 0.95, 'k': 0.97,
+        'æ': 1.42, 'œ': 1.5, 'Æ': 1.4, 'Œ': 1.42, '-': 0.72, '%': 1.34, '@': 1.4, '#': 0.96}
+# glyphs the cell had lightened, given their weight back now they have room: (wt, bwt)
+FULL = {'æ': (1.0, 0.94), 'œ': (1.0, 0.94), 'Æ': (1.0, 0.95), 'Œ': (1.0, 0.95), '%': (1.0, 0.92),
+        'N': (1.0, 1.0)}
+TABULAR = '0123456789+=<>~^'       # set on one width, so columns of figures line up
+FIG = 572
+SPACE = 250
+PSB = {'_': 0, '/': 28, '\\': 28, '(': 52, ')': 52, '[': 64, ']': 64, '{': 44, '}': 44, '|': 84, '-': 52, '*': 44,
+       '@': 48, '#': 40, '&': 44, '%': 46, '$': 52, '?': 44, '¿': 44}
+
+
+def base(ch):
+    """The letter an accented one is built on."""
+    if ch in mono.STRUCK:
+        return mono.STRUCK[ch][0]
+    d = unicodedata.decomposition(ch).split()
+    return chr(int(d[0], 16)) if len(d) == 2 and not d[0].startswith('<') else ch
+
+
+def scale(ch):
+    b = base(ch)
+    return WIDE.get(b, 1.0) * (P.XS if b.isalnum() or b in WIDE else 1.0)
+
+
+class _Flat(BasePen):
+    def __init__(self): super().__init__(None); self.polys, self.cur = [], []
+    def _moveTo(self, p): self.cur = [p]
+    def _lineTo(self, p): self.cur.append(p)
+    def _curveToOne(self, a, b, c):
+        p = self.cur[-1]
+        for i in range(1, 9):
+            t = i / 8; u = 1 - t
+            self.cur.append((u ** 3 * p[0] + 3 * u * u * t * a[0] + 3 * u * t * t * b[0] + t ** 3 * c[0],
+                             u ** 3 * p[1] + 3 * u * u * t * a[1] + 3 * u * t * t * b[1] + t ** 3 * c[1]))
+    def _closePath(self): self.polys.append(self.cur); self.cur = []
+    _endPath = _closePath
+
+
+def profile(path, y0, y1, step=10):
+    """The leftmost and rightmost ink on each scanline between y0 and y1: [(xmin, xmax) or None]."""
+    pen = _Flat(); path.draw(pen)
+    rows = []
+    y = y0 + step / 2
+    while y < y1:
+        xs = []
+        for poly in pen.polys:
+            for a, b in zip(poly, poly[1:] + poly[:1]):
+                if (a[1] <= y) != (b[1] <= y):
+                    xs.append(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]))
+        rows.append((min(xs), max(xs)) if xs else None)
+        y += step
+    return rows
+
+
+DEPTH = 110      # how far into a glyph's side the white still counts as part of the space beside it
+OPEN = 0.70      # how much of that white is taken off the sidebearing
+
+
+def _stem(ch):
+    """The sidebearing of a straight stem."""
+    return bw(73, 56) + (16 if ch.isupper() else 0)
+
+
+def metrics(ch, path):
+    """(dx, advance): how far to move the drawing, and the width to set it on. Letters are spaced by the shape of
+    each side: a straight stem gets the full sidebearing, and the more a side falls away from its extreme (rounds,
+    diagonals, the arm of r, the bar of T) the closer its neighbours come."""
+    if ch == ' ':
+        return 0, SPACE
+    if ch in TABULAR:
+        return (FIG - P.W) / 2, FIG
+    x0, _, x1, _ = path.bounds
+    if not ch.isalpha():
+        sb = PSB.get(ch, 58)
+        return sb - x0, x1 - x0 + 2 * sb
+    stem = _stem(ch)
+    rows = profile(path, 0, CAP if ch.isupper() else XH)
+    n = len(rows)
+    lw = sum(min(DEPTH, r[0] - x0) if r else DEPTH for r in rows) / n
+    rw = sum(min(DEPTH, x1 - r[1]) if r else DEPTH for r in rows) / n
+    lsb, rsb = max(10, stem - OPEN * lw), max(10, stem - OPEN * rw)
+    return lsb - x0, x1 - x0 + lsb + rsb
+
+
+# ---------------------------------------------------------------- kerning
+
+KY0, KY1, KSTEP = -240, 960, 10
+REACH = 300      # the widest gap a row can count for
+PULL = 0.50      # how much of a pair's extra white is taken out
+NOKERN = set(TABULAR + ' _|')
+STEMMED = 'bhiklmnpru\u0131'     # after r or f these are never pulled in: rn must not read as m
+
+
+def _group(ch, glyphs):
+    """Letters kern with their base, unless a mark can get in the way: accented lowercase is kerned apart from
+    its base, and so is any letter whose mark reaches past the base's sides (by how far)."""
+    b = base(ch)
+    if ch == b:
+        return b, None
+    (x0, _, x1, _), (b0, _, b1, _) = glyphs[ch][0].bounds, glyphs[b][0].bounds
+    return b, (b.islower(), round(max(0, b0 - x0) / 12), round(max(0, x1 - b1) / 12))
+
+
+def _dilate(col, pick, r=2):
+    """Each row takes the furthest-out ink of the rows within r of it."""
+    out = []
+    for i in range(len(col)):
+        near = [v for v in col[max(0, i - r):i + r + 1] if v is not None]
+        out.append(pick(near) if near else None)
+    return out
+
+
+def kerning(glyphs):
+    """Class kerning from the outlines: {((left chars), (right chars)): value}.
+    The sidebearings space each letter as if its neighbour were a stem. A pair is kerned when its two sides fit
+    into one another (T over o, A beside V, a full stop under r) and so leave more white than a pair of stems:
+    part of the extra is taken out, never closer than a minimum clearance. Pairs that would touch are opened."""
+    groups = {}
+    for ch in glyphs:
+        if base(ch) not in NOKERN:
+            groups.setdefault(_group(ch, glyphs), []).append(ch)
+    left, right = {}, {}
+    for key, members in groups.items():
+        rs, ls = [], []
+        for ch in members:
+            path, dx, adv = glyphs[ch]
+            rows = profile(path, KY0, KY1, KSTEP)
+            rs.append([adv - dx - r[1] if r else None for r in rows])      # white right of the ink, to the advance
+            ls.append([r[0] + dx if r else None for r in rows])           # white left of it
+        merge = lambda cols: [min((v for v in vs if v is not None), default=None) for vs in zip(*cols)]
+        left[key], right[key] = merge(rs), merge(ls)
+    normal = 2 * bw(73, 56) + 26
+    clear = bw(26, 20)
+    ldil = {k: _dilate(v, min) for k, v in left.items()}
+    rdil = {k: _dilate(v, min) for k, v in right.items()}
+    pairs = {}
+    for a in groups:
+        for b in groups:
+            gaps = [min(REACH, x + y) for x, y in zip(left[a], right[b]) if x is not None and y is not None]
+            if not gaps:
+                continue
+            k = min(0, -PULL * (sum(gaps) / len(gaps) - normal))
+            if not (a[0].isalpha() or b[0].isalpha()) or (a[0] in 'rf' and b[0] in STEMMED):
+                k = 0      # these are only ever opened (so is punctuation against punctuation)
+            tight = min(x + y for x, y in zip(ldil[a], rdil[b]) if x is not None and y is not None)
+            k = max(min(0, max(k, -120, clear + 30 - tight)), clear - tight)
+            if abs(k) >= 10:
+                pairs[tuple(groups[a]), tuple(groups[b])] = round(k)
+    return pairs
+
+
+@contextlib.contextmanager
+def active():
+    """Swap the sans drawings and mark positions into the mono's tables while a sans is being built."""
+    tables = (mono.GLYPHS, mono.TOPX, mono.CEDX, mono.TICK, mono.STRUCK, mono.SHIFT)
+    saved = [dict(t) for t in tables]
+    mono.GLYPHS.update(DRAWN)
+    for ch, (wt, bwt) in FULL.items():
+        fn, _, k, _ = mono.GLYPHS[ch]
+        mono.GLYPHS[ch] = (fn, wt, k, bwt)
+    mono.TOPX.update({'l': 300, 'ı': 300, 'ȷ': 300, 'J': 414})
+    mono.CEDX.update({'t': 378, 'l': 366})
+    mono.TICK.update({'t': (432, (620, 790)), 'l': (412, (590, 760))})
+    mono.STRUCK['ł'] = ('l', mono._m_lslash, 300, (300, 470))
+    mono.SHIFT.clear()
+    try:
+        yield
+    finally:
+        for t, s in zip(tables, saved):
+            t.clear(); t.update(s)
+
+
+def chars():
+    return sorted(set(mono.GLYPHS) - set(mono.ALT) - set(mono.NAMES))
