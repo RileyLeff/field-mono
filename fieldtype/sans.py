@@ -23,6 +23,21 @@ def glyph(chars, wt=1.0, k=None, bwt=None):
 
 # ---------------------------------------------------------------- redrawn letters
 
+def _rf():
+    """The radius of a fold. The mono turns its terminals as tightly as the stem allows; with room to spare the
+    sans lets them round out a little, which reads softer in text."""
+    return mono.FOLD + 44
+
+def _foot(g, x, ytop, out):
+    """A stem that turns out to the right along the baseline (l, t)."""
+    r = _rf()
+    return g.S(x, ytop).L(x, mono.BF + r).A(x + r, mono.BF, 'v').L(x + out, mono.BF)
+
+def _hook(g, x, ytop, out):
+    """A stem that turns back to the left under the baseline (g, j)."""
+    y, r = DESC + mono.HH, _rf()
+    return g.S(x, ytop).L(x, y + r).A(x - r, y, 'v').L(x - out, y)
+
 @glyph('ı')
 def _dotless_i(g): g.stem(300, 0, XH)
 
@@ -31,8 +46,7 @@ def _i(g): _dotless_i(g); mono._blob(g, 238, 622, 362, 746)
 
 @glyph('ȷ')
 def _dotless_j(g):
-    y, f = DESC + mono.HH, mono.FOLD
-    g.S(300, XH).L(300, y + f).A(300 - f, y, 'v').L(300 - 142, y)
+    _hook(g, 300, XH, 150)
 
 @glyph('j')
 def _j(g): _dotless_j(g); mono._blob(g, 238, 622, 362, 746)
@@ -40,17 +54,27 @@ def _j(g): _dotless_j(g); mono._blob(g, 238, 622, 362, 746)
 @glyph('l')
 def _l(g):
     """Keeps the mono's foot, so it is never mistaken for I or 1."""
-    mono._tail(g, 300, ASC, out=bw(122, 136))
+    _foot(g, 300, ASC, bw(128, 142))
 
 @glyph('t')
 def _t(g):
-    mono._tail(g, 300, 680, out=168); g.bar(300 - 138, 300 + 152, mono.TF)
+    _foot(g, 300, 680, 172); g.bar(300 - 138, 300 + 152, mono.TF)
 
 @glyph('f')
 def _f(g):
-    y, f = ASC - mono.HH, mono.FOLD
-    g.S(300 + 172, y).L(300 + f, y).A(300, y - f, 'h').L(300, 0)
+    y, f = ASC - mono.HH, _rf()
+    g.S(300 + 176, y).L(300 + f, y).A(300, y - f, 'h').L(300, 0)
     g.bar(300 - 138, 300 + 152, mono.TF)
+
+@glyph('g')
+def _g(g):
+    mono._bowl(g, mono.XR, 120, mono.T, mono.B); _hook(g, mono.XR, XH, mono.XR - 150)
+
+@glyph('Q')
+def _Q(g):
+    """A plain diagonal tail in place of the mono's folded one."""
+    g.ring(62, -OV, 538, CAP + OV)
+    bot(g.line(336, 178, 498, -62, ext=(0, 40)), -78)
 
 @glyph('r')
 def _r(g):
@@ -91,6 +115,45 @@ def _one(g):
     rgt(top(g.line(338, 688, 150, 548, ext=60), CAP), 372)
 
 
+# ---------------------------------------------------------------- punctuation for prose
+# The mono stops at what a keyboard types. Text needs real quotes and dashes.
+
+def _q9(g, x=0, dy=616):
+    """A raised comma."""
+    mono._dot(g, dy, x); bot(g.line(326 + x, 50 + dy, 246 + x, -150 + dy, wt=0.85, ext=30), -160 + dy)
+
+def _q6(g, x=0, dy=616):
+    """The same turned half round, on the same footprint."""
+    mono._dot(g, dy - 154, x); top(g.line(274 + x, dy - 72, 354 + x, dy + 128, wt=0.85, ext=30), dy + 138)
+
+@glyph('’')
+def _rsquo(g): _q9(g)
+
+@glyph('‘')
+def _lsquo(g): _q6(g)
+
+@glyph('”')
+def _rdquo(g): _q9(g, -94); _q9(g, 94)
+
+@glyph('“')
+def _ldquo(g): _q6(g, -94); _q6(g, 94)
+
+@glyph('–')
+def _endash(g): g.bar(70, 530, 310)
+
+@glyph('—')
+def _emdash(g): g.bar(-90, 690, 310)
+
+@glyph('…')
+def _ellipsis(g): mono._dot(g, 0, -236); mono._dot(g); mono._dot(g, 0, 236)
+
+@glyph('·')
+def _middot(g): mono._dot(g, 194)
+
+@glyph('•')
+def _bullet(g): mono._blob(g, 198, 158, 402, 362)
+
+
 # ---------------------------------------------------------------- widths
 
 # widening about the centre, as a multiple of the mono's (P.XS), stems kept at weight
@@ -104,7 +167,8 @@ TABULAR = '0123456789+=<>~^'       # set on one width, so columns of figures lin
 FIG = 572
 SPACE = 250
 PSB = {'_': 0, '/': 28, '\\': 28, '(': 52, ')': 52, '[': 64, ']': 64, '{': 44, '}': 44, '|': 84, '-': 52, '*': 44,
-       '@': 48, '#': 40, '&': 44, '%': 46, '$': 52, '?': 44, '¿': 44}
+       '@': 48, '#': 40, '&': 44, '%': 46, '$': 52, '?': 44, '¿': 44,
+       '–': 44, '—': 26, '•': 70, '·': 70, '‘': 44, '’': 44, '“': 46, '”': 46}
 
 
 def base(ch):
@@ -176,7 +240,7 @@ def metrics(ch, path):
     n = len(rows)
     lw = sum(min(DEPTH, r[0] - x0) if r else DEPTH for r in rows) / n
     rw = sum(min(DEPTH, x1 - r[1]) if r else DEPTH for r in rows) / n
-    lsb, rsb = max(10, stem - OPEN * lw), max(10, stem - OPEN * rw)
+    lsb, rsb = max(22, stem - OPEN * lw), max(22, stem - OPEN * rw)
     return lsb - x0, x1 - x0 + lsb + rsb
 
 
