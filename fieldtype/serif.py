@@ -16,7 +16,7 @@ from .sans import w3
 DRAWN = {}
 GUJARATI = False
 # (wght, (V, H, XS)), as drawn; the build then sets everything at SIZE
-REG, BOLD = (90, 37, 1.02), (138, 48, 1.05)
+REG, BOLD = (95, 31, 0.99), (144, 42, 1.03)
 _at = lambda t: tuple(r + (b - r) * t for r, b in zip(REG, BOLD))
 WEIGHTS = {'Light': (300, _at(-1 / 3)), 'Regular': (400, REG), 'Medium': (500, _at(1 / 3)), 'Semibold': (600, _at(2 / 3)),
            'Bold': (700, BOLD)}
@@ -24,9 +24,9 @@ SIZE = 0.93                # the x-height comes down to 484
 CAPY = 1.10                # capitals and figures stand 1.48 x-heights tall
 ASC = 800                  # ascenders a little taller than the capitals
 K, KC = 0.585, 0.58        # round bowls: the mono's squareness is what made the first draft read as a slab
-SB = (70, 60, 50)          # sidebearing of a stem, measured from the stem; the serifs reach into it
+SB = (66, 57, 48)          # sidebearing of a stem, measured from the stem; the serifs reach into it
 CAPWT = 1.08               # capitals are drawn a little heavier than lowercase
-LEN, CLEN, DLEN = 64, 74, 50      # how far a serif runs past its stem: lowercase, capitals, on a diagonal
+LEN, CLEN, DLEN = 72, 88, 54      # how far a serif runs past its stem: lowercase, capitals, on a diagonal
 
 
 def glyph(chars, wt=1.0, k=None, bwt=None):
@@ -39,10 +39,10 @@ def glyph(chars, wt=1.0, k=None, bwt=None):
 
 # ---------------------------------------------------------------- parts
 
-def tip(): return 0.8 * mono.P.H                       # thickness of a serif at its tip
-def thin(): return 1.3 * mono.P.H / mono.P.V           # weight of a thin diagonal, as a share of a thick one
+def tip(): return 0.84 * mono.P.H                      # thickness of a serif at its tip
+def thin(): return 1.45 * mono.P.H / mono.P.V          # weight of a thin diagonal, as a share of a thick one
 def hv(g, wt=1.0): return mono.P.V * g.wt * wt / 2
-def ballr(g): return 0.57 * mono.P.V * g.wt
+def ballr(g): return 0.53 * mono.P.V * g.wt
 
 def _raw(g, pts):
     """pts: points, or (c1, c2, p) triples for curves."""
@@ -54,7 +54,7 @@ def slab(g, xa, xb, y, sides='lr', d=1, l=None):
     l = LEN if l is None else l
     t = tip()
     L, R = (l if 'l' in sides else 0), (l if 'r' in sides else 0)
-    br = lambda n: min(0.62 * n, 44)                    # height of the bracket
+    br = lambda n: min(0.5 * n, 36)                    # height of the bracket
     pts = [(xa - L, y), (xb + R, y)]
     if R:
         pts += [(xb + R, y + d * t), (xb + R * 0.6, y + d * t),
@@ -165,7 +165,7 @@ def _dotless_i(g):
     flag(g, 300, XH); leg(g, 300, XH)
 
 def _idot(g):
-    ball(g, 296, 690, 0.62 * mono.P.V)
+    ball(g, 296, 690, 0.57 * mono.P.V)
 
 @glyph('i')
 def _i(g): _dotless_i(g); _idot(g)
@@ -214,24 +214,25 @@ def _q(g): mono._q(g); feet(g, XR, DESC)
 def _a(g):
     """The sans's a; the top ends in a ball and the stem in a small foot."""
     T, B = mono.T, mono.B
-    g.S(XR, 0).L(XR, 330).A(300, T, 'v').A(150, 400, 'h', w=0.5, t=0.8)
-    r = ballr(g)
-    ball(g, 162 + r * 0.25, 392)
-    y = 296
+    g.S(XR, 0).L(XR, 330).A(300, T, 'v').A(146, 424, 'h', w=0.5, t=0.8)
+    r = min(ballr(g), 58)
+    ball(g, 158 + r * 0.25, 418, r)
+    y = 296 - max(0, mono.P.V - 95) * 0.5
     (g.S(XR, 180, w=0.58).C((XR, y - 46), (372, y), (296, y), w=1).A(116, y / 2 + 12, 'h').A(280, B, 'v')
       .C((352, B), (404, 84), (XR - 24, 196), w=0.5))
     feet(g, XR, 0, 'r', l=44)
 
-@glyph('g', bwt=0.86)
+@glyph('g', bwt=0.9)
 def _g(g):
-    """Two storeys: a small bowl with an ear, and a loop hung from it by a link."""
+    """Two storeys: a small bowl with an ear, and a wide round loop hung from it by a link."""
     H = mono.HH
-    g.ring(98, 172, 424, XH + OV)
-    g.S(404, 452, wt=1).C((430, 500), (470, mono.TF), (512, mono.TF))                 # ear
-    ball(g, 516, mono.TF + H - ballr(g) * 0.8, ballr(g) * 0.8)
-    yl = 26                                                                          # top of the loop
-    g.S(196, 196, wt=0.9, w=0.6).C((128, 164), (112, 96), (178, yl + 8), w=1.0).C((210, yl - 6), (250, yl - H * 0), (300, yl - H))   # link
-    g.S(240, yl - H, wt=1).L(372, yl - H).A(506, -84, 'h').A(330, DESC + H - 8, 'v').L(256, DESC + H - 8).A(78, -106, 'h').A(196, yl - H + 6, 'v', t=0.9)
+    g.ring(96, 186, 420, XH + OV, wt=min(1, 104 / (mono.P.V * g.wt)))
+    g.S(398, 456, wt=1).C((424, 500), (466, mono.TF), (510, mono.TF))                 # ear
+    ball(g, 514, mono.TF + H - ballr(g) * 0.8, ballr(g) * 0.8)
+    yt = 30 - H                                                                      # centreline of the loop's top
+    lw = min(0.94, 90 / (mono.P.V * g.wt))          # the loop's sides must stay thinner than its turns are tight
+    g.ring(70, DESC - 6, 524, 30, wt=lw)
+    g.S(200, 204, w=0.6).C((150, 180), (126, 122), (150, 84), w=0.8).C((168, 54), (204, yt - 13), (242, yt - 5), w=1.0)   # link
 
 @glyph('f')
 def _f(g):
@@ -262,7 +263,7 @@ def _c(g):
 
 @glyph('e')
 def _e(g):
-    y, h = 280, hv(g)
+    y, h = 302, hv(g)
     l, r = LB + h, RB - h
     g.bar(l, r, y)
     g.S(r, y, w=0.96).A(300, mono.T, 'v', w=1).A(l, mono.M, 'h').A(304, mono.B, 'v').A(r + 12, 176, 'h', w=0.45, t=0.66)
@@ -328,7 +329,7 @@ def _X(g): _ex(g, 88, 512, CAP, 52)
 
 @glyph('y')
 def _y(g):
-    a, ha = diag(g, 104, XH, 300, 0); tb(a, XH)
+    a, ha = diag(g, 104, XH, 262, 0); tb(a, XH)
     b, hb = diag(g, 496, XH, 232, DESC + 60, wt=thin(), ext=(60, 0)); top(b, XH)
     dslab(g, 104, XH, ha, -1); dslab(g, 496, XH, hb, -1)
     g.S(232, DESC + 60, wt=thin()).C((214, DESC + 26), (190, DESC + mono.HH), (160, DESC + mono.HH))
@@ -427,7 +428,7 @@ def _R(g):
     g.stem(CL, 0, CAP); feet(g, CL, CAP, 'l', -1, CLEN); feet(g, CL, 0, 'lr', 1, CLEN)
     g.S(CL, mono.CTF).L(296, mono.CTF).A(480, 506, 'h').A(296, 350, 'v').L(CL, 350)
     s, hw = diag(g, 296, 342, 508, 0, ext=(0, 50)); bot(s, 0)
-    dslab(g, 508, 0, hw, 1, 'r', l=52)
+    dslab(g, 508, 0, hw, 1, 'lr', l=44)
 
 @glyph('T')
 def _T(g):
@@ -456,16 +457,66 @@ def _Y(g):
 @glyph('Z')
 def _Z(g): mono._Z(g); beak(g, 84, mono.CTF, -1, side=-1); beak(g, 516, mono.BF, 1, h=116)
 
+@glyph('Q')
+def _Q(g):
+    """O with a tail that swells as it sweeps out under the next letter."""
+    g.ring(62, -OV, 538, CAP + OV)
+    r = mono.P.V / mono.P.H
+    g.S(238, 24, w=0.9).C((286, -50), (372, -128), (470, -132), w=0.62 * r).C((520, -134), (562, -134), (604, -122), w=0.6)
+
+
+# ---------------------------------------------------------------- figures
+
 @glyph('1')
 def _one(g): sans._one(g); feet(g, 330, 0, 'lr', 1, 84)
+
+@glyph('2')
+def _two(g): sans._two(g); beak(g, 512, mono.BF, 1, h=92)
+
+@glyph('3')
+def _three(g):
+    g.S(118, 556, w=0.5).A(300, mono.CT, 'v', w=1).A(478, 522, 'h').A(312, 374, 'v').L(236, 374)
+    g.S(236, 374).L(312, 374).A(492, 200, 'h').A(300, mono.B, 'v').A(100, 160, 'h', w=0.5, t=0.82)
+    r = ballr(g)
+    ball(g, 118 + r * 0.45, 548); ball(g, 112 + r * 0.4, 140)
+
+@glyph('4')
+def _four(g):
+    g.stem(404, 0, CAP); feet(g, 404, 0, 'lr', 1, 58); g.bar(62, 540, 208)
+    lft(rgt(bot(top(g.line(376, CAP, 104, 215, wt=thin() * 1.15, ext=60), CAP), 170), 446), 62)
+
+@glyph('5')
+def _five(g):
+    g.bar(150, 478, mono.CTF); g.stem(150, 340, CAP, wt=thin() * 1.3); beak(g, 478, mono.CTF, -1, h=70)
+    (g.S(150, 360, w=0.5).C((150, 404), (236, 424), (304, 424), w=1).A(488, 226, 'h').A(298, mono.B, 'v')
+      .A(100, 160, 'h', w=0.5, t=0.82))
+    ball(g, 112 + ballr(g) * 0.4, 140)
+
+@glyph('6')
+def _six(g):
+    x = 82 + mono.P.V * g.wt / 2
+    g.ring(82, -OV, 518, 440)
+    g.S(x, 215).L(x, 470).A(312, mono.CT, 'v').A(500, 548, 'h', w=0.5, t=0.8)
+    ball(g, 486 - ballr(g) * 0.4, 574)
+
+@glyph('9')
+def _nine(g): _six(g); g.rot180(300, CAP / 2)
+
+@glyph('7')
+def _seven(g): mono._seven(g); beak(g, 84, mono.CTF, -1, side=-1, h=84)
+
+@glyph('?')
+def _quest(g):
+    g.S(126, 536, w=0.5).A(300, mono.CT, 'v', w=1).A(474, 536, 'h').C((474, 420), (300, 400), (300, 236), w=0.42)
+    ball(g, 126 + ballr(g) * 0.45, 528); mono._dot(g)
 
 
 # ---------------------------------------------------------------- widths
 
-_CAPW = {'E': 0.9, 'F': 0.9, 'L': 0.9, 'B': 0.95, 'P': 0.95, 'R': 1.0, 'S': 0.9, 'T': 1.04, 'J': 0.9, 'I': 1.0,
-         'O': 1.14, 'Q': 1.14, 'C': 1.08, 'G': 1.1, 'D': 1.1, 'H': 1.08, 'N': 1.08, 'U': 1.06, 'A': 1.1, 'V': 1.08,
-         'M': 1.06, 'W': 1.04, 'X': 1.06, 'Y': 1.06, 'K': 1.08, 'Z': 1.0}
-WIDE = {**sans.WIDE, **{c: w * 1.12 for c, w in _CAPW.items()},
+_CAPW = {'E': 0.98, 'F': 0.96, 'L': 0.96, 'B': 1.0, 'P': 1.0, 'R': 1.06, 'S': 0.92, 'T': 1.08, 'J': 0.9, 'I': 1.0,
+         'O': 1.24, 'Q': 1.24, 'C': 1.14, 'G': 1.18, 'D': 1.18, 'H': 1.12, 'N': 1.12, 'U': 1.1, 'A': 1.06, 'V': 1.06,
+         'M': 1.08, 'W': 1.04, 'X': 1.08, 'Y': 1.08, 'K': 1.12, 'Z': 1.02}      # classical: wide rounds, narrow E F L S
+WIDE = {**sans.WIDE, **{c: w * 1.21 for c, w in _CAPW.items()},
         's': 0.9, 'a': 0.95, 'e': 0.98, 'c': 0.96, 'o': 1.03, 'g': 0.96, 'r': 0.96, 'v': 0.97, 'x': 0.97, 'y': 0.97, 'z': 0.92}
 
 
