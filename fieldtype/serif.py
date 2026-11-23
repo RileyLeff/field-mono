@@ -1,28 +1,32 @@
-"""Field Serif: the sans's letters with stroke contrast and wedge serifs.
+"""Field Serif: a book face on the family's skeletons.
 
-The engine already makes horizontals lighter than verticals, so a serif weight is a sans weight with a much lighter
-horizontal: bowls and arches take a vertical stress from that alone. What is drawn here is the rest: slab-like wedge
-serifs on the feet and tops of stems, a flag on the top left of lowercase stems, beaks on the arms of E F L T Z,
-and diagonals in thick and thin (the stroke falling to the right is the heavy one). Letters not redrawn here are the
-sans's. Proportions are set against Charter, Georgia and Iowan: narrower lowercase, wider and heavier capitals."""
+Set against Times New Roman and New Computer Modern: strong contrast with a vertical stress, round bowls, long thin
+bracketed serifs, ball terminals, a smaller x-height under tall capitals and ascenders. The engine makes horizontals
+lighter than verticals, so most of the contrast is the weight itself (a horizontal about four tenths of a stem);
+what is drawn here is everything that rule cannot give: serifs, terminals, diagonals in thick and thin, and the
+letters whose stress does not follow the direction of the stroke (s, S) or whose form a serif changes (g, c, e, f, r).
+Letters not redrawn here are the sans's."""
 import contextlib
 import math
 from . import mono, sans
 from .engine import Raw
-from .mono import P, XH, CAP, ASC, DESC, OV, BIG, XL, XR, CL, CR, top, bot, lft, rgt, tb
+from .mono import P, XH, CAP, DESC, OV, BIG, XL, XR, CL, CR, LB, RB, top, bot, lft, rgt, tb
 from .sans import w3
 
 DRAWN = {}
 GUJARATI = False
-# (wght, (V, H, XS)): stems a sixth of the x-height, thins about six tenths of a stem
-REG, BOLD = (88, 52, 0.98), (128, 70, 1.0)
+# (wght, (V, H, XS)), as drawn; the build then sets everything at SIZE
+REG, BOLD = (90, 37, 1.02), (138, 48, 1.05)
 _at = lambda t: tuple(r + (b - r) * t for r, b in zip(REG, BOLD))
 WEIGHTS = {'Light': (300, _at(-1 / 3)), 'Regular': (400, REG), 'Medium': (500, _at(1 / 3)), 'Semibold': (600, _at(2 / 3)),
            'Bold': (700, BOLD)}
-SB = (80, 66, 54)          # sidebearing of a stem, measured from the stem; the serifs reach into it
-CAPWT = 1.07               # capitals are drawn a little heavier than lowercase
-LEN, CLEN, DLEN = 56, 64, 40      # how far a serif runs past its stem: lowercase, capitals, on a diagonal
-RISE = 20                  # a serif is this much thicker where it meets the stem than at its tip
+SIZE = 0.93                # the x-height comes down to 484
+CAPY = 1.10                # capitals and figures stand 1.48 x-heights tall
+ASC = 800                  # ascenders a little taller than the capitals
+K, KC = 0.585, 0.58        # round bowls: the mono's squareness is what made the first draft read as a slab
+SB = (70, 60, 50)          # sidebearing of a stem, measured from the stem; the serifs reach into it
+CAPWT = 1.08               # capitals are drawn a little heavier than lowercase
+LEN, CLEN, DLEN = 64, 74, 50      # how far a serif runs past its stem: lowercase, capitals, on a diagonal
 
 
 def glyph(chars, wt=1.0, k=None, bwt=None):
@@ -35,22 +39,33 @@ def glyph(chars, wt=1.0, k=None, bwt=None):
 
 # ---------------------------------------------------------------- parts
 
-def tip(): return 0.62 * mono.P.H                      # thickness of a serif at its tip
-def thin(): return 1.22 * mono.P.H / mono.P.V          # weight of a thin diagonal, as a share of a thick one
+def tip(): return 0.8 * mono.P.H                       # thickness of a serif at its tip
+def thin(): return 1.3 * mono.P.H / mono.P.V           # weight of a thin diagonal, as a share of a thick one
 def hv(g, wt=1.0): return mono.P.V * g.wt * wt / 2
+def ballr(g): return 0.57 * mono.P.V * g.wt
 
 def _raw(g, pts):
-    g.shapes.append(Raw([[pts[0]] + [('L', q) for q in pts[1:]]]))
+    """pts: points, or (c1, c2, p) triples for curves."""
+    g.shapes.append(Raw([[pts[0]] + [('C',) + tuple(q) if isinstance(q[0], tuple) else ('L', q) for q in pts[1:]]]))
 
 def slab(g, xa, xb, y, sides='lr', d=1, l=None):
-    """A wedge serif across the end of a stroke whose edges at y are xa and xb. d=1 stands on y (a foot), d=-1
-    hangs from it (a top)."""
+    """A bracketed serif across the end of a stroke whose edges at y are xa and xb. d=1 stands on y (a foot),
+    d=-1 hangs from it (a top). Thin and flat to the tip, curving up into the stem."""
     l = LEN if l is None else l
-    t0, t1 = tip(), tip() + RISE
+    t = tip()
     L, R = (l if 'l' in sides else 0), (l if 'r' in sides else 0)
+    br = lambda n: min(0.62 * n, 44)                    # height of the bracket
     pts = [(xa - L, y), (xb + R, y)]
-    pts += [(xb + R, y + d * t0), (xb, y + d * t1)] if R else [(xb, y + d * t1)]
-    pts += [(xa, y + d * t1), (xa - L, y + d * t0)] if L else [(xa, y + d * t1)]
+    if R:
+        pts += [(xb + R, y + d * t), (xb + R * 0.6, y + d * t),
+                ((xb + R * 0.25, y + d * t), (xb, y + d * (t + br(R) * 0.45)), (xb, y + d * (t + br(R))))]
+    else:
+        pts += [(xb, y + d * t)]
+    if L:
+        pts += [(xa, y + d * (t + br(L))),
+                ((xa, y + d * (t + br(L) * 0.45)), (xa - L * 0.25, y + d * t), (xa - L * 0.6, y + d * t)), (xa - L, y + d * t)]
+    else:
+        pts += [(xa, y + d * t)]
     _raw(g, pts)
 
 def feet(g, x, y=0, sides='lr', d=1, l=None, wt=1.0):
@@ -58,16 +73,24 @@ def feet(g, x, y=0, sides='lr', d=1, l=None, wt=1.0):
     slab(g, x - h, x + h, y, sides, d, l)
 
 def flag(g, x, y, side=-1, l=None, wt=1.0):
-    """The serif at the top of a lowercase stem: a wedge to the left whose upper edge falls away from the stem."""
-    l = LEN * 0.9 if l is None else l
+    """The serif at the top of a lowercase stem: a wedge whose upper edge falls away from the top of the stem
+    and whose underside curves back into it."""
+    l = LEN * 0.82 if l is None else l
     e = x + side * hv(g, wt)
-    a = 16
-    _raw(g, [(e, y), (e + side * l, y - a), (e + side * l, y - a - tip()), (e, y - a - tip() - RISE - 8)])
+    a, t, b = l * 0.42, 9, 58
+    _raw(g, [(e, y), (e + side * l, y - a), (e + side * l, y - a - t),
+             ((e + side * l * 0.4, y - a - t - 4), (e, y - a - t - b * 0.5), (e, y - a - t - b))])
 
-def beak(g, x, yc, d, side=1, h=64):
-    """The end of an arm: a wedge standing on the bar (d=1) or hanging from it (d=-1), flat on the outside."""
+def beak(g, x, yc, d, side=1, h=96):
+    """The end of an arm: a wedge standing on the bar (d=1) or hanging from it (d=-1), upright on the outside."""
     hh = mono.P.H * g.wt * g.hs / 2
-    _raw(g, [(x, yc - d * hh), (x, yc + d * (hh + h)), (x - side * 16, yc + d * (hh + h)), (x - side * 62, yc + d * hh)])
+    w = 0.34 * mono.P.V
+    _raw(g, [(x, yc - d * hh), (x, yc + d * (hh + h)), (x - side * 9, yc + d * (hh + h)),
+             ((x - side * w * 0.9, yc + d * (hh + h * 0.45)), (x - side * w * 1.6, yc + d * hh), (x - side * w * 3.2, yc + d * hh))])
+
+def ball(g, cx, cy, r=None):
+    r = ballr(g) if r is None else r
+    g.blob(cx - r, cy - r, cx + r, cy + r, k=0.56)
 
 def diag(g, x0, y0, x1, y1, wt=1.0, ext=60):
     """A diagonal stroke, and half its width measured along a horizontal."""
@@ -129,21 +152,32 @@ def _u(g):
 
 @glyph('r')
 def _r(g):
-    sans._r(g); flag(g, 220, XH)
+    """The arm is a hairline that ends in a ball."""
+    T = mono.T
+    g.stem(220, 0, XH); flag(g, 220, XH)
     if not mono.ITAL: feet(g, 220)
+    g.S(220, 330, w=0.5).C((220, 430), (286, T), (356, T), w=1).L(392, T)
+    r = ballr(g)
+    ball(g, 404, T + mono.HH - r)
 
 @glyph('ı')
 def _dotless_i(g):
     flag(g, 300, XH); leg(g, 300, XH)
 
+def _idot(g):
+    ball(g, 296, 690, 0.62 * mono.P.V)
+
 @glyph('i')
-def _i(g): _dotless_i(g); sans._idot(g)
+def _i(g): _dotless_i(g); _idot(g)
 
 @glyph('ȷ')
-def _dotless_j(g): sans._dotless_j(g); flag(g, 300, XH)
+def _dotless_j(g):
+    y = DESC + mono.HH
+    g.S(300, XH).L(300, y + 130).A(176, y, 'v').L(150, y); flag(g, 300, XH)
+    ball(g, 140, y - mono.HH + ballr(g))
 
 @glyph('j')
-def _j(g): _dotless_j(g); sans._idot(g)
+def _j(g): _dotless_j(g); _idot(g)
 
 @glyph('l')
 def _l(g):
@@ -154,17 +188,21 @@ def _k(g):
     first(g, XL, ASC)
     a, ha = diag(g, 165, 232, 474, XH, wt=thin(), ext=50); lft(top(a, XH), XL)
     b, hb = diag(g, 262, 352, 494, 0, ext=(0, 50)); bot(b, 0)
-    dslab(g, 474, XH, ha, -1, l=30)
-    if not mono.ITAL: dslab(g, 494, 0, hb, l=30)
+    dslab(g, 474, XH, ha, -1, l=40)
+    if not mono.ITAL: dslab(g, 494, 0, hb, l=40)
 
 @glyph('b')
-def _b(g): mono._b(g); flag(g, XL, ASC)
+def _b(g): g.stem(XL, 0, ASC); mono._bowl(g, XL, 480, mono.T, mono.B, deep='top'); flag(g, XL, ASC)
 
 @glyph('d')
-def _d(g): mono._d(g); flag(g, XR, ASC); feet(g, XR, 0, 'r', l=40)
+def _d(g): g.stem(XR, 0, ASC); mono._bowl(g, XR, 120, mono.T, mono.B, deep='bottom'); flag(g, XR, ASC); feet(g, XR, 0, 'r', l=46)
+
+@glyph('')
+def _a_italic(g): sans._a_italic(g)
 
 @glyph('')
-def _d_italic(g): sans._d_italic(g); flag(g, XR, ASC)
+def _d_italic(g):
+    mono._tail(g, XR, ASC, sans._tail_out()); mono._bowl(g, XR, 120, mono.T, mono.B, deep='bottom'); flag(g, XR, ASC)
 
 @glyph('p')
 def _p(g): mono._p(g); flag(g, XL, XH); feet(g, XL, DESC)
@@ -173,19 +211,89 @@ def _p(g): mono._p(g); flag(g, XL, XH); feet(g, XL, DESC)
 def _q(g): mono._q(g); feet(g, XR, DESC)
 
 @glyph('a')
-def _a(g): sans._a(g); feet(g, XR, 0, 'r', l=36)
+def _a(g):
+    """The sans's a; the top ends in a ball and the stem in a small foot."""
+    T, B = mono.T, mono.B
+    g.S(XR, 0).L(XR, 330).A(300, T, 'v').A(150, 400, 'h', w=0.5, t=0.8)
+    r = ballr(g)
+    ball(g, 162 + r * 0.25, 392)
+    y = 296
+    (g.S(XR, 180, w=0.58).C((XR, y - 46), (372, y), (296, y), w=1).A(116, y / 2 + 12, 'h').A(280, B, 'v')
+      .C((352, B), (404, 84), (XR - 24, 196), w=0.5))
+    feet(g, XR, 0, 'r', l=44)
 
-@glyph('g')
-def _g(g): sans._g(g); flag(g, XR, XH, side=1, l=44)
+@glyph('g', bwt=0.86)
+def _g(g):
+    """Two storeys: a small bowl with an ear, and a loop hung from it by a link."""
+    H = mono.HH
+    g.ring(98, 172, 424, XH + OV)
+    g.S(404, 452, wt=1).C((430, 500), (470, mono.TF), (512, mono.TF))                 # ear
+    ball(g, 516, mono.TF + H - ballr(g) * 0.8, ballr(g) * 0.8)
+    yl = 26                                                                          # top of the loop
+    g.S(196, 196, wt=0.9, w=0.6).C((128, 164), (112, 96), (178, yl + 8), w=1.0).C((210, yl - 6), (250, yl - H * 0), (300, yl - H))   # link
+    g.S(240, yl - H, wt=1).L(372, yl - H).A(506, -84, 'h').A(330, DESC + H - 8, 'v').L(256, DESC + H - 8).A(78, -106, 'h').A(196, yl - H + 6, 'v', t=0.9)
 
 @glyph('f')
-def _f(g): sans._f(g); feet(g, 300)
+def _f(g):
+    at = ASC + OV - mono.HH
+    s = g.S(300, DESC + 40 if mono.ITAL else 0).L(300, ASC - 150).A(408, at, 'v').L(430, at)
+    ball(g, 446, at + mono.HH - ballr(g))
+    g.bar(300 - 132, 300 + 148, mono.TF)
+    if not mono.ITAL: feet(g, 300)
+
+@glyph('')
+def _f_italic(g): _f(g)
+
+@glyph('t')
+def _t(g):
+    sans._foot(g, 300, 660, 172); g.bar(300 - 132, 300 + 150, mono.TF)
+    e = 300 - hv(g)
+    _raw(g, [(e, mono.TF), (e, 640), ((e - 6, 590), (e - 30, mono.TF + mono.HH + 6), (e - 64, mono.TF + mono.HH)), (e - 64, mono.TF)])      # the bracket from the bar up to the top
+
+def _cee(g, x0, x1, t, b, ytop, ybot, w0=0.9):
+    """An open bowl: heavy where it starts at the upper right, tapering to a point where it ends at the lower right."""
+    h = hv(g); l, r, cx, m = x0 + h, x1 - h, (x0 + x1) / 2 + 8, (t + b) / 2
+    return g.S(r - 6, ytop, w=w0).A(cx, t, 'v', w=1).A(l, m, 'h').A(cx, b, 'v').A(r + 14, ybot, 'h', w=0.45, t=0.66)
+
+@glyph('c')
+def _c(g):
+    _cee(g, LB + 8, RB + 2, mono.T, mono.B, 396, 196, 0.6)
+    ball(g, RB + 2 - hv(g) - 10, 398)
 
 @glyph('e')
 def _e(g):
-    y = 262
-    g.ring(mono.LB, -OV, mono.RB, XH + OV).cut(300, 104, BIG, y - mono.P.H / 2)
-    g.bar(120, 480, y)
+    y, h = 280, hv(g)
+    l, r = LB + h, RB - h
+    g.bar(l, r, y)
+    g.S(r, y, w=0.96).A(300, mono.T, 'v', w=1).A(l, mono.M, 'h').A(304, mono.B, 'v').A(r + 12, 176, 'h', w=0.45, t=0.66)
+
+def _ess(g, xl, xr, t, b, cx=300, bk=40):
+    """s with its weight in the spine: the engine would make the middle a hairline and the sides stems, so the
+    spine is thickened by hand and the sides lightened. Both ends carry an upright beak."""
+    V, H = mono.P.V, mono.P.H
+    m = (t + b) / 2 + 6
+    yu, yl = (t + m) / 2 + 2, (m + b) / 2 - 2
+    dx, dy = (xr - xl) * 0.3, (yu - yl) * 0.16
+    ty2 = dy * dy / (dx * dx + dy * dy)
+    sp = 0.9 * V / (H + (V - H) * ty2)
+    side, end = 0.62, 0.36
+    xa, ya = xr - 10, yu + (t - yu) * 0.18              # upper end
+    xb, yb = xl + 4, yl - (yl - b) * 0.22               # lower end
+    (g.S(xa, ya, w=end).A(cx, t, 'v', w=1).A(xl, yu, 'h', w=side)
+      .C((xl, yu - (yu - m) * 0.8), (cx - dx, m + dy), (cx, m), w=sp).C((cx + dx, m - dy), (xr, yl + (m - yl) * 0.8), (xr, yl), w=side)
+      .A(cx, b, 'v', w=1).A(xb, yb, 'h', w=end))
+    e = V * end * g.wt / 2
+    _raw(g, [(xa + e, ya + 26), (xa + e, ya - bk), (xa + e - 8, ya - bk), ((xa, ya - bk * 0.4), (xa - e, ya - 6), (xa - e, ya + 26))])
+    _raw(g, [(xb - e, yb - 26), (xb - e, yb + bk), (xb - e + 8, yb + bk), ((xb, yb + bk * 0.4), (xb + e, yb + 6), (xb + e, yb - 26))])
+
+@glyph('s')
+def _s(g): _ess(g, 140, 462, mono.T, mono.B)
+
+@glyph('S')
+def _S(g): _ess(g, 112, 490, mono.CT, mono.B, bk=56)
+
+@glyph('o')
+def _o(g): g.ring(LB - 6, -OV, RB + 6, XH + OV)
 
 @glyph('v')
 def _v(g):
@@ -205,7 +313,7 @@ def _vv(g, xo, xb, h, wt, l):
 def _w(g): _vv(g, w3(-32, -40, -78), w3(128, 126, 112), XH, w3(0.97, 0.92, 0.8), DLEN)
 
 @glyph('W')
-def _W(g): _vv(g, w3(-78, -86, -120), w3(116, 114, 100), CAP, w3(0.97, 0.92, 0.82), 50)
+def _W(g): _vv(g, w3(-78, -86, -120), w3(116, 114, 100), CAP, w3(0.97, 0.92, 0.82), 56)
 
 def _ex(g, xl, xr, h, l):
     a, ha = diag(g, xl, h, xr, 0); tb(a, h)
@@ -213,20 +321,21 @@ def _ex(g, xl, xr, h, l):
     dslab(g, xl, h, ha, -1, l=l); dslab(g, xr, 0, ha, l=l); dslab(g, xr, h, hb, -1, l=l); dslab(g, xl, 0, hb, l=l)
 
 @glyph('x')
-def _x(g): _ex(g, 104, 496, XH, 34)
+def _x(g): _ex(g, 104, 496, XH, 42)
 
 @glyph('X')
-def _X(g): _ex(g, 88, 512, CAP, 44)
+def _X(g): _ex(g, 88, 512, CAP, 52)
 
 @glyph('y')
 def _y(g):
     a, ha = diag(g, 104, XH, 300, 0); tb(a, XH)
-    b, hb = diag(g, 496, XH, 216, DESC, wt=thin()); tb(b, XH, DESC)
+    b, hb = diag(g, 496, XH, 232, DESC + 60, wt=thin(), ext=(60, 0)); top(b, XH)
     dslab(g, 104, XH, ha, -1); dslab(g, 496, XH, hb, -1)
-    dslab(g, 216, DESC, hb, 1, 'l', l=56)
+    g.S(232, DESC + 60, wt=thin()).C((214, DESC + 26), (190, DESC + mono.HH), (160, DESC + mono.HH))
+    ball(g, 150, DESC + ballr(g))
 
 @glyph('z')
-def _z(g): mono._z(g); beak(g, 92, mono.TF, -1, side=-1, h=44); beak(g, 508, mono.BF, 1, h=44)
+def _z(g): mono._z(g); beak(g, 92, mono.TF, -1, side=-1, h=60); beak(g, 508, mono.BF, 1, h=60)
 
 
 # ---------------------------------------------------------------- capitals
@@ -240,24 +349,40 @@ def cstem(g, x, top_='lr', bot_='lr', wt=1.0, y1=CAP):
 def _A(g):
     a, ha = diag(g, 300, CAP, 80, 0, wt=thin()); tb(a, CAP)
     b, hb = diag(g, 300, CAP, 520, 0); tb(b, CAP)
-    g.bar(150, 450, 205)
-    dslab(g, 80, 0, ha, l=52); dslab(g, 520, 0, hb, l=52)
+    g.bar(150, 450, 215)
+    dslab(g, 80, 0, ha, l=60); dslab(g, 520, 0, hb, l=60)
 
 @glyph('B')
 def _B(g): mono._B(g); feet(g, CL, CAP, 'l', -1, CLEN); feet(g, CL, 0, 'l', 1, CLEN)
+
+@glyph('C')
+def _C(g):
+    _cee(g, 72, 540, mono.CT, mono.B, 500, 250, 0.5)
+    e = mono.P.V * 0.5 * g.wt / 2; x = 540 - hv(g) - 6
+    _raw(g, [(x + e, 530), (x + e, 440), (x + e - 8, 440), ((x, 470), (x - e, 496), (x - e, 530))])
 
 @glyph('D')
 def _D(g): mono._D(g); feet(g, CL, CAP, 'l', -1, CLEN); feet(g, CL, 0, 'l', 1, CLEN)
 
 @glyph('E')
 def _E(g):
-    cstem(g, 148, 'l', 'l'); g.bar(148, 516, mono.CTF); g.bar(148, 440, mono.CM + 8); g.bar(148, 516, mono.BF)
-    beak(g, 516, mono.CTF, -1); beak(g, 516, mono.BF, 1, h=78)
+    cstem(g, 148, 'l', 'l'); g.bar(148, 516, mono.CTF); g.bar(148, 430, mono.CM + 8); g.bar(148, 516, mono.BF)
+    beak(g, 516, mono.CTF, -1); beak(g, 516, mono.BF, 1, h=116)
+    beak(g, 430, mono.CM + 8, 1, h=44); beak(g, 430, mono.CM + 8, -1, h=44)
 
 @glyph('F')
 def _F(g):
-    cstem(g, 156, 'l', 'lr'); g.bar(156, 520, mono.CTF); g.bar(156, 444, mono.CM - 4)
+    cstem(g, 156, 'l', 'lr'); g.bar(156, 520, mono.CTF); g.bar(156, 434, mono.CM - 4)
     beak(g, 520, mono.CTF, -1)
+    beak(g, 434, mono.CM - 4, 1, h=44); beak(g, 434, mono.CM - 4, -1, h=44)
+
+@glyph('G')
+def _G(g):
+    h = hv(g); l, r, cx = 64 + h, 536 - h, 308
+    g.S(r - 14, 500, w=0.5).A(cx, mono.CT, 'v', w=1).A(l, mono.CM, 'h').A(cx, mono.B, 'v').A(r - 4, 200, 'h').L(r - 4, 300)
+    feet(g, r - 4, 304, 'lr', -1, 46)
+    e = mono.P.V * 0.5 * g.wt / 2; x = r - 14
+    _raw(g, [(x + e, 530), (x + e, 440), (x + e - 8, 440), ((x, 470), (x - e, 496), (x - e, 530))])
 
 @glyph('H')
 def _H(g): cstem(g, CL); cstem(g, CR); g.bar(CL, CR, mono.CM)
@@ -266,7 +391,9 @@ def _H(g): cstem(g, CL); cstem(g, CR); g.bar(CL, CR, mono.CM)
 def _I(g): cstem(g, 300)
 
 @glyph('J')
-def _J(g): sans._J(g); feet(g, 414, CAP, 'lr', -1, CLEN)
+def _J(g):
+    g.S(414, CAP).L(414, 200).A(270, mono.B, 'v').A(140, 130, 'h', w=0.6, t=0.8); feet(g, 414, CAP, 'lr', -1, CLEN)
+    ball(g, 150, 126)
 
 @glyph('K')
 def _K(g):
@@ -277,18 +404,18 @@ def _K(g):
 
 @glyph('L')
 def _L(g):
-    cstem(g, 162, 'lr', 'l'); g.bar(162, 520, mono.BF); beak(g, 520, mono.BF, 1, h=78)
+    cstem(g, 162, 'lr', 'l'); g.bar(162, 520, mono.BF); beak(g, 520, mono.BF, 1, h=124)
 
 @glyph('M', bwt=0.95)
 def _M(g):
-    a, b, t = 36, 564, 0.74
+    a, b, t = 36, 564, thin() * 1.1
     cstem(g, a, 'l', 'lr', wt=t); cstem(g, b, 'r', 'lr')
     for x, w in ((a, 1), (b, thin())):
-        lft(rgt(bot(top(g.line(x, CAP, 300, 190, wt=w), CAP), 190), b + hv(g) - 6), a - hv(g, t) + 4)
+        lft(rgt(bot(top(g.line(x, CAP, 300, 150, wt=w), CAP), 150), b + hv(g) - 6), a - hv(g, t) + 2)
 
 @glyph('N')
 def _N(g):
-    t = 0.74
+    t = thin() * 1.1
     cstem(g, CL, 'l', 'lr', wt=t); cstem(g, CR, 'lr', '', wt=t)
     lft(rgt(tb(g.line(CL, CAP, CR, 0), CAP), CR + hv(g, t)), CL - hv(g, t))
 
@@ -298,55 +425,64 @@ def _P(g): mono._P(g); feet(g, 136, CAP, 'l', -1, CLEN); feet(g, 136, 0, 'lr', 1
 @glyph('R')
 def _R(g):
     g.stem(CL, 0, CAP); feet(g, CL, CAP, 'l', -1, CLEN); feet(g, CL, 0, 'lr', 1, CLEN)
-    g.S(CL, mono.CTF).L(296, mono.CTF).A(480, 496, 'h').A(296, 330, 'v').L(CL, 330)
-    s, hw = diag(g, 296, 322, 508, 0, ext=(0, 50)); bot(s, 0)
-    dslab(g, 508, 0, hw, 1, 'r', l=44)
+    g.S(CL, mono.CTF).L(296, mono.CTF).A(480, 506, 'h').A(296, 350, 'v').L(CL, 350)
+    s, hw = diag(g, 296, 342, 508, 0, ext=(0, 50)); bot(s, 0)
+    dslab(g, 508, 0, hw, 1, 'r', l=52)
 
 @glyph('T')
 def _T(g):
     cstem(g, 300, '', 'lr'); g.bar(64, 536, mono.CTF)
-    beak(g, 536, mono.CTF, -1, h=72); beak(g, 64, mono.CTF, -1, side=-1, h=72)
+    beak(g, 536, mono.CTF, -1, h=110); beak(g, 64, mono.CTF, -1, side=-1, h=110)
 
 @glyph('U')
-def _U(g): mono._U(g); feet(g, CL, CAP, 'lr', -1, CLEN); feet(g, CR, CAP, 'lr', -1, CLEN)
+def _U(g):
+    t = thin() * 1.1
+    g.S(CL, CAP).L(CL, 240).A(300, mono.B, 'v').A(CR, 240, 'h', w=t).L(CR, CAP)
+    feet(g, CL, CAP, 'lr', -1, CLEN); feet(g, CR, CAP, 'lr', -1, CLEN, wt=t)
 
 @glyph('V')
 def _V(g):
     a, ha = diag(g, 82, CAP, 300, 0); tb(a, CAP)
     b, hb = diag(g, 518, CAP, 300, 0, wt=thin()); tb(b, CAP)
-    dslab(g, 82, CAP, ha, -1, l=50); dslab(g, 518, CAP, hb, -1, l=50)
+    dslab(g, 82, CAP, ha, -1, l=56); dslab(g, 518, CAP, hb, -1, l=56)
 
 @glyph('Y')
 def _Y(g):
     g.stem(300, 0, 340); feet(g, 300, 0, 'lr', 1, CLEN)
     for x, w in ((84, 1), (516, thin())):
         s, hw = diag(g, x, CAP, 300, 300, wt=w, ext=(60, 0)); bot(top(s, CAP), 285)
-        dslab(g, x, CAP, hw, -1, l=46)
+        dslab(g, x, CAP, hw, -1, l=52)
 
 @glyph('Z')
-def _Z(g): mono._Z(g); beak(g, 84, mono.CTF, -1, side=-1); beak(g, 516, mono.BF, 1, h=78)
+def _Z(g): mono._Z(g); beak(g, 84, mono.CTF, -1, side=-1); beak(g, 516, mono.BF, 1, h=116)
 
 @glyph('1')
-def _one(g): sans._one(g); feet(g, 330, 0, 'lr', 1, 70)
+def _one(g): sans._one(g); feet(g, 330, 0, 'lr', 1, 84)
 
 
 # ---------------------------------------------------------------- widths
 
-WIDE = {**sans.WIDE, **{c: sans.WIDE.get(c, 1.0) * 1.1 for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'},
-        's': 0.9, 'a': 0.95, 'e': 0.95, 'c': 0.95, 'r': 0.96}
+_CAPW = {'E': 0.9, 'F': 0.9, 'L': 0.9, 'B': 0.95, 'P': 0.95, 'R': 1.0, 'S': 0.9, 'T': 1.04, 'J': 0.9, 'I': 1.0,
+         'O': 1.14, 'Q': 1.14, 'C': 1.08, 'G': 1.1, 'D': 1.1, 'H': 1.08, 'N': 1.08, 'U': 1.06, 'A': 1.1, 'V': 1.08,
+         'M': 1.06, 'W': 1.04, 'X': 1.06, 'Y': 1.06, 'K': 1.08, 'Z': 1.0}
+WIDE = {**sans.WIDE, **{c: w * 1.12 for c, w in _CAPW.items()},
+        's': 0.9, 'a': 0.95, 'e': 0.98, 'c': 0.96, 'o': 1.03, 'g': 0.96, 'r': 0.96, 'v': 0.97, 'x': 0.97, 'y': 0.97, 'z': 0.92}
 
 
 @contextlib.contextmanager
 def active():
-    """The sans's tables with the serif's drawings, widths and spacing on top."""
+    """The sans's tables with the serif's drawings, proportions and spacing on top."""
     with sans.active():
         mono.GLYPHS.update(DRAWN)
         for ch in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
             fn, wt, k, bwt = mono.GLYPHS[ch]
             mono.GLYPHS[ch] = (fn, wt * CAPWT, k, bwt * CAPWT)
-        saved = sans.WIDE, sans.SB
-        sans.WIDE, sans.SB = WIDE, SB
+        mono.ITALIC.update({'f': ''})
+        saved = sans.WIDE, sans.SB, sans.SIZE, sans.CAPY, P.K, P.KC, mono.ASC, mono.TALL, mono.DOT
+        sans.WIDE, sans.SB, sans.SIZE, sans.CAPY, P.K, P.KC, mono.ASC = WIDE, SB, SIZE, CAPY, K, KC, ASC
+        mono.TALL = (ASC + 72, ASC + 202)
+        mono.DOT = (242, -6, 358, 110)      # full stops nearer the weight of a stem than of the sans's dot
         try:
             yield
         finally:
-            sans.WIDE, sans.SB = saved
+            sans.WIDE, sans.SB, sans.SIZE, sans.CAPY, P.K, P.KC, mono.ASC, mono.TALL, mono.DOT = saved
