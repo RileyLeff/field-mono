@@ -13,6 +13,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.reverseContourPen import ReverseContourPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib.scaleUpem import scale_upem
 import build
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fieldtype import mono
@@ -454,16 +455,34 @@ def _name(ch):
     return build.glyph_name(ch)
 
 
-def _glyph(conts):
+FINE = 4      # the variable font's grid: units per engine unit
+
+
+def _glyph(conts, k=1):
     pen = TTGlyphPen(None)
     rp = ReverseContourPen(pen)        # the engine draws counter-clockwise outers; TrueType wants them clockwise
+    up = lambda p: (p[0] * k, p[1] * k)
     for c in conts:
-        rp.moveTo(c[0][1])
+        rp.moveTo(up(c[0][1]))
         for s in c:
-            if s[0] == 'L': rp.lineTo(s[-1])
-            else: rp.qCurveTo(*s[2:])
+            if s[0] == 'L': rp.lineTo(up(s[-1]))
+            else: rp.qCurveTo(*[up(q) for q in s[2:]])
         rp.closePath()
     return pen.glyph(dropImpliedOnCurves=False)
+
+
+def fine(font, conts):
+    """Put a master on a grid FINE times finer and redraw its glyphs there. The refitted curves are short, and
+    rounded to whole units on a 1000 grid their joins kink by a few degrees, which shows at large sizes."""
+    scale_upem(font, font['head'].unitsPerEm * FINE)
+    glyf, hmtx = font['glyf'], font['hmtx']
+    for name, c in conts.items():
+        g = _glyph(c, FINE)
+        glyf[name] = g
+        if g.numberOfContours:
+            g.recalcBounds(glyf)
+            hmtx[name] = (hmtx[name][0], g.xMin)
+    return font
 
 
 def _master(glyphs, adv, family, wght, italic=False):
@@ -488,7 +507,7 @@ def _master(glyphs, adv, family, wght, italic=False):
                 sxHeight=P.XH, sCapHeight=P.CAP, xAvgCharWidth=round(adv), usWeightClass=wght, fsSelection=1 if italic else 0x40)
     fb.font['head'].macStyle = 2 if italic else 0
     fb.setupPost(isFixedPitch=1, italicAngle=-mono.SLANT if italic else 0, underlinePosition=-120, underlineThickness=round(mono.REG[1]))
-    return fb.font
+    return fine(fb.font, {'.notdef': nd, **{_name(ch): g for ch, g in glyphs.items()}})
 
 
 def outlines(italic=False):
