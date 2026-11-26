@@ -78,6 +78,9 @@ input[type=range] { width:min(220px,50vw); accent-color:var(--accent); } input[t
 .wl { font-size:clamp(24px,5.4vw,52px); line-height:1.15; padding:10px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; } .wl:last-child { border-bottom:0; }
 .tx { padding:12px 0; border-bottom:1px solid var(--rule); line-height:1.45; } .tx:last-child { border-bottom:0; } .tx p { max-width:62ch; margin:0; }
 .kern { font-size:clamp(30px,6.6vw,64px); line-height:1.2; overflow-wrap:anywhere; }
+#gbox { font-family:var(--gface,var(--ui)); font-weight:var(--gwt,400); font-style:var(--gital,normal); overflow-x:auto; }
+#gbox pre.gl { font-size:var(--gsz,34px); line-height:1.3; }
+#gbar[data-face="mono"] .gso, #gbar[data-face="serif"] .gso { display:none; }
 pre.gl { font:inherit; font-size:clamp(20px,3.6vw,34px); line-height:1.45; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
 .fig { font-size:clamp(18px,3vw,26px); line-height:1.5; } .fig td { padding:0 18px 0 0; text-align:right; } .fig td:first-child { text-align:left; color:var(--muted); } table { border-collapse:collapse; }
 .code { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; font:500 12px var(--label); margin-top:14px; }
@@ -182,7 +185,13 @@ ul { margin:0 0 12px; padding-left:20px; max-width:66ch; } li { margin-bottom:6p
 
 <section>
   <h2>Glyphs</h2>
-  <div class="box live"><pre class="gl">__GLYPHS__</pre></div>
+  <div class="bar" id="gbar">
+    <div class="seg" id="gfseg" role="group" aria-label="glyph family"><button type="button" data-f="sans">Sans</button><button type="button" data-f="serif">Serif</button><button type="button" data-f="mono">Mono</button></div>
+    <div class="seg" id="gwseg" role="group" aria-label="glyph weight">__GWBTN__</div>
+    <label for="gsz">size</label><input type="range" id="gsz" min="16" max="400" step="1" value="34"><output id="gszo" for="gsz">34px</output>
+    <label class="chk"><input type="checkbox" id="git"> italic</label>
+  </div>
+  <div class="box" id="gbox"><pre class="gl">__GLYPHS__</pre></div>
 </section>
 
 <section>
@@ -229,6 +238,21 @@ __HL__  function code(i) {
   hlc.addEventListener('change', function () { put('fs-hl', hlc.checked ? '1' : '0'); code(lang); });
   if (get('fs-hl') === '0') hlc.checked = false;
   code(get('fs-lang') || 0);
+  var gbar = document.getElementById('gbar'), gbox = document.getElementById('gbox'), gf = document.getElementById('gfseg'), gw = document.getElementById('gwseg'), gsz = document.getElementById('gsz'), gszo = document.getElementById('gszo'), git = document.getElementById('git'), gwt = 400;
+  function press(group, key, v) { Array.prototype.forEach.call(group.children, function (b) { b.setAttribute('aria-pressed', b.dataset[key] === String(v) ? 'true' : 'false'); }); }
+  function gweight(w) { gwt = +w; gbox.style.setProperty('--gwt', w); put('fs-gwt', w); press(gw, 'w', w); }
+  function gface(f) {
+    gbar.dataset.face = f; put('fs-gface', f); press(gf, 'f', f);
+    gbox.style.setProperty('--gface', 'var(--' + { sans: 'ui', serif: 'serif', mono: 'label' }[f] + ')');
+    if (f !== 'sans' && gwt > __MONOMAX__) gweight(__MONOMAX__);
+  }
+  function gsize() { gbox.style.setProperty('--gsz', gsz.value + 'px'); gszo.textContent = gsz.value + 'px'; put('fs-gsz', gsz.value); }
+  gf.addEventListener('click', function (e) { if (e.target.dataset.f) gface(e.target.dataset.f); });
+  gw.addEventListener('click', function (e) { if (e.target.dataset.w) gweight(e.target.dataset.w); });
+  gsz.addEventListener('input', gsize);
+  git.addEventListener('change', function () { gbox.style.setProperty('--gital', git.checked ? 'italic' : 'normal'); });
+  if (get('fs-gsz')) gsz.value = get('fs-gsz');
+  gweight(get('fs-gwt') || 400); gface({ mono: 'mono', serif: 'serif' }[get('fs-gface')] || 'sans'); gsize();
   if (get('fs-sz')) sz.value = get('fs-sz');
   weight(get('fs-wt') || 400); face({ mono: 'mono', serif: 'serif' }[get('fs-face')] || 'sans'); size(); kern();
 })();
@@ -237,7 +261,7 @@ __HL__  function code(i) {
 
 out = os.path.join(ROOT, 'build', 'field-sans-specimen.html')
 html = (HTML.replace('__FACES__', FACES).replace('__CBTN__', ''.join('<button type="button" data-c="%d">%s</button>' % (i, c[0]) for i, c in enumerate(CODE)))
-        .replace('__HL__', HL_JS).replace('__CODE__', json.dumps(CODE).replace('</', '<\\/')).replace('__SERIF__', SERIF).replace('__SERIFTEXT__', TEXT).replace('__MONO__', MONO).replace('__MONOMAX__', str(MONOMAX)).replace('__WBTN__', WBTN).replace('__PAIRROWS__', PAIRROWS)
+        .replace('__HL__', HL_JS).replace('__CODE__', json.dumps(CODE).replace('</', '<\\/')).replace('__SERIF__', SERIF).replace('__SERIFTEXT__', TEXT).replace('__MONO__', MONO).replace('__MONOMAX__', str(MONOMAX)).replace('__WBTN__', WBTN).replace('__GWBTN__', WBTN.replace('class="so"', 'class="gso"').replace(' aria-pressed="true"', '').replace(' aria-pressed="false"', '')).replace('__PAIRROWS__', PAIRROWS)
         .replace('__WATER__', WATER).replace('__SIZES__', SIZES).replace('__GLYPHS__', esc(GLYPHS)).replace('__GUJROWS__', GUJROWS).replace('__GUJSET__', GUJSET).replace('__ITAL__', WATER))
 open(out, 'w').write(html)
 print(out, len(html))
