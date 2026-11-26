@@ -339,7 +339,7 @@ def _I(g):
 @glyph('J')
 def _J(g):
     g.S(414, CAP).L(414, 215).A(256, B, 'v').A(96, 200, 'h').cut(-BIG, 220, 256, BIG)
-    g.bar(196, 456, CTF)
+    g.bar(196, 414 + P.V / 2, CTF)      # flush with the stem's right side at every weight
 
 @glyph('K')
 def _K(g):
