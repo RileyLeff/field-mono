@@ -366,7 +366,7 @@ def _Delta(g):
     inn = [(x0 + a + ka * h, h), top, (x1 - b - kb * h, h)]
     g.shapes.append(Raw(g, [[out[0]] + [('L', p) for p in out[1:]], [inn[0]] + [('L', p) for p in inn[1:]]]))
 @glyph('Θ')
-def _Theta(g): g.ring(62, -OV, 538, CAP + OV); g.bar(206, 394, CM, bw(1, 0.86))
+def _Theta(g): F.rnd(g, 62, -OV, 538, CAP + OV); g.bar(206, 394, CM, bw(1, 0.86))
 @glyph('Λ')
 def _Lambda(g): g.vee(80, 520, 0, 300, CAP)
 @glyph('Ξ')
@@ -412,7 +412,7 @@ def _gamma(g):
     for x in (100, 500): g.S(x, XH).L(300, 40).trim0(y=XH).trim1(x=300)
 @glyph('δ')
 def _delta(g):
-    l, x, b, t = g.box(LB, -OV, RB, 486)
+    l, x, b, t = g.box(LB - F.spread(), -OV, RB + F.spread(), 486)
     cx, cy = (l + x) / 2, (b + t) / 2
     g.S(cx, t).A(x, cy, 'h', 0.56).A(cx, b, 'v').A(l, cy, 'h').A(cx, t, 'v').close()    # rounder where the stroke covers it
     g.S(456, ASC - F.HH).L(270, ASC - F.HH).A(180, ASC - F.HH - 84, 'h').C((180, 506), (x, 536), (x, cy))
@@ -430,7 +430,7 @@ def _eta(g, hook=False):
     if hook: g.S(XR, 10).L(XR, DESC + F.HH + F.FOLD).A(XR - F.FOLD, DESC + F.HH, 'v').L(300, DESC + F.HH)
     else: g.stem(XR, DESC, 10)
 @glyph('θ')
-def _theta(g): g.ring(94, -OV, 506, ASC + OV); g.bar(120, 480, ASC / 2)
+def _theta(g): F.rnd(g, 94, -OV, 506, ASC + OV); g.bar(120, 480, ASC / 2)
 @glyph('ι')
 def _iota(g): tail(g, 262, XH, 200)
 @glyph('λ')
@@ -450,7 +450,7 @@ def _xi(g):
 def _pi(g): g.bar(60, 540, F.TF); g.stem(170, 0, XH); g.stem(430, 0, XH)
 @glyph('ρ')
 def _rho(g):
-    g.ring(LB, -OV, RB, XH + OV); g.stem(LB + hv(g), DESC, M)
+    F.rnd(g, LB, -OV, RB, XH + OV); g.stem(LB - F.spread() + hv(g), DESC, M)
 @glyph('ς')
 def _sigmafinal(g):
     g.S(484, bw(402, 384)).A(306, F.T, 'v').A(118, 240, 'h').A(290, F.BF, 'v').L(360, F.BF).A(456, F.BF - 88, 'h').L(456, -160)

@@ -38,6 +38,8 @@ def set_weight(v, h, xs):
     CT, CTF = CAP + OV - HH, CAP - HH                       # and at cap height
     DS = (v / REG[0]) ** 0.75                               # dots grow more slowly than stems
     BT = (v - REG[0]) / (BOLD[0] - REG[0])                  # 0 at Regular, 1 at Bold
+    b = max(0, BT)
+    P.K, P.KC = 0.69 - 0.035 * b, 0.67 - 0.03 * b           # the Bold turns softer: a thick stroke squares off the inside of a curve
     FOLD = v / 2 + 30                                       # a folded corner keeps an inside radius of 30 at every weight
 
 
@@ -47,6 +49,14 @@ def weight(w):
 
 
 def bw(reg, bold): return reg + (bold - reg) * BT
+
+
+def spread(n=10):
+    """How far the outer edges of round letters move out as they get heavier, so their insides stay open."""
+    return max(0, bw(0, n))
+
+
+def rnd(g, x0, y0, x1, y1, **kw): g.ring(x0 - spread(), y0, x1 + spread(), y1, **kw)
 
 
 set_weight(*REG)
@@ -116,11 +126,11 @@ def open_e(g, x0, x1, ytop, ybot, bar, gap):
 
 
 @glyph('o')
-def _o(g): g.ring(LB, -OV, RB, XH + OV)
+def _o(g): rnd(g, LB, -OV, RB, XH + OV)
 
 @glyph('c')
 def _c(g):
-    l, r, b, t = g.box(LB + 8, -OV, RB + 8, XH + OV)
+    l, r, b, t = g.box(LB + 8 - spread(), -OV, RB + 8 + spread(), XH + OV)
     cx = (l + r) / 2
     e = bw(200, 210)           # the ends turn sooner than the back, so they are nearly upright where they are cut
     g.S(r, XH - e).A(cx, t, 'v').A(l, M, 'h').A(cx, b, 'v').A(r, e, 'h').trim0(y=XH - bw(130, 146)).trim1(y=bw(130, 146))
@@ -128,8 +138,9 @@ def _c(g):
 @glyph('e')
 def _e(g):
     bar = bw(268, 276)
-    r = open_e(g, LB, RB, XH + OV, -OV, bar, bw(116, 138))
-    g.bar(LB + hv(g), r, bar)
+    l = LB - spread()
+    r = open_e(g, l, RB + spread(), XH + OV, -OV, bar, bw(116, 138))
+    g.bar(l + hv(g), r, bar)
 
 @glyph('n')
 def _n(g): g.stem(XL, 0, XH); arch(g, XL, XR)
@@ -306,7 +317,7 @@ def _B(g):
 
 @glyph('C')
 def _C(g):
-    l, r, b, t = g.box(72, -OV, 544, CAP + OV)
+    l, r, b, t = g.box(72 - spread(), -OV, 544 + spread(4), CAP + OV)
     cx = (l + r) / 2
     g.S(r, CM).A(cx, t, 'v').A(l, CM, 'h').A(cx, b, 'v').A(r, CM, 'h').trim0(y=515).trim1(y=185)
 
@@ -323,7 +334,7 @@ def _F(g): g.stem(156, 0, CAP); g.bar(156, 520, CTF); g.bar(156, 478, CM - 4)
 
 @glyph('G')
 def _G(g):
-    l, r, b, t = g.box(64, -OV, 536, CAP + OV)
+    l, r, b, t = g.box(64 - spread(), -OV, 536 + spread(), CAP + OV)
     cx = (l + r) / 2
     y = 307 + hh(g)            # the bowl stops flush with the top of its bar
     g.S(r, CM).A(cx, t, 'v').A(l, CM, 'h').A(cx, b, 'v').A(r, y, 'h').trim0(y=495)
@@ -363,7 +374,7 @@ def _N(g):
     g.poly((a, CAP), (a + w, CAP), (b, 0), (b - w, 0))
 
 @glyph('O')
-def _O(g): g.ring(62, -OV, 538, CAP + OV)
+def _O(g): rnd(g, 62, -OV, 538, CAP + OV)
 
 @glyph('P')
 def _P(g):
@@ -372,7 +383,7 @@ def _P(g):
 
 @glyph('Q')
 def _Q(g):
-    g.ring(62, -OV, 538, CAP + OV)
+    rnd(g, 62, -OV, 538, CAP + OV)
     g.S(300, B).L(300, -106 + FOLD).A(300 + FOLD, -106, 'v').L(506, -106)     # clear of a following _
 
 @glyph('R')
@@ -421,8 +432,8 @@ def _on_curve(p0, corner, p1, k):
 
 @glyph('0')
 def _zero(g):
-    g.ring(78, -OV, 522, CAP + OV)
-    l, r, b, t = g.box(78, -OV, 522, CAP + OV)
+    rnd(g, 78, -OV, 522, CAP + OV)
+    l, r, b, t = g.box(78 - spread(), -OV, 522 + spread(), CAP + OV)
     cx, cy = (l + r) / 2, (b + t) / 2
     p, tp = _on_curve((cx, t), (r, t), (r, cy), g.K)           # the slash runs into the middle of the ring's stroke
     q, tq = _on_curve((cx, b), (l, b), (l, cy), g.K)
@@ -464,8 +475,8 @@ def _five(g):
 
 @glyph('6')
 def _six(g):
-    x = 82 + hv(g)
-    g.ring(82, -OV, 518, 440)
+    x = 82 - spread() + hv(g)
+    rnd(g, 82, -OV, 518, 440)
     g.S(x, 215).L(x, 490).A(304, CT, 'v').A(600 - x, 530, 'h')
 
 @glyph('9')
@@ -479,7 +490,7 @@ def _seven(g):
     g.poly((516, y), (516 - w, y), (236 - w / 2, 0), (236 + w / 2, 0))
 
 @glyph('8')
-def _eight(g): g.ring(94, 388 - 2 * hh(g), 506, CAP + OV); g.ring(82, -OV, 518, 388)
+def _eight(g): rnd(g, 94, 388 - 2 * hh(g), 506, CAP + OV); rnd(g, 82, -OV, 518, 388)
 
 
 # ---------------------------------------------------------------- punctuation
@@ -677,8 +688,8 @@ def _OE(g):
 
 @glyph('\u00f0')
 def _eth(g):
-    g.ring(LB, -OV, RB, 480)
-    x = RB - hv(g)
+    rnd(g, LB, -OV, RB, 480)
+    x = RB + spread() - hv(g)
     g.S(x, 235).C((x, 480), (420, 640), (218, 736))
     g.S(236, 598, wt=0.8).L(452, 716)
 
