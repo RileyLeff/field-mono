@@ -68,6 +68,11 @@ def dot(g, cx, cy, r=72):
     g.blob(cx - r * DS, cy - r * DS, cx + r * DS, cy + r * DS)
 
 
+def idot(g, x):
+    """The dot of i and j over a stem at x: a little left of it, because the bar at the top reaches left only."""
+    dot(g, x - 14, bw(680, 684), 56)
+
+
 def slope(g, x0, x1, dy, wt=1.0):
     """Level width of a diagonal that fits, edges included, between x0 and x1 and rises (or falls) by dy."""
     w = P.V * g.wt * wt
@@ -177,7 +182,7 @@ def _s(g):
 def _dotless_i(g): g.stem(300, 0, XH); g.bar(134, 300 + hv(g), TF); g.bar(104, 504, BF)
 
 @glyph('i')
-def _i(g): _dotless_i(g); dot(g, 300, bw(684, 696), 62)
+def _i(g): _dotless_i(g); idot(g, 300)
 
 @glyph('\u0237')
 def _dotless_j(g):
@@ -185,7 +190,7 @@ def _dotless_j(g):
     g.bar(176, 366 + hv(g), TF)
 
 @glyph('j')
-def _j(g): _dotless_j(g); dot(g, 366, bw(684, 696), 62)
+def _j(g): _dotless_j(g); idot(g, 366)
 
 @glyph('l')
 def _l(g):
@@ -275,7 +280,7 @@ def _f_italic(g):
 def _dotless_i_italic(g): tail(g, 276, XH, 220); g.bar(110, 276 + hv(g), TF)
 
 @glyph('\ue004')
-def _i_italic(g): _dotless_i_italic(g); dot(g, 276, bw(684, 696), 62)
+def _i_italic(g): _dotless_i_italic(g); idot(g, 276)
 
 @glyph('\ue005')
 def _u_italic(g):
