@@ -855,7 +855,7 @@ def _shift(cs, dx, sx=1.0):
 
 def _widen(ch): return ch.isalnum() and ch not in PLAIN
 PLAIN = set()          # characters Python calls alphanumeric that keep their drawn width
-TALL_ITALIC = set('$&?@%/\\|!()[]{}€£¥¢√∀∃∆∑∏ď')
+TALL_ITALIC = set('$&?@%/\\|!()[]{}€£¥¢√∀∃∆∑∏∇₩₦ď')
 UPRIGHT = set()        # characters that never slant: boxes, blocks, shapes
 
 
@@ -942,3 +942,4 @@ def contours(ch, italic=False):
 
 
 from . import fieldmono_symbols  # noqa: E402,F401  (adds the symbols, Greek and terminal graphics to GLYPHS)
+from . import fieldmono_signs    # noqa: E402,F401
