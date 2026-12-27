@@ -11,8 +11,8 @@ esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'
 WEIGHTS = {n: w for n, (w, _) in sans.WEIGHTS.items()}
 FACES = ''.join('@font-face { font-family:"Field Sans"; font-weight:300 900; font-style:%s; src:url(data:font/ttf;base64,%s) format("truetype"); }\n'
                 % (st, enc(os.path.join(ROOT, 'build', f))) for st, f in (('normal', 'FieldSans-Variable.ttf'), ('italic', 'FieldSans-Italic-Variable.ttf')))
-MONO = ''.join('@font-face { font-family:"Field Mono"; font-weight:300 700; font-style:%s; src:url(data:font/ttf;base64,%s) format("truetype"); }\n'
-               % (st, enc(os.path.join(ROOT, 'build', f))) for st, f in (('normal', 'FieldMono-Variable.ttf'), ('italic', 'FieldMono-Italic-Variable.ttf')))
+MONO = ''.join('@font-face { font-family:"Field Mono"; font-weight:300 700; font-style:%s; src:url(data:font/woff2;base64,%s) format("woff2"); }\n'
+               % (st, enc(os.path.join(ROOT, 'build', 'field-mono', 'web', f))) for st, f in (('normal', 'FieldMono-Variable.woff2'), ('italic', 'FieldMono-Italic-Variable.woff2')))
 SERIF = ''.join('@font-face { font-family:"Field Serif"; font-weight:%d; font-style:%s; src:url(data:font/otf;base64,%s) format("opentype"); }\n'
                 % (w, st, enc(os.path.join(ROOT, 'build', 'FieldSerif-%s.otf' % (n + suf if n != 'Regular' or not suf else 'Italic'))))
                 for n, (w, _) in serif.WEIGHTS.items() for st, suf in (('normal', ''), ('italic', 'Italic')))
@@ -40,6 +40,7 @@ GLYPHS = ('ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 .,
           'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ\nàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿß\nĄĆĘŁŃŚŹŻ ąćęłńśźż ČĎĚŇŘŠŤŽŮ čďěňřšťžů ĞİŞ ğış ŐŰ őű Œœ')
 
 HTML = r"""<title>Field Sans Specimen</title>
+<meta name="claude:search" content="Type specimen for the Field family: Field Sans with Gujarati, next to Field Mono and Field Serif. Change the weight, size and slant and look at any letter up close.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 __FACES__
