@@ -177,7 +177,7 @@ def _s(g):
 def _dotless_i(g): g.stem(300, 0, XH); g.bar(134, 300 + hv(g), TF); g.bar(104, 504, BF)
 
 @glyph('i')
-def _i(g): _dotless_i(g); dot(g, 300, 684, 62)
+def _i(g): _dotless_i(g); dot(g, 300, bw(684, 696), 62)
 
 @glyph('\u0237')
 def _dotless_j(g):
@@ -185,7 +185,7 @@ def _dotless_j(g):
     g.bar(176, 366 + hv(g), TF)
 
 @glyph('j')
-def _j(g): _dotless_j(g); dot(g, 366, 684, 62)
+def _j(g): _dotless_j(g); dot(g, 366, bw(684, 696), 62)
 
 @glyph('l')
 def _l(g):
@@ -275,7 +275,7 @@ def _f_italic(g):
 def _dotless_i_italic(g): tail(g, 276, XH, 220); g.bar(110, 276 + hv(g), TF)
 
 @glyph('\ue004')
-def _i_italic(g): _dotless_i_italic(g); dot(g, 276, 684, 62)
+def _i_italic(g): _dotless_i_italic(g); dot(g, 276, bw(684, 696), 62)
 
 @glyph('\ue005')
 def _u_italic(g):
@@ -498,13 +498,13 @@ def _comma(g): comma(g, 300, DOT)
 def _semi(g): comma(g, 300, DOT); dot(g, 300, DOT + 388)
 
 @glyph('!')
-def _excl(g): g.stem(300, 232, CAP); dot(g, 300, DOT)
+def _excl(g): g.stem(300, bw(236, 276), CAP); dot(g, 300, DOT)
 
 @glyph('?')
 def _quest(g):
     f = FOLD - 12
     (g.S(116, 540).A(300, CT, 'v').A(482, 540, 'h').L(482, 400 + f).A(482 - f, 400, 'v')
-      .L(300 + f, 400).A(300, 400 - f, 'h').L(300, 232))
+      .L(300 + f, 400).A(300, 400 - f, 'h').L(300, bw(236, 270)))
     dot(g, 300, DOT)
 
 @glyph('\u00a1')
