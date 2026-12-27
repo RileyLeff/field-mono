@@ -39,7 +39,11 @@ GUJSET = ('અ આ ઇ ઈ ઉ ઊ ઋ એ ઐ ઓ ઔ અં અઃ\nક ખ �
 GLYPHS = ('ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 .,:;!? \'"` ‘’“” –—…·• ()[]{} /\\|-_ +=<>~^ *#%&@$\n'
           'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ\nàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿß\nĄĆĘŁŃŚŹŻ ąćęłńśźż ČĎĚŇŘŠŤŽŮ čďěňřšťžů ĞİŞ ğış ŐŰ őű Œœ')
 
-HTML = r"""<title>Field Sans Specimen</title>
+HTML = r"""<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Sans Specimen</title>
 <meta name="claude:search" content="Type specimen for the Field family: Field Sans with Gujarati, next to Field Mono and Field Serif. Change the weight, size and slant and look at any letter up close.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
