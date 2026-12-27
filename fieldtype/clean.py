@@ -289,8 +289,9 @@ class Glyph:
 
     def rect(self, x0, y0, x1, y1): self.poly((x0, y0), (x1, y0), (x1, y1), (x0, y1))
 
-    def bent(self, pts, wt=1.0):
-        """A run of straight strokes with sharp corners."""
+    def bent(self, pts, wt=1.0, flat=None):
+        """A run of straight strokes with sharp corners. flat maps the index of a corner that points left
+        to how far in from its tip it is cut off upright."""
         P, sides = self.P, []
         for sgn in (1, -1):
             lines = []
@@ -299,6 +300,10 @@ class Glyph:
                 h = 0.5 * (P.H * self.hs + (P.V - P.H * self.hs) * d[1] * d[1]) * wt * self.wt * sgn
                 lines.append(((p[0] - d[1] * h, p[1] + d[0] * h), (q[0] - d[1] * h, q[1] + d[0] * h), d))
             sides.append([lines[0][0]] + [_cross(a[0], a[2], b[0], b[2]) for a, b in zip(lines, lines[1:])] + [lines[-1][1]])
+        for i, depth in sorted((flat or {}).items(), reverse=True):
+            s = min(sides, key=lambda v: v[i][0])               # the outer edge
+            v = s[i]
+            s[i:i + 1] = [(v[0] + depth, v[1] + (e[1] - v[1]) * depth / (e[0] - v[0])) for e in (s[i - 1], s[i + 1])]
         self.poly(*(sides[0] + sides[1][::-1]))
 
     def outline(self, start, *segs):
