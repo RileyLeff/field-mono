@@ -140,9 +140,9 @@ def _h(g): g.stem(XL, 0, ASC); arch(g, XL, XR)
 @glyph('u')
 def _u(g): _n(g); g.rot180()
 
-@glyph('m', wt=0.95, bwt=0.88)
+@glyph('m', wt=0.94, bwt=0.88)
 def _m(g):
-    x = bw(104, 91)            # the Bold spreads to the cell edge, so its stems can stay heavy
+    x = bw(95, 85)             # the Bold spreads to the cell edge, so its stems can stay heavy
     g.stem(x, 0, XH)
     arch(g, x, 300, bw(356, 336), 1.0); arch(g, 300, 600 - x, bw(370, 356), 1.0)
 
@@ -243,8 +243,8 @@ def _vv(g, xo, xb, top, mid):
     l, q = out
     g.poly(l[0], l[1], l[2], l[3], q[3], q[2], q[1], q[0], q[4], q[5], inner, l[5], l[4])
 
-@glyph('w', wt=0.93, bwt=0.84)
-def _w(g): _vv(g, bw(82, 70), bw(186, 164), XH, bw(430, 520))
+@glyph('w', wt=0.9, bwt=0.84)
+def _w(g): _vv(g, bw(52, 58), bw(172, 156), XH, bw(440, 520))
 
 @glyph('x')
 def _x(g):
