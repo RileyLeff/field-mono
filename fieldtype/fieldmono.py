@@ -21,6 +21,7 @@ REG, BOLD = (P.V, P.H, P.XS), (124, 110, 1.03)
 WEIGHTS = {'Light': 300, 'Regular': 400, 'Medium': 500, 'Semibold': 600, 'Bold': 700}
 SLANT = 10
 XL, XR, CL, CR, LB, RB = 134, 466, 120, 480, 78, 522       # stem centres and the outer edges of round lowercase
+BL, BR, IX = 140, 460, 316                             # the stems of b p and d q, set in so two in a row do not crowd, and of i
 LINE = (-260, 960)         # the line box, which box drawing fills
 AXIS = 310                 # the height operators are centred on
 DOT = 66                   # and the height of a full stop's centre
@@ -158,16 +159,16 @@ def _a(g):
       .C((362, B), (XR, 84), (XR, 210), w=0.5))
 
 @glyph('b')
-def _b(g): g.stem(XL, 0, ASC); bowl(g, XL, 480, 'top')
+def _b(g): g.stem(BL, 0, ASC); bowl(g, BL, 486, 'top')
 
 @glyph('d')
-def _d(g): g.stem(XR, 0, ASC); bowl(g, XR, 120, 'bottom')
+def _d(g): g.stem(BR, 0, ASC); bowl(g, BR, 114, 'bottom')
 
 @glyph('p')
-def _p(g): g.stem(XL, DESC, XH); bowl(g, XL, 480, 'top')
+def _p(g): g.stem(BL, DESC, XH); bowl(g, BL, 486, 'top')
 
 @glyph('q')
-def _q(g): g.stem(XR, DESC, XH); bowl(g, XR, 120, 'bottom')
+def _q(g): g.stem(BR, DESC, XH); bowl(g, BR, 114, 'bottom')
 
 @glyph('g')
 def _g(g):
@@ -179,10 +180,12 @@ def _s(g):
     g.S(468, bw(402, 384)).A(300, T, 'v').A(134, 378, 'h').A(300, 262, 'v').A(472, 142, 'h').A(300, B, 'v').A(126, bw(118, 138), 'h')
 
 @glyph('\u0131')
-def _dotless_i(g): g.stem(300, 0, XH); g.bar(134, 300 + hv(g), TF); g.bar(104, 504, BF)
+def _dotless_i(g):
+    """The stem stands right of centre: with nothing on its right above the base, a centred one looks far from the next letter."""
+    g.stem(IX, 0, XH); g.bar(IX - 166, IX + hv(g), TF); g.bar(108, 510, BF)
 
 @glyph('i')
-def _i(g): _dotless_i(g); idot(g, 300)
+def _i(g): _dotless_i(g); idot(g, IX)
 
 @glyph('\u0237')
 def _dotless_j(g):
@@ -680,7 +683,7 @@ def _eth(g):
     g.S(236, 598, wt=0.8).L(452, 716)
 
 @glyph('\u00fe')
-def _thorn(g): g.stem(XL, DESC, ASC); bowl(g, XL, 480, 'top')
+def _thorn(g): g.stem(BL, DESC, ASC); bowl(g, BL, 486, 'top')
 
 @glyph('\u00de')
 def _Thorn(g):
@@ -736,7 +739,7 @@ MARKS = {0x300: _m_grave, 0x301: _m_acute, 0x302: _m_circ, 0x303: _m_tilde, 0x30
          0x307: _m_dot, 0x308: _m_dieresis, 0x30A: _m_ring, 0x30B: _m_dblacute, 0x30C: _m_caron,
          0x327: _m_cedilla, 0x328: _m_ogonek}
 BELOW = (0x326, 0x327, 0x328)
-TOPX = {'h': 200, 'l': 270, '\u0131': 300, '\ue006': 276, '\u0237': 366, 'J': 326, 'L': 190}       # where a mark sits, if not centred
+TOPX = {'h': 200, 'l': 270, '\u0131': IX, '\ue006': 276, '\u0237': 366, 'J': 326, 'L': 190}       # where a mark sits, if not centred
 CEDX = {'t': 372, 'l': 388, 'L': 330, 'r': 190}
 TICK = {'d': (566, (600, 760)), 't': (424, (620, 790)), 'l': (424, (590, 760)), 'L': (300, (540, 712))}
 OGOX = {'a': 470, '\ue001': 500, 'e': 400, 'A': 506, 'E': 440, 'u': 470, '\ue005': 500, 'U': 350}
