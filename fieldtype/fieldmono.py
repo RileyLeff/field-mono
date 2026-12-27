@@ -620,7 +620,13 @@ def _at(g):
     g.ring(188, cy - 189, 560, cy + 189, wt=w, k=ki)
 
 @glyph('$')
-def _dollar(g): _S(g); g.stem(300, -100, 800, wt=0.72)
+def _dollar(g):
+    """A boxed S, squarer than the letter so the two differ at code size, and a thin bar all the way through."""
+    k, rx, mid = 0.92, 118, 354
+    xl, xr = 108 + bw(0, 6), 492 - bw(0, 6)
+    (g.S(xr, 536).A(xr - rx, CT, 'v', k).L(xl + rx, CT).A(xl, (CT + mid) / 2, 'h', k).A(xl + rx, mid, 'v', k)
+      .L(xr - rx, mid).A(xr, (mid + B) / 2, 'h', k).A(xr - rx, B, 'v', k).L(xl + rx, B).A(xl, 160, 'h', k))
+    g.stem(300, -130, 830, wt=bw(0.68, 0.5))
 
 @glyph('^')
 def _caret(g): g.vee(146, 454, 410, 300, 716)
