@@ -482,12 +482,14 @@ def _period(g): dot(g, 300, DOT)
 @glyph(':')
 def _colon(g): dot(g, 300, DOT); dot(g, 300, DOT + 388)
 
-def comma(g, cx, cy, s=1):
-    """A dot with a tail that falls from its right side."""
-    r = 72 * DS
-    dot(g, cx, cy)
-    w = bw(66, 92)
-    g.poly((cx + s * r, cy - s * 4), (cx + s * (r - 80), cy - s * 222), (cx + s * (r - 80 - w), cy - s * 222), (cx + s * (r - 80 - w + 60), cy - s * 40), (cx, cy))
+def comma(g, cx, cy, s=1, k=1.0, drop=222):
+    """A dot whose right side runs on into a tail, drawn as one outline. s=-1 turns it over, k scales the dot."""
+    r, w = 72 * DS * k, bw(66, 92) * k
+    c, e = r * (1 - 0.86), r - 80 * k          # the dot's corners; where the tail's right side lands
+    at = lambda x, y: (cx + s * x, cy + s * y)
+    g.outline(at(r, 0), (at(r, r - c), at(r - c, r), at(0, r)), (at(c - r, r), at(-r, r - c), at(-r, 0)),
+              (at(-r, c - r), at(c - r, -r), at(-14 * k, -r)), at(e - w, -drop), at(e, -drop),
+              (at(e + 0.5 * (r - e), -0.71 * drop), at(r, -0.42 * drop), at(r, 0)))
 
 @glyph(',')
 def _comma(g): comma(g, 300, DOT)
@@ -537,10 +539,9 @@ def _rbrack(g): _lbrack(g); g.mirror()
 @glyph('{')
 def _lbrace(g):
     a, b = 800 - HH, -140 + HH
-    x = 150
-    h = hv(g)
+    x, h, w = 164, hv(g), bw(0.98, 0.88)
     # the brace is bent bars; its point is cut flat, as wide as a stem is tall
-    g.bent([(456, a), (322, a), (296, 420), (x + 10, 330), (296, 240), (322, b), (456, b)])
+    g.bent([(456, a), (322, a), (296, 420), (x + 10, 330), (296, 240), (322, b), (456, b)], w)
 
 @glyph('}')
 def _rbrace(g): _lbrace(g); g.mirror()
@@ -575,16 +576,16 @@ def _equal(g): g.bar(84, 516, AXIS + 102); g.bar(84, 516, AXIS - 102)
 
 @glyph('*')
 def _aster(g):
-    cx, cy, r = 300, 288, 225
+    cx, cy, r = 300, 290, 242
     for i in range(5):
         t = math.radians(90 + 72 * i)
         g.S(cx, cy, wt=0.9).L(cx + r * math.cos(t), cy + r * math.sin(t))
 
 @glyph('#')
 def _hash(g):
-    r = bw(1, 0.8)
-    for d in (-112, 112):
-        g.stem(300 + d, 80, 600, wt=r * 78 / REG[0]); g.bar(40, 560, 340 + d, wt=r * 78 / REG[1])
+    v, h, lean = bw(0.88, 0.74), bw(0.92, 0.76), 34
+    for d in (-104, 104):
+        g.diag(300 + d - lean, 0, 300 + d + lean, CAP, v); g.bar(40, 560, CAP / 2 + d, wt=h)
 
 @glyph('%')
 def _percent(g):
@@ -595,19 +596,19 @@ def _percent(g):
 @glyph('&')
 def _amp(g):
     """Boxed: flat base, and the leg lands in a sharp bottom right corner that the upright arm rises from."""
-    k, kb, w = 0.93, 0.96, 0.93
+    k, kb, w = 0.93, 0.96, bw(0.93, 0.8)
     h = hh(g, w)
     xe = 500 + hv(g, w) - g.across(362, 392, w) / 2        # the leg's right edge runs into the corner itself
     dx = (xe - 138) / (420 - B)
     (g.S(500, B, wt=w).L(280, B).A(98, 220, 'h', kb).L(98, 240)
-      .C((98, 284), (116, 307.5), (150, 329.6)).L(310, 433.6).C((350, 459.6), (366, 486), (366, 530))
+      .C((98, 276), (106, 301), (134, 319.2)).L(310, 433.6).C((350, 459.6), (366, 486), (366, 530))
       .A(232, CT, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 464), (138 - 24 * dx, 420 + 24), (138, 420))
       .L(xe, B).trim1(y=B))
-    g.S(500, B - h, wt=w).L(500, 320)
+    g.S(500, B - h, wt=w).L(500, 340)
 
 @glyph('@')
 def _at(g):
-    w, ko, ki = 0.8, 0.94, 0.92
+    w, ko, ki = bw(0.86, 0.8), 0.94, 0.92
     l, r, b, t = g.box(40, -56, 560, CAP + OV, w)
     cx, cy = (l + r) / 2, (b + t) / 2
     g.S(r, cy, wt=w).A(cx, t, 'v', ko).A(l, cy, 'h', ko).A(cx, b, 'v', ko).L(456, b)

@@ -301,6 +301,10 @@ class Glyph:
             sides.append([lines[0][0]] + [_cross(a[0], a[2], b[0], b[2]) for a, b in zip(lines, lines[1:])] + [lines[-1][1]])
         self.poly(*(sides[0] + sides[1][::-1]))
 
+    def outline(self, start, *segs):
+        """A shape given by its edge: each step a corner to go straight to, or (handle, handle, point) for a curve."""
+        self.shapes.append(Raw(self, [[start] + [('L', s) if len(s) == 2 else ('C',) + s for s in segs]]))
+
     def blob(self, x0, y0, x1, y1, k=0.86):
         self.shapes.append(Raw(self, blob_contours(x0, y0, x1, y1, k)))
 

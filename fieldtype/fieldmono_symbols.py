@@ -13,10 +13,7 @@ PM = 288                    # the height plus, minus and equals share in symbols
 def _high(g, cx, s=1):
     """A raised comma, or the same turned over."""
     r = 58 * F.DS
-    y = ASC + 20 - r if s > 0 else ASC + 20 - 186
-    g.blob(cx - r, y - r, cx + r, y + r)
-    w = bw(54, 76)
-    g.poly((cx + s * r, y), (cx + s * (r - 66), y - s * 186), (cx + s * (r - 66 - w), y - s * 186), (cx + s * (r - 16 - w), y - s * 32), (cx, y))
+    comma(g, cx, ASC + 20 - r if s > 0 else ASC + 20 - 186, s, 58 / 72, 186)
 
 @glyph('\u2019')
 def _rquote(g): _high(g, 300)
