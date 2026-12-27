@@ -601,16 +601,14 @@ def _percent(g):
 
 @glyph('&')
 def _amp(g):
-    """Boxed: flat base, and the leg lands in a sharp bottom right corner that the upright arm rises from."""
-    k, kb, w = 0.93, 0.96, bw(0.93, 0.8)
-    h = hh(g, w)
-    xe = 500 + hv(g, w) - g.across(362, 392, w) / 2        # the leg's right edge runs into the corner itself
+    """Boxed like the @, with a flat base. The leg crosses the arm and stops short of the next character."""
+    w, k, kc = bw(0.96, 0.82), 0.94, 0.85
+    xe = bw(522, 510)                                      # where the leg's centre line meets the baseline
     dx = (xe - 138) / (420 - B)
-    (g.S(500, B, wt=w).L(280, B).A(98, 220, 'h', kb).L(98, 240)
+    (g.S(456, 340, wt=w).L(456, 160).A(350, B, 'v', kc).L(230, B).A(98, 176, 'h', kc).L(98, 240)
       .C((98, 276), (106, 301), (134, 319.2)).L(310, 433.6).C((350, 459.6), (366, 486), (366, 530))
-      .A(232, CT, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 464), (138 - 24 * dx, 420 + 24), (138, 420))
-      .L(xe, B).trim1(y=B))
-    g.S(500, B - h, wt=w).L(500, 340)
+      .A(232, CT, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 464), (138 - 24 * dx, 444), (138, 420))
+      .L(xe, B).trim1(y=0))
 
 @glyph('@')
 def _at(g):
