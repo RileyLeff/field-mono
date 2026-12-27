@@ -543,10 +543,11 @@ def _rbrack(g): _lbrack(g); g.mirror()
 
 @glyph('{')
 def _lbrace(g):
-    a, b = 800 - HH, -140 + HH
-    x, h, w = 164, hv(g), bw(0.98, 0.88)
-    # the brace is bent bars; its point is cut flat, as wide as a stem is tall
-    g.bent([(456, a), (322, a), (296, 420), (x + 10, 330), (296, 240), (322, b), (456, b)], w)
+    """One zigzag stroke: a long point in the middle, a short one above and below."""
+    w, m = bw(0.86, 0.74), 330
+    a, b = 800 - HH * w, -140 + HH * w
+    g.bent([(474, a), (344, a), (222, m + 292), (344, m + 168), (128, m),
+            (344, m - 168), (222, m - 292), (344, b), (474, b)], w)
 
 @glyph('}')
 def _rbrace(g): _lbrace(g); g.mirror()
