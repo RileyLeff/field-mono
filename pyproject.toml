@@ -4,3 +4,9 @@ version = "0.1.0"
 description = "Parametric type family: mono, sans, serif, organic"
 requires-python = ">=3.12,<3.14"
 dependencies = ["fonttools>=4.50", "skia-pathops>=0.8", "pillow>=10"]
+
+[dependency-groups]
+dev = [
+    "brotli>=1.2.1",
+    "ttfautohint-py>=0.6.1",
+]
