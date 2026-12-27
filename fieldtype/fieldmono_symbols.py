@@ -140,7 +140,7 @@ def _element(g):
     t, b = 540 - F.HH, 80 + F.HH
     g.S(500, t).L(330, t).A(104, AXIS, 'h').A(330, b, 'v').L(500, b); g.bar(104, 480, AXIS)
 @glyph('\u2200')
-def _forall(g): g.vee(80, 520, CAP, 300, 0); g.bar(170, 430, CAP - 205)
+def _forall(g): g.vee(80, 520, CAP, 300, 0); g.bar(170, 430, CAP - 214)
 @glyph('\u2203')
 def _exists(g): F._E(g); g.mirror()
 @glyph('\u2227')
@@ -197,7 +197,7 @@ def _sterling(g):
 def _yen(g):
     g.stem(300, 0, 340); _arms_y(g)
     w = bw(0.92, 0.74)
-    g.bar(104, 496, 276, w); g.bar(104, 496, 128, w)
+    g.bar(104, 496, 293 - F.HH * w, w); g.bar(104, 496, 118, w)
 
 def _arms_y(g):
     for x in (84, 516): g.S(x, CAP).L(300, 320).trim0(y=CAP).trim1(x=300)
@@ -240,7 +240,7 @@ def _roundel(g): g.ring(12, 62, 588, 638, wt=bw(0.62, 0.52), k=0.66)
 def _copyright(ch, sl):
     return drawn(_roundel, sl) + small('C' if ch == '\u00a9' else 'R', sl, 0.47, 300 + (0 if ch == '\u00a9' else 6), 350 - 0.47 * CM, bw(0.66, 0.56))
 @parts('\u2122')
-def _trademark(ch, sl): return small('T', sl, 0.52, 148, 336, bw(0.68, 0.54)) + small('M', sl, 0.52, 446, 336, bw(0.68, 0.54))
+def _trademark(ch, sl): return small('T', sl, 0.52, 148, 336, bw(0.66, 0.5)) + small('M', sl, 0.52, 446, 336, bw(0.66, 0.5))
 
 
 # ---------------------------------------------------------------- arrows and shapes
@@ -339,8 +339,8 @@ def _Eng(g):
 @glyph('\u1e9e')
 def _Germandbls(g):
     x = CL
-    g.S(x, 0).L(x, 520).A(290, F.CT, 'v').L(300, F.CT).C((400, F.CT), (440, 660), (440, 590)).C((440, 530), (400, 490), (330, 424))
-    g.S(300, 412).L(320, 412).A(490, 212, 'h').A(320, F.BF, 'v').L(250, F.BF)
+    g.S(x, 0).L(x, 520).A(290, F.CT, 'v').L(300, F.CT).C((400, F.CT), (440, 660), (440, 590)).C((440, 530), (400, 500), (240, 407)).trim1(x=285)
+    g.S(285, 412).L(320, 412).A(490, 212, 'h').A(320, F.BF, 'v').L(250, F.BF)
 @glyph('\u0138')
 def _kra(g): g.stem(XL, 0, XH); F._kay(g, XL, (165, 232, 474), (262, 352, 494), XH)
 @glyph('\u0140')
@@ -415,9 +415,10 @@ def _gamma(g):
     for x in (100, 500): g.S(x, XH).L(300, 40).trim0(y=XH).trim1(x=300)
 @glyph('δ')
 def _delta(g):
-    g.ring(LB, -OV, RB, 486)
-    x = RB - hv(g)
-    g.S(456, ASC - F.HH).L(270, ASC - F.HH).A(180, ASC - F.HH - 84, 'h').C((180, 510), (x, 520), (x, 238))
+    l, x, b, t = g.box(LB, -OV, RB, 486)
+    cx, cy = (l + x) / 2, (b + t) / 2
+    g.S(cx, t).A(x, cy, 'h', 0.56).A(cx, b, 'v').A(l, cy, 'h').A(cx, t, 'v').close()    # rounder where the stroke covers it
+    g.S(456, ASC - F.HH).L(270, ASC - F.HH).A(180, ASC - F.HH - 84, 'h').C((180, 506), (x, 536), (x, cy))
 @glyph('ε')
 def _epsilon(g):
     g.S(462, bw(402, 384)).A(300, F.T, 'v').A(142, 390, 'h').A(280, 270, 'v').L(390, 270)
@@ -441,7 +442,7 @@ def _lambda(g):
     y = 370
     g.S(172 + 340 * (ASC - y) / ASC, y).L(92, 0).trim0(line=((172, ASC), (512, 0))).trim1(y=0)
 @glyph('μ\u00b5')
-def _mu(g): F._u(g); g.stem(600 - XL, XH - 200, XH - DESC)      # u is an n turned over, so down is up here
+def _mu(g): F._u(g); g.stem(600 - XL, XH - 250, XH - DESC)      # u is an n turned over, so down is up here
 
 @glyph('ξ')
 def _xi(g):

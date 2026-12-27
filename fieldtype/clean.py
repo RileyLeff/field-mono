@@ -163,15 +163,18 @@ class Stroke:
             out.append(nodes)
         return out
 
-    def edge_at(self, x):
-        """The lowest point either edge has at this x, near the start of the stroke (upright glyphs only)."""
-        ys = []
-        for nodes in self.edges():
-            p0, e = nodes[0]
-            c = (p0,) + e[1:]
-            P = [_bez(c, i / 400) for i in range(401)]
-            ys += [min(((abs(p[0] - x), p[1]) for p in P))[1]]
-        return min(ys)
+    def right_edge_at(self, x):
+        """The height at which the right edge of the stroke's first segment passes x (as drawn, before any slant)."""
+        g = self.g
+        p0, e = self.edges()[1][0]
+        c, sl = (p0,) + e[1:], g.slant()
+        lo, hi = 0.0, 1.0
+        for _ in range(50):
+            m = (lo + hi) / 2
+            q = _bez(c, m)
+            if q[0] - sl * (q[1] - g.P.XH / 2) < x: lo = m
+            else: hi = m
+        return _bez(c, lo)[1]
 
     def contours(self):
         g = self.g
@@ -357,6 +360,28 @@ def area(c):
     return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) / 2
 
 
+def _without_specks(segs, small=2.6):
+    """Where two strokes run together smoothly the union leaves a step of a unit or two. Take it out, and move the
+    neighbouring curve (its end and that end's handle, so its direction holds) to close the gap."""
+    segs = list(segs)
+    i = 0
+    while i < len(segs) and len(segs) > 2:
+        s = segs[i]
+        if math.dist(s[1], s[-1]) > small:
+            i += 1
+            continue
+        del segs[i]
+        j, k = i % len(segs), i - 1
+        d = (s[1][0] - s[-1][0], s[1][1] - s[-1][1])
+        add = lambda p, sg: (p[0] + d[0] * sg, p[1] + d[1] * sg)
+        n, p = segs[j], segs[k]
+        if n[0] == 'C' or p[0] == 'L':
+            segs[j] = ('C', s[1], add(n[2], 1), n[3], n[4]) if n[0] == 'C' else ('L', s[1], n[2])
+        else:
+            segs[k] = ('C', p[1], p[2], add(p[3], -1), s[-1])
+    return segs
+
+
 def merge(contours):
     """The overlapping contours as one outline, without the specks and stray points the union leaves."""
     p = _path(contours)
@@ -374,10 +399,7 @@ def merge(contours):
         start = segs[0][1]
         if math.dist(cur, start) > 1e-3:
             segs.append(('L', cur, start))
-        segs = [s for s in segs if math.dist(s[1], s[-1]) > 0.35]
-        for i in range(len(segs)):              # close the gaps the dropped specks leave
-            q = segs[i - 1][-1]
-            segs[i] = (segs[i][0], q) + segs[i][2:]
+        segs = _without_specks(segs)
         again = True
         while again and len(segs) > 2:          # one line where the union left two
             again = False

@@ -96,9 +96,9 @@ def arch(g, x0, x1, branch=350, drop=1.1):
       .A(x1, T - (x1 - xm) * drop, 'h').L(x1, 0))
 
 
-def tail(g, x, ytop, out=88):
+def tail(g, x, ytop, out=None):
     """The exit stroke of the italic: a stem that turns out to the right along the baseline."""
-    g.S(x, ytop).L(x, BF + FOLD).A(x + FOLD, BF, 'v').L(x + out, BF)
+    g.S(x, ytop).L(x, BF + FOLD).A(x + FOLD, BF, 'v').L(x + (out or bw(90, 112)), BF)
 
 
 def open_e(g, x0, x1, ytop, ybot, bar, gap):
@@ -137,8 +137,8 @@ def _u(g): _n(g); g.rot180()
 @glyph('m', wt=0.95, bwt=0.88)
 def _m(g):
     x = bw(104, 91)            # the Bold spreads to the cell edge, so its stems can stay heavy
-    g.stem(x, 0, XH); g.stem(300, 0, XH - 90)
-    arch(g, x, 300, 370, 1.0); arch(g, 300, 600 - x, 370, 1.0)
+    g.stem(x, 0, XH)
+    arch(g, x, 300, bw(356, 336), 1.0); arch(g, 300, 600 - x, bw(370, 356), 1.0)
 
 @glyph('r')
 def _r(g):
@@ -279,7 +279,7 @@ def _i_italic(g): _dotless_i_italic(g); dot(g, 276, 684, 62)
 
 @glyph('\ue005')
 def _u_italic(g):
-    g.S(XL, 0).L(XL, TF - FOLD).A(XL - FOLD, TF, 'v').L(XL - 88, TF); arch(g, XL, XR)
+    g.S(XL, 0).L(XL, TF - FOLD).A(XL - FOLD, TF, 'v').L(XL - bw(90, 112), TF); arch(g, XL, XR)
     g.rot180()
 
 
@@ -342,7 +342,7 @@ def _L(g): g.stem(162, 0, CAP); g.bar(162, 520, BF)
 def _M(g):
     g.stem(102, 0, CAP); g.stem(498, 0, CAP)
     e, y = 102 - hv(g), 290
-    a, b = (g.across(d * 198, y - CAP, 0.94) for d in (1, -1))
+    a, b = (max(2 * hv(g), g.across(d * 198, y - CAP, 0.94)) for d in (1, -1))      # never narrower than the stem it leaves
     f = (a + b) / 4            # half the flat of the point
     top = _cross((e + a, CAP), (300 - f - e, y - CAP), (600 - e - b, CAP), (300 + f - 600 + e, y - CAP))
     g.poly((e, CAP), (e + a, CAP), top, (600 - e - b, CAP), (600 - e, CAP), (300 + f, y), (300 - f, y))
@@ -431,7 +431,7 @@ def _one(g):
 @glyph('2')
 def _two(g):
     x = 82 + hv(g)             # flush with the end of the bar at every weight
-    g.S(112, 524).A(300, CT, 'v').A(486, 520, 'h').C((486, 350), (x, 316), (x, 2 * hh(g) + 4)).L(x, 0)
+    g.S(112, 524).A(300, CT, 'v').A(486, 520, 'h').C((486, 350), (x, 330), (x, 2 * hh(g) + 24)).L(x, 0)
     g.bar(82, 512, BF)
 
 @glyph('3')
@@ -449,9 +449,10 @@ def _four(g):
 @glyph('5')
 def _five(g):
     x = 150 + hv(g)
-    bowl_ = g.S(150, 376, w=0.8).C((150, 408), (226, 424), (304, 424), w=1).A(488, 226, 'h').A(298, B, 'v').A(108, 160, 'h')
-    g.bar(150 - hv(g), 488, CTF)
-    g.stem(150, bowl_.edge_at(x), CAP)      # its foot ends where the bowl's underside leaves it
+    b = g.S(150, 326, w=0.8).C((150, 392), (226, 424), (304, 424), w=1).A(488, 226, 'h').A(298, B, 'v').A(108, 160, 'h')
+    foot = b.right_edge_at(x)               # the stem ends exactly where the bowl's underside leaves it
+    b.trim0(y=foot)
+    g.stem(150, foot, CAP); g.bar(150 - hv(g), 488, CTF)
 
 @glyph('6')
 def _six(g):
@@ -486,7 +487,7 @@ def comma(g, cx, cy, s=1):
     r = 72 * DS
     dot(g, cx, cy)
     w = bw(66, 92)
-    g.poly((cx + s * r, cy), (cx + s * (r - 80), cy - s * 222), (cx + s * (r - 80 - w), cy - s * 222), (cx + s * (r - 80 - w + 60), cy - s * 40), (cx, cy))
+    g.poly((cx + s * r, cy - s * 4), (cx + s * (r - 80), cy - s * 222), (cx + s * (r - 80 - w), cy - s * 222), (cx + s * (r - 80 - w + 60), cy - s * 40), (cx, cy))
 
 @glyph(',')
 def _comma(g): comma(g, 300, DOT)
@@ -599,7 +600,7 @@ def _amp(g):
     xe = 500 + hv(g, w) - g.across(362, 392, w) / 2        # the leg's right edge runs into the corner itself
     dx = (xe - 138) / (420 - B)
     (g.S(500, B, wt=w).L(280, B).A(98, 220, 'h', kb).L(98, 240)
-      .C((98, 290), (126, 314), (166, 340)).L(310, 433.6).C((350, 459.6), (366, 486), (366, 530))
+      .C((98, 284), (116, 307.5), (150, 329.6)).L(310, 433.6).C((350, 459.6), (366, 486), (366, 530))
       .A(232, CT, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 464), (138 - 24 * dx, 420 + 24), (138, 420))
       .L(xe, B).trim1(y=B))
     g.S(500, B - h, wt=w).L(500, 320)
@@ -642,8 +643,9 @@ def _ae(g):
 
 @glyph('\u0153', wt=0.9, bwt=0.8)
 def _oe(g):
-    g.ring(40, -OV, 336, XH + OV)
-    r = open_e(g, 264, 560, XH + OV, -OV, bw(268, 276), bw(116, 132))
+    v = hv(g) - 1              # the two bowls share one wall, as thick as any other stroke
+    g.ring(40, -OV, 300 + v, XH + OV)
+    r = open_e(g, 300 - v, 560, XH + OV, -OV, bw(268, 276), bw(116, 132))
     g.bar(300, r, bw(268, 276))
 
 def _arms(g, x): g.stem(x, 0, CAP); g.bar(x, 540, CAP - hh(g)); g.bar(x, 510, CM + 8); g.bar(x, 540, hh(g))
@@ -652,7 +654,7 @@ def _arms(g, x): g.stem(x, 0, CAP); g.bar(x, 540, CAP - hh(g)); g.bar(x, 510, CM
 def _AE(g):
     x = 318 + hv(g)
     w = slope(g, 20, x, CAP)
-    g.poly((20, 0), (20 + w, 0), (x, CAP), (x - w, CAP)); g.bar(160, 318, 205); _arms(g, 318)
+    g.poly((20, 0), (20 + w, 0), (x, CAP), (x - w, CAP)); g.bar(140, 318, 205); _arms(g, 318)
 
 @glyph('\u0152', wt=0.94, bwt=0.86)
 def _OE(g):
@@ -663,7 +665,7 @@ def _OE(g):
 def _eth(g):
     g.ring(LB, -OV, RB, 480)
     x = RB - hv(g)
-    g.S(x, 200).C((x, 470), (420, 640), (218, 736))
+    g.S(x, 235).C((x, 480), (420, 640), (218, 736))
     g.S(236, 598, wt=0.8).L(452, 716)
 
 @glyph('\u00fe')
@@ -692,9 +694,9 @@ def _m_circ(g, x, y0, y1, up=True):
 def _m_caron(g, x, y0, y1): _m_circ(g, x, y0, y1, False)
 
 def _m_tilde(g, x, y0, y1):
-    m, a = (y0 + y1) / 2, (y1 - y0) / 2 - HH * 0.8
-    (g.S(x - 146, m - a).A(x - 76, m + a, 'v', 0.6).C((x - 26, m + a), (x + 26, m - a), (x + 76, m - a))
-      .A(x + 146, m + a, 'h', 0.6))
+    m, a, e = (y0 + y1) / 2, (y1 - y0) / 2 - HH * 0.8, bw(6, 4)        # e: a straight end, so it is cut square
+    (g.S(x - 146, m - a - e, wt=bw(1, 0.77)).L(x - 146, m - a + e).A(x - 76, m + a, 'v', 0.6)
+      .C((x - 26, m + a), (x + 26, m - a), (x + 76, m - a)).A(x + 146, m + a - e, 'h', 0.6).L(x + 146, m + a + e))
 
 def _m_macron(g, x, y0, y1): g.bar(x - 134, x + 134, (y0 + y1) / 2)
 def _m_breve(g, x, y0, y1): g.S(x - 118, y1).A(x, y0 + HH * 0.8, 'v', 0.6).A(x + 118, y1, 'h', 0.6)
@@ -706,11 +708,11 @@ def _m_dieresis(g, x, y0, y1):
 
 def _m_cedilla(g, x, y0, y1):
     w = bw(1, 0.8)
-    g.stem(x, -70, 10, w)
-    g.S(x - hv(g, w), -70, wt=w).L(x + 16, -70).A(x + 72, -128, 'h', 0.6).A(x + 16, -186, 'v', 0.6).L(x - 70, -186)
+    g.stem(x, -70, 10, w * 0.84)
+    g.S(x - hv(g, w * 0.84), -70, wt=w).L(x + 16, -70).A(x + 72, -128, 'h', 0.6).A(x + 16, -186, 'v', 0.6).L(x - 70, -186)
 
 def _m_ogonek(g, x, y0, y1):
-    g.S(x, BF).C((x - 70, -20), (x - 104, -70), (x - 104, -112)).A(x - 40, -176, 'v', 0.6).L(x + 40, -176)
+    g.S(x - 20, BF).C((x - 20, -34), (x - 104, -50), (x - 104, -112)).A(x - 40, -176, 'v', 0.6).L(x + 40, -176)
 
 def _m_tick(g, x, y0, y1): g.diag(x + 16, y1, x - 16, y0, 0.9)
 def _m_commabelow(g, x, y0, y1): g.diag(x + 24, -76, x - 24, -196)
@@ -726,17 +728,17 @@ BELOW = (0x326, 0x327, 0x328)
 TOPX = {'h': 200, 'l': 270, '\u0131': 300, '\ue006': 276, '\u0237': 366, 'J': 326, 'L': 190}       # where a mark sits, if not centred
 CEDX = {'t': 372, 'l': 388, 'L': 330, 'r': 190}
 TICK = {'d': (566, (600, 760)), 't': (424, (620, 790)), 'l': (424, (590, 760)), 'L': (300, (540, 712))}
-OGOX = {'a': 470, '\ue001': 500, 'e': 400, 'A': 520, 'E': 440, 'u': 470, '\ue005': 500, 'U': 350}
+OGOX = {'a': 470, '\ue001': 500, 'e': 400, 'A': 506, 'E': 440, 'u': 470, '\ue005': 500, 'U': 350}
 DOTLESS = {'i': '\u0131', 'j': '\u0237'}
 ACCENTED = ('ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿ'
             'ĀāĂăĄąĆćĈĉĊċČčĎĒēĔĕĖėĘęĚěĜĝĞğĠġĤĥĨĩĪīĬĭĮįİĴĵĹĺŃńŇňŌōŎŏŐőŔŕŘřŚśŜŝŞşŠšŢţŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž'
-            'ďťľĽȘșȚțĢģĶķĻļŅņŖŗẀẁẂẃẄẅỲỳẼẽ')
+            'ďťľĽȘșȚțĢģĶķĻļŅņŖŗŤẀẁẂẃẄẅỲỳẼẽ')
 STRUCK = {'ø': ('o', _m_slash, 300, (-44, 564)), 'Ø': ('O', _m_slash, 300, (-40, 740)),      # base, mark, x, band
           'đ': ('d', _m_bar, 440, (612, 612)), 'Đ': ('D', _m_bar, 130, (CM, CM)), 'Ð': ('D', _m_bar, 130, (CM, CM)),
           'ł': ('l', _m_lslash, 270, (300, 470)), 'Ł': ('L', _m_lslash, 150, (270, 440)),
           'ħ': ('h', _m_bar, 160, (612, 612)), 'Ħ': ('H', lambda g, x, a, b: g.bar(20, 580, a), 300, (540, 540)),
           'ŧ': ('t', _m_bar, 260, (290, 290)), 'Ŧ': ('T', _m_bar, 300, (CM, CM))}
-SHIFT = {'ď': -34}     # d moves over to leave its caron room in the cell
+SHIFT = {'ď': -40}     # d moves over to leave its caron room in the cell
 for _ch in ACCENTED + ''.join(STRUCK):
     GLYPHS[_ch] = None
 
@@ -852,6 +854,7 @@ def _shift(cs, dx, sx=1.0):
 
 def _widen(ch): return ch.isalnum() and ch not in PLAIN
 PLAIN = set()          # characters Python calls alphanumeric that keep their drawn width
+TALL_ITALIC = set('$&?@%/\\|!()[]{}€£¥¢√∀∃∆∑∏ď')
 UPRIGHT = set()        # characters that never slant: boxes, blocks, shapes
 
 
@@ -932,6 +935,8 @@ def contours(ch, italic=False):
             P.SL = 0
     else:
         cs = _one(ITALIC.get(ch, ch) if italic else ch, sl)
+    if sl and (ch.isupper() or ch.isdigit() or ch in TALL_ITALIC):
+        cs = _shift(cs, -sl * (CM - M))         # capitals and figures lean about their own middle, not the lowercase's
     return _shift(cs, (P.ADV - P.W) / 2)
 
 
