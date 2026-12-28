@@ -24,19 +24,19 @@ XL, XR, CL, CR, LB, RB = 134, 466, 120, 480, 78, 522       # stem centres and th
 BL, BR, IX = 140, 460, 316                             # the stems of b p and d q, set in so two in a row do not crowd, and of i
 LINE = (-260, 960)         # the line box, which box drawing fills
 AXIS = 310                 # the height operators are centred on
-DOT = 66                   # and the height of a full stop's centre
 GLYPHS, NAMES, LIGATURES = {}, {}, {}
 ITALIC = {'a': '\ue001', 'd': '\ue002', 'f': '\ue003', 'i': '\ue004', 'u': '\ue005', '\u0131': '\ue006'}
 ALT = {v: k for k, v in ITALIC.items()}
 
 
 def set_weight(v, h, xs):
-    global T, TF, B, BF, CT, CTF, HH, DS, BT, FOLD
+    global T, TF, B, BF, CT, CTF, HH, DS, BT, FOLD, DOT, DOT2
     P.V, P.H, P.XS = v, h, xs
     HH = h / 2
     T, TF, B, BF = XH + OV - HH, XH - HH, HH - OV, HH       # centrelines at the x-height and baseline: round, flat
     CT, CTF = CAP + OV - HH, CAP - HH                       # and at cap height
     DS = (v / REG[0]) ** 0.75                               # dots grow more slowly than stems
+    DOT, DOT2 = 72 * DS - 6, XH + 6 - 72 * DS               # the centres of a full stop and of the dot above it in a colon
     BT = (v - REG[0]) / (BOLD[0] - REG[0])                  # 0 at Regular, 1 at Bold
     b = max(0, BT)
     P.K, P.KC = 0.79 - 0.085 * b, 0.77 - 0.08 * b           # the Bold turns softer: a thick stroke squares off the inside of a curve
@@ -509,7 +509,7 @@ def _eight(g): rnd(g, 94, 388 - 2 * hh(g), 506, CAP + OV); rnd(g, 82, -OV, 518, 
 def _period(g): dot(g, 300, DOT)
 
 @glyph(':')
-def _colon(g): dot(g, 300, DOT); dot(g, 300, DOT + 388)
+def _colon(g): dot(g, 300, DOT); dot(g, 300, DOT2)
 
 def comma(g, cx, cy, s=1, k=1.0, drop=272):
     """A dot whose right side runs on into a tail, drawn as one outline. s=-1 turns it over, k scales the dot."""
@@ -521,10 +521,10 @@ def comma(g, cx, cy, s=1, k=1.0, drop=272):
               (at(e + 0.5 * (r - e), -0.71 * drop), at(r, -0.42 * drop), at(r, 0)))
 
 @glyph(',')
-def _comma(g): comma(g, 300, DOT)
+def _comma(g): comma(g, 300, DOT, drop=DOT + 206)
 
 @glyph(';')
-def _semi(g): comma(g, 300, DOT); dot(g, 300, DOT + 388)
+def _semi(g): comma(g, 300, DOT, drop=DOT + 206); dot(g, 300, DOT2)
 
 @glyph('!')
 def _excl(g): g.stem(300, bw(236, 276), CAP); dot(g, 300, DOT)
@@ -532,7 +532,7 @@ def _excl(g): g.stem(300, bw(236, 276), CAP); dot(g, 300, DOT)
 @glyph('?')
 def _quest(g):
     """The top of the 2, swept back to the middle in one curve and let down into a short neck."""
-    (g.S(116, 540).A(300, CT, 'v').A(484, 528, 'h').C((484, 392), (300, 404), (300, 268)).L(300, bw(232, 266)))
+    (g.S(116, 540).A(300, CT, 'v').A(484, 528, 'h').C((484, 392), (300, bw(404, 420)), (300, bw(268, 298))).L(300, bw(232, 268)))
     dot(g, 300, DOT)
 
 @glyph('\u00a1')
@@ -859,7 +859,7 @@ def _lig_ge(g, o): _lig_le(g, o); _flip(g, o, 2)
 
 @ligature('::')
 def _lig_colons(g, o):
-    for x in (404, 806): dot(g, o + x, DOT); dot(g, o + x, DOT + 388)
+    for x in (404, 806): dot(g, o + x, DOT); dot(g, o + x, DOT2)
 
 @ligature('|>')
 def _lig_pipe(g, o):
