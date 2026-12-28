@@ -76,6 +76,8 @@ pre{margin:0;font:inherit;overflow-x:auto;white-space:pre}
 .hk{color:var(--hk)}.hs{color:var(--hs)}.hc{color:var(--hc)}.hn{color:var(--hn)}.ht{color:var(--ht)}
 .sizes div{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:baseline;border-top:1px solid var(--line);padding:9px 0}.sizes{margin-top:18px}.sizes span{color:var(--soft);font-size:14px}
 .sizes pre{font-weight:var(--w);font-style:var(--st)}
+.prose{margin-top:18px;font-weight:var(--w);font-style:var(--st)}.prose p{color:var(--ink);max-width:none;outline-offset:6px;text-wrap:pretty}.prose p+p{margin-top:28px}
+.p1{font-size:clamp(34px,5.4vw,68px);line-height:1.16}.p2{font-size:clamp(20px,2.1vw,26px);line-height:1.45}.p3{font-size:16px;line-height:1.6}.prose .p2{max-width:58ch}.prose .p3{max-width:72ch}
 .wts{margin-top:18px}.wts div{font-size:min(4.6vw,58px);line-height:1.28;white-space:pre}
 .view{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 28px;margin-top:4px;align-items:start}
 .one{position:sticky;top:68px;background:var(--panel);overflow:hidden}
@@ -104,6 +106,11 @@ pre{margin:0;font:inherit;overflow-x:auto;white-space:pre}
 <section><h2>Every character</h2><p>Pick one to see it close up. The lines mark ascender, capital, lowercase, baseline and descender.</p>
 <div class="tabs" id="groups" role="group" aria-label="Character set"></div>
 <div class="view"><div class="one" id="one"><b id="glyph"></b><p id="gname"></p></div><div class="grid" id="grid"></div></div></section>
+<section><h2>Prose</h2><p>The weight and italic controls apply here too. Type over any of it.</p><div class="prose" id="prose">
+<p class="p1" contenteditable="true" spellcheck="false">Take the #7 bus to pier #42 &amp; ask for ~3 crates.</p>
+<p class="p2" contenteditable="true" spellcheck="false">Issue #108 has been open since March. Somebody tagged it #wontfix, somebody else tagged it #someday, and the C# team &amp; the web team each think it belongs to the other.</p>
+<p class="p3" contenteditable="true" spellcheck="false">Room #3 is quiet at that hour. The heater ticks, the window fogs, and the old terminal in the corner prints its #1 complaint: disk is ~95% full {again}. We clear the logs, note it on card #16, and go back to arguing about whether a # is a hash, a pound or a number sign. It was all three before it was a hashtag.</p>
+</div></section>
 <section><h2>Weights</h2><div class="wts" id="wts"></div></section>
 <section><h2>Terminal</h2><p>Lines and blocks join between rows and columns.</p></section>
 </main>
