@@ -89,6 +89,7 @@ def check(path):
     on = {r.FeatureTag for r in f['GSUB'].table.FeatureList.FeatureRecord}
     if on & {'liga', 'calt', 'clig', 'rlig'}: bad.append('ligatures are on by default')
     if 'dlig' not in on: bad.append('no ligatures to turn on')
+    if 'GPOS' not in f or {r.FeatureTag for r in f['GPOS'].table.FeatureList.FeatureRecord} != {'kern'}: bad.append('the spacing of :: is missing')
     if 'gasp' not in f: bad.append('no gasp table')
     if not var and 'fpgm' not in f: bad.append('not hinted')
     if var and 'STAT' not in f: bad.append('no STAT table')

@@ -870,6 +870,23 @@ def ligature_features():
     return '\n'.join(out + ['} dlig;'])
 
 
+PAIR = 46                  # how far each colon of :: moves towards the other, so the three gaps in d::v come out even
+
+def pair_features(scale):
+    """The spacing of ::, as a kern that moves the dots inside their cells: still two characters, two cells wide.
+    Longer runs of colons keep their even step."""
+    d = PAIR * scale
+    return ("""
+feature kern {
+  lookup colon_pair {
+    ignore pos colon' colon colon, colon colon' colon, colon colon colon';
+    pos colon' <%d 0 0 0> colon;
+    pos colon colon' <-%d 0 0 0>;
+  } colon_pair;
+} kern;
+""" % (d, d))
+
+
 # ---------------------------------------------------------------- drawing
 
 def _shift(cs, dx, sx=1.0):

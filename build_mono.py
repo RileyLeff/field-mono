@@ -121,7 +121,7 @@ def font(glyf, weight, italic, style):
 def features():
     fig = 'zero one two three four five six seven eight nine'.split()
     sup = lambda t: ' '.join(name(c) for c in t)
-    return (F.ligature_features()
+    return (F.ligature_features() + F.pair_features(SCALE)
             + '\nfeature sups { sub [%s] by [%s]; } sups;\nfeature subs { sub [%s] by [%s]; } subs;\n'
             % (' '.join(fig), sup('⁰¹²³⁴⁵⁶⁷⁸⁹'), ' '.join(fig), sup('₀₁₂₃₄₅₆₇₈₉')))
 
