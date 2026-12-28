@@ -497,7 +497,7 @@ def _seven(g):
     g.rect(84, y, 516, CAP)
     w = g.across(516 - 236 - P.V / 2, y)
     g.poly((516, y), (516 - w, y), (236 - w / 2, 0), (236 + w / 2, 0))
-    g.bar(150, 470, 350, wt=bw(0.94, 0.8))
+    g.bar(150, 516, 350, wt=bw(0.94, 0.8))      # ends under the end of the flag
 
 @glyph('8')
 def _eight(g): rnd(g, 94, 388 - 2 * hh(g), 506, CAP + OV); rnd(g, 82, -OV, 518, 388)
