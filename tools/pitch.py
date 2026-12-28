@@ -1,7 +1,8 @@
-"""Write build/field-mono/pitch.html, the page that sells Field Mono, from tools/pitch.html and the built web fonts.
+"""Write build/field-mono/pitch.html, the page that sells Field Mono, from tools/pitch.html, tools/pitch_scene.js and
+the built web fonts.
 
-Everything it shows comes from the font itself: the code in the opening picture, the drawing of each letter, and the
-word that turns from round to square.
+Everything it shows comes from the font itself. Each stalk in the field is the function that draws one letter, and the
+tiger's stripes are letters from the font.
 
     PYTHONPATH=. uv run python tools/pitch.py
 """
@@ -57,31 +58,22 @@ def spine(ch):
     return ''.join(lines), sorted(set(dots))
 
 
-def squareness(word, ks):
-    keep, out = (F.P.K, F.P.KC), []
-    for k in ks:
-        F.P.K = F.P.KC = k
-        out.append(''.join(path(F.contours(ch), i * F.P.ADV) for i, ch in enumerate(word) if ch != ' '))
-    F.P.K, F.P.KC = keep
-    return out
-
-
 F.set_weight(*F.REG)
 glyphs = {}
 for ch in BASIC:
     line, dots = spine(ch)
     glyphs[ch] = dict(src=source(ch), d=path(F.contours(ch)), spine=line, dots=dots)
-stream = ' '.join(re.sub(r'\s+', ' ', re.sub(r'""".*?"""', '', re.sub(r'\s+#.*', '', glyphs[c]['src']), flags=re.S)).strip() for c in sorted(filter(str.isalnum, BASIC), key=lambda c: (c.isdigit(), c.isupper(), c)))
+for g in glyphs.values():  # the same program on one line, without its comments: this is what grows in the field
+    g['line'] = re.sub(r'\s+', ' ', re.sub(r'""".*?"""', '', re.sub(r'\s+#.*', '', g['src']), flags=re.S)).strip()
 cmap = sorted(TTFont(os.path.join(OUT, 'variable', 'FieldMono[wght].ttf')).getBestCmap())
-wall = ''.join(chr(c) for c in cmap if c > 0x20 and c != 0x2800 and not 0xE000 <= c < 0xF900 and unicodedata.category(chr(c)) not in ('Zs', 'Cf', 'Cc', 'Mn'))
-KS = [round(0.55 + 0.024 * i, 3) for i in range(19)]
 size = [len(glyphs[c]['src'].split('\n')) - 1 for c in BASIC if c.isalpha()]
-print('lines per letter:', sorted(size), ' three or fewer:', sum(s <= 3 for s in size), 'of', len(size), ' squareness', F.P.K, F.P.KC)
-data = dict(glyphs=glyphs, stream=stream, word=squareness('good code', KS), ks=KS, wall=wall, count=len(cmap))
-page = open(os.path.join(ROOT, 'tools', 'pitch.html')).read()
-page = page.replace('/*FACES*/', faces()).replace('/*DATA*/', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
+print('lines per letter:', sorted(size), ' three or fewer:', sum(s <= 3 for s in size), 'of', len(size))
+data = dict(glyphs=glyphs, count=len(cmap))
+read = lambda name: open(os.path.join(ROOT, 'tools', name)).read()
+page = template = read('pitch.html')
+page = page.replace('/*FACES*/', faces()).replace('/*SCENE*/', read('pitch_scene.js')).replace('/*DATA*/', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
 have = set(map(chr, cmap))
-missing = {c for c in re.sub(r'<style>.*?</style>', '', open(os.path.join(ROOT, 'tools', 'pitch.html')).read(), flags=re.S) if c > '~'} - have
+missing = {c for c in re.sub(r'<style>.*?</style>', '', template, flags=re.S) if c > '~'} - have
 if missing: sys.exit('not in the font: ' + ' '.join(sorted(missing)))
 open(os.path.join(OUT, 'pitch.html'), 'w').write(page)
-print('build/field-mono/pitch.html', len(page) // 1024, 'KB,', len(cmap), 'characters,', len(wall), 'shown')
+print('build/field-mono/pitch.html', len(page) // 1024, 'KB,', len(cmap), 'characters')
