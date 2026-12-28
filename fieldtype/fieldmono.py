@@ -473,13 +473,13 @@ def _four(g):
 
 @glyph('5')
 def _five(g):
-    d = bw(16, 22)             # narrower than the 6, as the 3 is than the 8
-    l = 150 + 0.6 * d; x = l + hv(g)
-    b = (g.S(l, 326, w=0.8).C((l, 392), (226 + d / 2, 424), (304, 424), w=1)
-          .A(488 - d, 226, 'h').A(298, B, 'v').A(108 + d, 160, 'h'))
+    l, r = 150, bw(468, 462)                # the top reaches nearly as far as the bowl
+    x = l + hv(g)
+    b = (g.S(l, 326, w=0.8).C((l, 392), (l + 76, 424), (304, 424), w=1)
+          .A(r, 226, 'h').A(298, B, 'v').A(bw(128, 134), 160, 'h'))
     foot = b.right_edge_at(x)               # the stem ends exactly where the bowl's underside leaves it
     b.trim0(y=foot)
-    g.stem(l, foot, CAP); g.bar(l - hv(g), 484 - d, CTF)
+    g.stem(l, foot, CAP); g.bar(l - hv(g), bw(486, 484), CTF)
 
 @glyph('6')
 def _six(g):
