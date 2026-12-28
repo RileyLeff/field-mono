@@ -2,7 +2,8 @@
 
     PYTHONPATH=. uv run python tools/check_mono.py [-v]
 
-Outlines: no join that bends by a few degrees (a kink that was meant to be smooth), no sliver next to a corner.
+Outlines: no join that bends by a few degrees (a kink that was meant to be smooth), no sliver next to a corner,
+          no hole filled in.
 Fonts:    one width, ink inside the line box, every expected character, names, hints, no ligatures unless asked for.
 Variable: at weights between the masters the font matches a drawing made at that weight.
 """
@@ -10,6 +11,7 @@ import glob
 import math
 import os
 import sys
+import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from concurrent.futures import ProcessPoolExecutor
 from fontTools.pens.basePen import decomposeQuadraticSegment
@@ -28,6 +30,7 @@ LATIN1 = ''.join(map(chr, [*range(0x20, 0x7F), *range(0xA0, 0x100)]))
 EXTA = ''.join(chr(c) for c in range(0x100, 0x180) if c not in (0x132, 0x133, 0x149))      # less three deprecated ligature-like letters
 CP1252 = bytes(b for b in range(0x80, 0x100) if b not in (0x81, 0x8D, 0x8F, 0x90, 0x9D)).decode('cp1252')
 MACROMAN = bytes(range(0x80, 0x100)).decode('mac_roman').replace('\uf8ff', '').replace('\ufb01', '').replace('\ufb02', '').replace('\u2044', '')
+HOLES = {**dict.fromkeys('abdegopqADOPQR469', 1), **dict.fromkeys('B8', 2)}      # what each letter must enclose, at least; accents may add more
 TERMINAL = ''.join(map(chr, [*range(0x2500, 0x25A0), *range(0x2800, 0x2900), *range(0xE0B0, 0xE0B4)]))
 NEED = {'Latin-1': LATIN1, 'Latin Extended-A': EXTA, 'Windows 1252': CP1252, 'Mac Roman': MACROMAN, 'terminal graphics': TERMINAL}
 
@@ -66,6 +69,13 @@ def outline_faults(gs, name, u):
     return out
 
 
+def holes(gs, name):
+    """How many contours run against the outside one."""
+    areas = [sum(p[0] * q[1] - q[0] * p[1] for s in c for p, q in zip(s, s[1:])) for c in segments(gs, name)]
+    out = max(areas, key=abs)
+    return sum(a * out < 0 for a in areas)
+
+
 def check(path):
     f = TTFont(path); cm = f.getBestCmap(); gs = f.getGlyphSet(); u = 1000 / f['head'].unitsPerEm
     bad, notes = [], {}
@@ -74,6 +84,9 @@ def check(path):
         for ch, g in sorted(cm.items()):
             for what in outline_faults(gs, g, u): notes.setdefault(chr(ch), []).append(what)
         bad += ['%s %s' % (c, v) for c, v in notes.items()]
+        for ch, g in sorted(cm.items()):
+            want = HOLES.get(unicodedata.normalize('NFD', chr(ch))[0], 0)
+            if want and holes(gs, g) < want: bad.append('%s has a hole filled in' % chr(ch))
     if len({w for w, _ in f['hmtx'].metrics.values()}) != 1: bad.append('widths differ')
     lo, hi = F.LINE
     for ch, g in cm.items():
