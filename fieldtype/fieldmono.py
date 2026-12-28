@@ -475,9 +475,10 @@ def _five(g):
 
 @glyph('6')
 def _six(g):
+    """The side of the bowl runs up into a straight leg: a curl would clash with the flat g and close up like an 8."""
     x = 82 - spread() + hv(g)
     rnd(g, 82, -OV, 518, 440)
-    g.S(x, 215).L(x, 490).A(304, CT, 'v').A(600 - x, 530, 'h')
+    g.S(x, 215).C((x, 334), (138, 396), (189, 460)).L(383, CAP).trim1(y=CAP)      # 138, 396 is in line with the leg
 
 @glyph('9')
 def _nine(g): _six(g); g.rot180(300, CAP / 2)
