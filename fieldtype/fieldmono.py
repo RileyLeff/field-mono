@@ -161,9 +161,9 @@ def _m(g):
 
 @glyph('r')
 def _r(g):
-    g.stem(186, 0, XH)
-    s = join(g, 186, 1)
-    g.S(s, 0, w=0.5).L(s, 320).A(338, T, 'v', w=1).L(352, T).A(500, 330, 'h').trim1(y=382)
+    g.stem(174, 0, XH)
+    s = join(g, 174, 1)
+    g.S(s, 0, w=0.5).L(s, 320).A(326, T, 'v', w=1).L(340, T).A(488, 330, 'h').trim1(y=382)
 
 @glyph('a')
 def _a(g):
