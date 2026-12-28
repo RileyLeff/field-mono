@@ -259,7 +259,7 @@ def _vv(g, xo, xb, top, mid):
     g.poly(l[0], l[1], l[2], l[3], q[3], q[2], q[1], q[0], q[4], q[5], inner, l[5], l[4])
 
 @glyph('w', wt=0.9, bwt=0.84)
-def _w(g): _vv(g, bw(52, 58), bw(172, 156), XH, bw(440, 520))
+def _w(g): _vv(g, bw(52, 62), bw(172, 158), XH, bw(440, 520))
 
 @glyph('x')
 def _x(g):
@@ -410,7 +410,7 @@ def _U(g): g.S(CL, CAP).L(CL, 240).A(300, B, 'v').A(CR, 240, 'h').L(CR, CAP)
 def _V(g): g.vee(82, 518, CAP, 300, 0)
 
 @glyph('W', wt=0.93, bwt=0.84)
-def _W(g): _vv(g, bw(50, 46), bw(172, 152), CAP, bw(510, 590))
+def _W(g): _vv(g, bw(50, 57), bw(172, 158), CAP, bw(510, 590))
 
 @glyph('X')
 def _X(g):
