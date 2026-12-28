@@ -84,11 +84,10 @@ def _notequal(g): F._equal(g); g.diag(176, 40, 424, 580, bw(0.94, 0.82))
 def _identical(g):
     for y in (AXIS + 168, AXIS, AXIS - 168): g.bar(84, 516, y, bw(1, 0.92))
 
-def _wave(g, y, a=60, wt=1.0):
-    g.S(88, y - a, wt=wt).L(88, y - a + 26).A(180, y + a, 'v').C((262, y + a), (338, y - a), (420, y - a)).A(512, y + a - 26, 'h').L(512, y + a)
-
 @glyph('\u2248')
-def _approx(g): _wave(g, AXIS + 112, 48, bw(0.96, 0.84)); _wave(g, AXIS - 112, 48, bw(0.96, 0.84))
+def _approx(g):
+    for d in (1, -1): F.zigzag(g, AXIS + 104 * d, 70, bw(1.12, 0.94))
+
 @glyph('\u2264')
 def _lessequal(g): _chev(g, 112, 386, bw(222, 210), bw(372, 394)); g.bar(100, 500, 38)
 @glyph('\u2265')

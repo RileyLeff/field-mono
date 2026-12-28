@@ -3,8 +3,8 @@ Without them a terminal borrows the sign from another font, at another width. Im
 import math
 from . import fieldmono as F
 from .clean import Raw
-from .fieldmono import P, glyph, parts, small, drawn, hv, hh, dot, bw, XH, CAP, OV, CL, CR, AXIS
-from .fieldmono_symbols import _shape, _chev, _wave, _arrow
+from .fieldmono import zigzag, P, glyph, parts, small, drawn, hv, hh, dot, bw, XH, CAP, OV, CL, CR, AXIS
+from .fieldmono_symbols import _shape, _chev, _arrow
 
 _same = lambda new, old: F.GLYPHS.__setitem__(new, F.GLYPHS[old]) or (old in F.UPRIGHT and F.UPRIGHT.add(new))
 
@@ -224,12 +224,12 @@ def _models(g): g.stem(110, 0, 620); g.bar(110, 530, AXIS + 96); g.bar(110, 530,
 @glyph('≢')
 def _notidentical(g): F.GLYPHS['≡'][0](g); g.diag(166, 10, 434, 610, bw(0.88, 0.7))
 @glyph('∼')
-def _similar(g): _wave(g, AXIS, 58)
+def _similar(g): zigzag(g, AXIS, 88, bw(1.28, 1.2))
 @glyph('≃')
-def _asymp(g): _wave(g, AXIS + 104, 48, bw(0.96, 0.84)); g.bar(88, 512, AXIS - 116)
+def _asymp(g): zigzag(g, AXIS + 92, 70, bw(1.12, 0.94)); g.bar(88, 512, AXIS - 116)
 @glyph('≅')
 def _congruent(g):
-    w = bw(0.94, 0.78); _wave(g, AXIS + 176, 48, w)
+    w = bw(0.94, 0.78); zigzag(g, AXIS + 176, 62, w * 1.14)
     g.bar(88, 512, AXIS - 18, w); g.bar(88, 512, AXIS - 196, w)
 @glyph('≪', bwt=0.86)
 def _muchless(g): _chev(g, 40, 260, 220, AXIS); _chev(g, 300, 260, 220, AXIS)

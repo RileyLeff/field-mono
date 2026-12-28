@@ -645,12 +645,14 @@ def _dollar(g):
 @glyph('^')
 def _caret(g): g.vee(146, 454, 410, 300, 716)
 
+def zigzag(g, y, a, wt):
+    """One zigzag about y, kin to the braces. Its thickness is measured straight up, so both ends are cut upright."""
+    e = hh(g) * wt
+    pts = [(76, y - 0.64 * a), (212, y + a), (388, y - a), (524, y + 0.64 * a)]
+    g.poly(*[(x, v + e) for x, v in pts], *[(x, v - e) for x, v in pts[::-1]])
+
 @glyph('~')
-def _tilde(g):
-    """One zigzag, kin to the braces. Its thickness is measured straight up, so both ends are cut upright."""
-    e = hh(g) * bw(1.28, 1.2)
-    pts = [(76, AXIS - 56), (212, AXIS + 88), (388, AXIS - 88), (524, AXIS + 56)]
-    g.poly(*[(x, y + e) for x, y in pts], *[(x, y - e) for x, y in pts[::-1]])
+def _tilde(g): zigzag(g, AXIS, 88, bw(1.28, 1.2))
 
 @glyph(' ')
 def _space(g): pass
