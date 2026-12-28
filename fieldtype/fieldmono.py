@@ -21,6 +21,7 @@ REG, BOLD = (P.V, P.H, P.XS), (124, 110, 1.03)
 WEIGHTS = {'Light': 300, 'Regular': 400, 'Medium': 500, 'Semibold': 600, 'Bold': 700}
 SLANT = 10
 XL, XR, CL, CR, LB, RB = 134, 466, 120, 480, 78, 522       # stem centres and the outer edges of round lowercase
+CB = 129            # the stem of B, D and R: the open white at their right pulls them left, so they start further in
 BL, BR, IX = 140, 460, 316                             # the stems of b p and d q, set in so two in a row do not crowd, and of i
 LINE = (-260, 960)         # the line box, which box drawing fills
 AXIS = 310                 # the height operators are centred on
@@ -315,9 +316,9 @@ def _A(g):
 
 @glyph('B')
 def _B(g):
-    g.stem(CL, 0, CAP)
-    g.S(CL, CTF).L(296, CTF).A(454, 536, 'h').A(296, 372, 'v').L(CL, 372)
-    g.S(CL, 372).L(310, 372).A(486, 205, 'h').A(310, BF, 'v').L(CL, BF)
+    g.stem(CB, 0, CAP)
+    g.S(CB, CTF).L(305, CTF).A(463, 536, 'h').A(305, 372, 'v').L(CB, 372)
+    g.S(CB, 372).L(319, 372).A(495, 205, 'h').A(319, BF, 'v').L(CB, BF)
 
 @glyph('C')
 def _C(g):
@@ -327,8 +328,8 @@ def _C(g):
 
 @glyph('D')
 def _D(g):
-    g.stem(CL, 0, CAP)
-    g.S(CL, CTF).L(250, CTF).A(484, CM, 'h').A(250, BF, 'v').L(CL, BF)
+    g.stem(CB, 0, CAP)
+    g.S(CB, CTF).L(259, CTF).A(493, CM, 'h').A(259, BF, 'v').L(CB, BF)
 
 @glyph('E')
 def _E(g): g.stem(148, 0, CAP); g.bar(148, 516, CTF); g.bar(148, 474, CM + 8); g.bar(148, 516, BF)
@@ -392,9 +393,9 @@ def _Q(g):
 
 @glyph('R')
 def _R(g):
-    g.stem(CL, 0, CAP)
-    g.S(CL, CTF).L(296, CTF).A(480, (CTF + 330) / 2, 'h').A(296, 330, 'v').L(CL, 330)
-    g.S(296, 322).L(508, 0).trim0(y=330).trim1(y=0)
+    g.stem(CB, 0, CAP)
+    g.S(CB, CTF).L(302, CTF).A(486, (CTF + 330) / 2, 'h').A(302, 330, 'v').L(CB, 330)
+    g.S(299, 322).L(508, 0).trim0(y=330).trim1(y=0)
 
 @glyph('S')
 def _S(g):
@@ -771,7 +772,7 @@ ACCENTED = ('ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåç�
             'ĀāĂăĄąĆćĈĉĊċČčĎĒēĔĕĖėĘęĚěĜĝĞğĠġĤĥĨĩĪīĬĭĮįİĴĵĹĺŃńŇňŌōŎŏŐőŔŕŘřŚśŜŝŞşŠšŢţŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž'
             'ďťľĽȘșȚțĢģĶķĻļŅņŖŗŤẀẁẂẃẄẅỲỳẼẽ')
 STRUCK = {'ø': ('o', _m_slash, 300, (-44, 564)), 'Ø': ('O', _m_slash, 300, (-40, 740)),      # base, mark, x, band
-          'đ': ('d', _m_bar, 440, (612, 612)), 'Đ': ('D', _m_bar, 130, (CM, CM)), 'Ð': ('D', _m_bar, 130, (CM, CM)),
+          'đ': ('d', _m_bar, 440, (612, 612)), 'Đ': ('D', _m_bar, 139, (CM, CM)), 'Ð': ('D', _m_bar, 139, (CM, CM)),
           'ł': ('l', _m_lslash, 270, (300, 470)), 'Ł': ('L', _m_lslash, 150, (270, 440)),
           'ħ': ('h', _m_bar, 160, (612, 612)), 'Ħ': ('H', lambda g, x, a, b: g.bar(20, 580, a), 300, (540, 540)),
           'ŧ': ('t', _m_bar, 260, (290, 290)), 'Ŧ': ('T', _m_bar, 300, (CM, CM))}
