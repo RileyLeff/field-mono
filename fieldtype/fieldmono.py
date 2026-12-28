@@ -459,8 +459,9 @@ def _two(g):
 
 @glyph('3')
 def _three(g):
-    g.S(112, 540).A(300, CT, 'v').A(478, 536, 'h').A(312, 374, 'v').L(220, 374)
-    g.S(220, 374).L(312, 374).A(492, 200, 'h').A(300, B, 'v').A(100, 172, 'h')
+    d = bw(18, 26)             # open on the left, so it is drawn narrower than the 8 to look as wide
+    g.S(112 + d, 540).A(300, CT, 'v').A(478 - d, 536, 'h').A(312 - d, 374, 'v').L(220, 374)
+    g.S(220, 374).L(312 - d, 374).A(492 - d, 200, 'h').A(300, B, 'v').A(100 + d, 172, 'h')
 
 @glyph('4')
 def _four(g):
@@ -471,11 +472,13 @@ def _four(g):
 
 @glyph('5')
 def _five(g):
-    x = 150 + hv(g)
-    b = g.S(150, 326, w=0.8).C((150, 392), (226, 424), (304, 424), w=1).A(488, 226, 'h').A(298, B, 'v').A(108, 160, 'h')
+    d = bw(16, 22)             # narrower than the 6, as the 3 is than the 8
+    l = 150 + 0.6 * d; x = l + hv(g)
+    b = (g.S(l, 326, w=0.8).C((l, 392), (226 + d / 2, 424), (304, 424), w=1)
+          .A(488 - d, 226, 'h').A(298, B, 'v').A(108 + d, 160, 'h'))
     foot = b.right_edge_at(x)               # the stem ends exactly where the bowl's underside leaves it
     b.trim0(y=foot)
-    g.stem(150, foot, CAP); g.bar(150 - hv(g), 488, CTF)
+    g.stem(l, foot, CAP); g.bar(l - hv(g), 484 - d, CTF)
 
 @glyph('6')
 def _six(g):
