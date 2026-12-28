@@ -521,9 +521,8 @@ def _excl(g): g.stem(300, bw(236, 276), CAP); dot(g, 300, DOT)
 
 @glyph('?')
 def _quest(g):
-    f = FOLD - 12
-    (g.S(116, 540).A(300, CT, 'v').A(482, 540, 'h').L(482, 400 + f).A(482 - f, 400, 'v')
-      .L(300 + f, 400).A(300, 400 - f, 'h').L(300, bw(236, 270)))
+    """The top of the 2, swept back to the middle in one curve and let down into a short neck."""
+    (g.S(116, 540).A(300, CT, 'v').A(484, 528, 'h').C((484, 392), (300, 404), (300, 268)).L(300, bw(232, 266)))
     dot(g, 300, DOT)
 
 @glyph('\u00a1')
