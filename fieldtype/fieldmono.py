@@ -453,9 +453,9 @@ def _one(g):
 
 @glyph('2')
 def _two(g):
-    x = 82 + hv(g)             # flush with the end of the bar at every weight
-    g.S(112, 524).A(300, CT, 'v').A(486, 520, 'h').C((486, 350), (x, 330), (x, 2 * hh(g) + 24)).L(x, 0)
-    g.bar(82, 512, BF)
+    x = 80 + hv(g)             # flush with the end of the bar at every weight
+    g.S(112, 524).A(300, CT, 'v').A(482, 520, 'h').C((482, 350), (x, 330), (x, 2 * hh(g) + 24)).L(x, 0)
+    g.bar(80, 526, BF)
 
 @glyph('3')
 def _three(g):
