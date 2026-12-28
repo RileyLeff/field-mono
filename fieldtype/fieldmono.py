@@ -618,14 +618,12 @@ def _percent(g):
 
 @glyph('&')
 def _amp(g):
-    """Boxed like the @, with a flat base. The leg crosses the arm and stops short of the next character."""
-    w, k, kc = bw(0.96, 0.82), 0.94, 0.85
-    xe = bw(522, 510)                                      # where the leg's centre line meets the baseline
-    dx = (xe - 138) / (420 - B)
-    (g.S(456, 340, wt=w).L(456, 160).A(350, B, 'v', kc).L(230, B).A(98, 176, 'h', kc).L(98, 240)
-      .C((98, 276), (106, 301), (134, 319.2)).L(310, 433.6).C((350, 459.6), (366, 486), (366, 530))
-      .A(232, CT, 'v', k).A(98, 530, 'h', k).L(98, 510).C((98, 464), (138 - 24 * dx, 444), (138, 420))
-      .L(xe, B).trim1(y=0))
+    """The corners of the letters. The base sweeps up into an open arm, and the leg crosses it once on its way out."""
+    w, xe = bw(0.96, 0.82), bw(526, 514)                       # xe: where the leg's centre line meets the baseline
+    dx, q = (xe - 147) / (421 - B), (290 - 162) / (420 - 340)  # the slopes of the leg and of the neck, across per up
+    (g.S(520, 380, wt=w).L(514, 330).C((490, 130), (410, B), (268, B)).A(84, 184, 'h')
+      .C((84, 262), (162 - 46 * q, 294), (162, 340)).L(290, 420).C((290 + 34 * q, 454), (362, 484), (362, 540))
+      .A(232, CT, 'v').A(102, 540, 'h').C((102, 500), (147 - 38 * dx, 459), (147, 421)).L(xe, B).trim0(y=344).trim1(y=0))
 
 @glyph('@')
 def _at(g):
