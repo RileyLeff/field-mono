@@ -624,10 +624,10 @@ def _percent(g):
 @glyph('&')
 def _amp(g):
     """The corners of the letters. The base sweeps up into an open arm, and the leg crosses it once on its way out."""
-    w, xe = bw(0.96, 0.82), bw(526, 514)                       # xe: where the leg's centre line meets the baseline
-    dx, q = (xe - 147) / (421 - B), (290 - 162) / (420 - 340)  # the slopes of the leg and of the neck, across per up
+    w, xe = bw(0.96, 0.82), bw(514, 492)                       # xe: where the leg's centre line meets the baseline
+    dx, q = (xe - 147) / (421 - B), (290 - 162) / (420 - 336)  # the slopes of the leg and of the neck, across per up
     (g.S(520, 380, wt=w).L(514, 330).C((490, 130), (410, B), (268, B)).A(84, 184, 'h')
-      .C((84, 262), (162 - 46 * q, 294), (162, 340)).L(290, 420).C((290 + 34 * q, 454), (362, 484), (362, 540))
+      .C((84, 262), (162 - 46 * q, 290), (162, 336)).L(290, 420).C((290 + 34 * q, 454), (362, 484), (362, 540))
       .A(232, CT, 'v').A(102, 540, 'h').C((102, 500), (147 - 38 * dx, 459), (147, 421)).L(xe, B).trim0(y=344).trim1(y=0))
 
 @glyph('@')
