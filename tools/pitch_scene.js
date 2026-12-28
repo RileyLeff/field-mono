@@ -12,7 +12,7 @@ function makeWorld(root){const cv=root.querySelector('canvas'),c=cv.getContext('
     sky:f=>{for(let y=0;y<rows;y++){const[a,b,k]=f(y);c.fillStyle=a;c.fillRect(0,y*2*u,W*dpr+u,2*u);const s=' ░▒▓'[k]||' ';if(k)for(let x=0;x<=cols;x++)put(s,x,y,b)}},
     put,
     /* a letter standing on a given row, centred on a column */
-    letter:(ch,x,foot,s,ink,w=700)=>{if(ch===make.letter&&s>5)hits.push([x-s*.46,foot-s*.64,x+s*.46,foot]);c.fillStyle=ink;c.font=`${w} ${s*u/.61}px ${FONT}`;c.fillText(ch,(x-s/2)*u,foot*2*u)},
+    letter:(ch,x,foot,s,ink,w=700)=>{if((ch===make.letter||ch==='ı')&&s>5)hits.push([x-s*.46,foot-s*.64,x+s*.46,foot]);c.fillStyle=ink;c.font=`${w} ${s*u/.61}px ${FONT}`;c.fillText(ch,(x-s/2)*u,foot*2*u)},
     text:(t,x,y,s,ink,w=500,it)=>{c.fillStyle=ink;c.font=`${it?'italic ':''}${w} ${s*u/.61}px ${FONT}`;c.fillText(t,x*u,y*2*u)},
     rect:(x,y,w,h,ink)=>{c.fillStyle=ink;c.fillRect(Math.round(x*u),Math.round(y*2*u),Math.round(w*u),Math.round(h*2*u))},
     get ctx(){return c},get u(){return u},get w(){return W*dpr/u},
@@ -26,7 +26,7 @@ function makeWorld(root){const cv=root.querySelector('canvas'),c=cv.getContext('
     /* a small readout; returns a function that types into it */
     panel:(x,y,W,H,b,ink)=>{const say=(q,r,s,k,w=500,it)=>[...s].forEach((ch,i)=>{if(ch!==' ')it?api.text(ch,x+q+i,y+r+.76,1,k,w,true):put(ch,x+q+i,y+r,k,w)});api.rect(x,y+.25,W+2,H-.5,INK);for(let r=0;r<H;r++)say(0,r,r===0?b[0]+b[1].repeat(W)+b[2]:r===H-1?b[4]+b[1].repeat(W)+b[5]:b[3]+' '.repeat(W)+b[3],ink);return say},
     get titleAt(){const w=W*dpr/u,s=Math.min(Math.floor(cols/10),w/10);return[(w-s*10)/2,s]},
-    title:ink=>{const w=W*dpr/u,s=Math.min(Math.floor(cols/10),w/10),x=(w-s*10)/2;api.letterRow('Field Mono',x,s,ink)},letterRow:(t,x,s,ink)=>{[...t].forEach((ch,i)=>{c.fillStyle=ink;c.font=`500 ${s*u/.61}px ${FONT}`;c.fillText(ch,(x+i*s)*u,(s*.72*2)*u)})}};
+    title:(ink,str='Field Mono')=>{const w=W*dpr/u,s=Math.min(Math.floor(cols/10),w/10),x=(w-s*10)/2;api.letterRow(str,x,s,ink)},letterRow:(t,x,s,ink)=>{[...t].forEach((ch,i)=>{c.fillStyle=ink;c.font=`500 ${s*u/.61}px ${FONT}`;c.fillText(ch,(x+i*s)*u,(s*.72*2)*u)})}};
   fit();return{fit,show:m=>{make=m},draw:t=>{hits=[];make(api,t)},
     /* is this point, in page pixels from the canvas's corner, on the big letter? */
     over:(px,py)=>{const x=px*dpr/u,y=py*dpr/u/2;return hits.some(([a,b,d,e])=>x>a&&x<d&&y>b&&y<e)}}}
@@ -121,7 +121,7 @@ const HUT=[[0,2.1],[3,2.2],[4.5,1.7],[9.5,1.8],[13.4,.9],[15,.9],[19.7,.65],[23.
 const along=(l,x)=>{for(let i=1;i<l.length;i++)if(x<l[i][0]){const[a,b]=l[i-1],[p,q]=l[i];return b+(q-b)*(x-a)/(p-a)}return 0};
 const CLIFF='M-800 520L-720 370L-628 328L-439 286L-414 229L-350 222L-310 176L-244 173L-226 122L-173 114L-151 60L-125 48L-117 13L-95 0H120L150 27L202 38L221 66L288 45L305 41L357 7L420 -2L448 -35L480 -32L498 -75L3500 -200V1600H-3500Z',
   LIT='M-439 286L-414 229L-350 222L-310 176L-244 173L-226 122L-173 114L-151 60L-125 48L-117 13L-95 0H-22L-76 32L-103 95L-136 108L-184 171L-210 194L-258 194L-283 222L-317 231L-345 262Z M-127 170L-91 118L-59 100L-24 60L-40 120L-80 165Z M151 28L206 36L223 66L288 45L304 41L357 7L420 -2L448 -35L480 -32L498 -75L1500 -200L1500 -130L525 -50L483 -7L438 15L367 25L323 63L246 82Z';
-WORLDS.i=(g,t)=>{const{cols:C,rows:R,wide:B,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1a'],n0=.72*Math.floor(C/10),sec=t*.26,edge=Math.round((B?R-7.2:R*.76)*2)/2,foot=edge-.6,X=B?g.w-31:20.5,s=B?(foot-n0-1.7)/.622:14.5,em=s/.61,Lx=X+.002*em,Ly=foot-.692*em/2,w=Math.PI/3;
+WORLDS.i=(g,t)=>{const{cols:C,rows:R,wide:B,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1a'],n0=.72*Math.floor(C/10),sec=t*.26,edge=Math.round((B?R-7.2:R*.76)*2)/2,foot=edge-.48,X=B?g.w-31:20.5,s=B?(foot-n0-1.7)/.622:14.5,em=s/.61,Lx=X+.002*em,Ly=foot-.692*em/2,w=Math.PI/3;
   g.sky(()=>[sky,sky,0]);
   /* stars, a few of them blinking */
   for(let i=0;i<(B?58:40);i++){const x=Math.floor(h1(i*3.1)*C),y=Math.floor(n0+1.2+h1(i*7.7)*(edge-n0-3));if((i*5+Math.floor(t/5))%11&&!(Math.abs(x+.5-X)<s*.62&&y>Ly-3))g.put(i%5?'·':'+',x,y,i%5?'#a9b2ff':CREAM)}
@@ -141,10 +141,11 @@ WORLDS.i=(g,t)=>{const{cols:C,rows:R,wide:B,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1
   if(q<1.25){c.save();c.beginPath();c.rect(0,0,(C+1)*u,fy*2*u);c.clip();c.translate((fx+fw*k)*u,(fy-4*fh*k*(1-k))*2*u);c.rotate(Math.atan2(-8*fh*(1-2*k),fw)*.62);c.font=`700 ${fz*u}px ${FONT}`;[...'::<>'].forEach((ch,i)=>put(ch,[-.86,-.52,-.02,.5][i]*fz,.31*fz,i<2?'#72daef':YELLOW));c.restore()}
   [0,1].forEach(i=>{const a=(k-i)*1.54;if(a>0&&a<1)for(const d of[-1,1]){c.globalAlpha=1-a;g.letter('~',fx+fw*i+d*(1+2.5*a),fy+.5,1.5,CREAM);c.globalAlpha=1}});
   /* the rock, cut into half blocks like all our ground */
-  const m=em/430,at=o=>{o.translate(X,foot*2);o.scale(m,m)};g.blocks('light',[[rock,o=>{at(o);o.fill(new Path2D(CLIFF))}],[RED,o=>{at(o);o.translate(38,14);o.fill(new Path2D(LIT.split('Z M')[0]+'Z M'+LIT.split('Z M')[2]))},'░'],[RED,o=>{at(o);o.fill(new Path2D(LIT))}],[rock,o=>o.fillRect(0,(R-(B?1.6:1.9))*2,C*(B?.5:1),9)]]);
-  g.letter('i',X,foot+.12,s,CREAM);const dot=(x,y,e,wt,ink)=>{c.save();c.beginPath();c.rect((x-e)*u,(y*2-e)*u,2*e*u,(e-.585*e)*u);c.clip();c.fillStyle=ink;c.font=`${wt} ${e*u}px ${FONT}`;c.fillText('i',(x-.305*e)*u,y*2*u);c.restore()};
+  const m=em/430,at=o=>{o.translate(X,(foot-.12)*2);o.scale(m,m)};g.blocks('light',[[rock,o=>{at(o);o.fill(new Path2D(CLIFF))}],[RED,o=>{at(o);o.translate(38,14);o.fill(new Path2D(LIT.split('Z M')[0]+'Z M'+LIT.split('Z M')[2]))},'░'],[RED,o=>{at(o);o.fill(new Path2D(LIT))}],[rock,o=>o.fillRect(0,(R-(B?1.6:1.9))*2,C*(B?.5:1),9)]]);
+  /* each i is drawn without its dot, then the dot alone in the colour of the light */
+  g.letter('ı',X,foot,s,CREAM);const dot=(x,y,e,wt,ink)=>{c.save();c.beginPath();c.rect((x-e)*u,(y*2-e)*u,2*e*u,(e-.585*e)*u);c.clip();c.fillStyle=ink;c.font=`${wt} ${e*u}px ${FONT}`;c.fillText('i',(x-.305*e)*u,y*2*u);c.restore()};
   dot(X,foot,em,700,f>.67?'#fffbe6':YELLOW);
-  g.title(CREAM);const[tx,ts]=g.titleAt;dot(tx+ts*1.5,ts*.72,ts/.61,500,f>.67?YELLOW:RED);
+  g.title(CREAM,'Fıeld Mono');const[tx,ts]=g.titleAt;dot(tx+ts*1.5,ts*.72,ts/.61,500,f>.67?YELLOW:RED);
   /* the readout: chart notation, and the light itself in eighth blocks */
   const W=23,px=B?Math.floor(g.w)-W-3:Math.floor((C-W-2)/2),py=B?Math.min(8,Math.floor(n0)+3):3.3,say=g.panel(px,py,W,7,'┏━┓┃┗┛','#8f9dff');
   say(2,1,'●',f>.3?YELLOW:'#5a5890');say(4,1,'Nobska Point',CREAM);say(2,2,'41°30′57″N 70°39′18″W','#8f9dff');
