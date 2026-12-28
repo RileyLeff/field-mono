@@ -2,7 +2,7 @@
 the built web fonts.
 
 Everything it shows comes from the font itself. Each stalk in the field is the function that draws one letter, and the
-tiger's stripes are letters from the font.
+tiger's stripes are letters from the font. The programs are shown without their comments.
 
     PYTHONPATH=. uv run python tools/pitch.py
 """
@@ -30,7 +30,8 @@ def source(ch):
     """The function that draws ch, without the line that registers it."""
     lines = textwrap.dedent(inspect.getsource(F.GLYPHS[ch][0])).rstrip().split('\n')
     while lines[0].startswith('@'): lines.pop(0)
-    return '\n'.join(lines)
+    code = re.sub(r'""".*?"""', '', '\n'.join(re.sub(r'(^|\s+)#.*', '', l) for l in lines), flags=re.S)
+    return '\n'.join(l.rstrip() for l in code.split('\n') if l.strip())
 
 
 def path(cs, dx=0):
@@ -63,8 +64,8 @@ glyphs = {}
 for ch in BASIC:
     line, dots = spine(ch)
     glyphs[ch] = dict(src=source(ch), d=path(F.contours(ch)), spine=line, dots=dots)
-for g in glyphs.values():  # the same program on one line, without its comments: this is what grows in the field
-    g['line'] = re.sub(r'\s+', ' ', re.sub(r'""".*?"""', '', re.sub(r'\s+#.*', '', g['src']), flags=re.S)).strip()
+for g in glyphs.values():  # the same program on one line: this is what grows in the field
+    g['line'] = re.sub(r'\s+', ' ', g['src']).strip()
 cmap = sorted(TTFont(os.path.join(OUT, 'variable', 'FieldMono[wght].ttf')).getBestCmap())
 size = [len(glyphs[c]['src'].split('\n')) - 1 for c in BASIC if c.isalpha()]
 print('lines per letter:', sorted(size), ' three or fewer:', sum(s <= 3 for s in size), 'of', len(size))
