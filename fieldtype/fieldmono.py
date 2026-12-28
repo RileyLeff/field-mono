@@ -453,9 +453,10 @@ def _one(g):
 
 @glyph('2')
 def _two(g):
-    x = 80 + hv(g)             # flush with the end of the bar at every weight
-    g.S(112, 524).A(300, CT, 'v').A(482, 520, 'h').C((482, 350), (x, 330), (x, 2 * hh(g) + 24)).L(x, 0)
-    g.bar(80, 526, BF)
+    l, r = bw(80, 76), bw(477, 464)      # the bowl comes in as it gets bolder, so the base always carries it
+    x = l + hv(g)                        # flush with the end of the bar at every weight
+    g.S(bw(116, 127), 524).A(300, CT, 'v').A(r, 520, 'h').C((r, 350), (x, 330), (x, 2 * hh(g) + 24)).L(x, 0)
+    g.bar(l, bw(529, 533), BF)
 
 @glyph('3')
 def _three(g):
