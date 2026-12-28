@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Field Mono</title>
+<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code that is itself drawn in code. Type a word into a moving field of source code, highlight code by weight alone, turn letters from round to square, read the program behind each letter and hunt for the one capital O. Machine green, black and computer beige.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FACES*/
+:root{color-scheme:light;--field:#8f9d72;--ink:#11150c;--dim:#232b15;--crest:#fdf9e4;--putty:#dcd8c9;--night:#11150c;--glow:#e3e9d2;--faint:#a3ad8c;--stop:#a92c08}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:400 16px/1.6 "Field Mono",ui-monospace,Menlo,monospace;font-variant-ligatures:none;font-synthesis:none;overflow-x:clip}
+pre,code{font-family:inherit}
+section,footer{padding:clamp(56px,9vw,128px) max(4vw,16px)}
+section>*,footer>div{max-width:1240px;margin-inline:auto}
+h1,h2{font-weight:500;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,52px)}
+h2{font-size:clamp(28px,5.4vw,76px);max-width:22ch}
+p{margin:18px 0 0;max-width:62ch;text-wrap:pretty}
+.head{margin-bottom:clamp(28px,4vw,56px)}
+button,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{min-height:44px;padding:0 16px;border:2px solid currentColor;background:none;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bgc);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--stop);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.row label{display:flex;gap:12px;align-items:center;min-height:44px}
+.seg{display:flex}.seg button+button{border-left:0}
+input[type=range]{appearance:none;background:none;width:200px;height:44px;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:currentColor}
+input[type=range]::-moz-range-track{height:2px;background:currentColor}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:28px;margin-top:-13px;background:currentColor;border:0}
+input[type=range]::-moz-range-thumb{width:14px;height:28px;background:currentColor;border:0;border-radius:0}
+input[type=checkbox]{appearance:none;width:22px;height:22px;border:2px solid currentColor;margin:0;cursor:pointer}
+input[type=checkbox]:checked{background:currentColor;box-shadow:inset 0 0 0 3px var(--bgc)}
+
+/* opening */
+.hero{padding:0;--bgc:var(--field)}
+.hero>*{max-width:none}
+#field{display:block;width:100%;height:min(66svh,820px);touch-action:pan-y;cursor:crosshair}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:end;padding:clamp(20px,3vw,40px) max(4vw,16px) clamp(28px,4vw,56px)}
+.intro p{margin-top:12px}
+.word{display:grid;gap:6px;width:min(100%,21rem)}
+.word input{width:100%;height:56px;padding:0 14px;font-size:24px;border:2px solid var(--ink);background:none}
+.word input::selection{background:var(--ink);color:var(--field)}
+
+/* weight only */
+.same{background:var(--night);color:var(--glow);--bgc:#11150c;--ink:#e3e9d2;--stop:#ff8a5c}
+#code{margin:0 0 20px;font-size:clamp(12.5px,1.55vw,20px);line-height:1.7;overflow-x:auto;padding:4px 0}
+#code code{display:block;width:max-content;min-width:100%}
+#code.cells code{background:repeating-linear-gradient(90deg,#dfe6cd2e 0 1px,#0000 1px 1ch)}
+#code span{transition:font-weight .25s}
+.same .k{font-weight:var(--hi)}.same .f{font-weight:var(--md)}.same .c{font-weight:300;font-style:italic;color:var(--faint)}.same .n{font-style:italic}.same pre{font-weight:var(--lo)}
+.same .hue{font-weight:400}.same .hue span{font-weight:400;font-style:normal}.hue .k{color:#ffb86b}.hue .f{color:#9fd3ff}.hue .n{color:#ffd9a0}.hue .c{color:#8f9a7a!important}
+
+/* squareness */
+.square{background:var(--putty);--bgc:var(--putty);overflow:clip}
+#morph{display:block;width:100%;height:auto;margin:0 auto 8px;overflow:visible}
+#morph path{fill:var(--ink)}
+.scale{position:relative;padding-top:8px}
+.scale input{width:100%;display:block}
+.marks{position:relative;height:3.4em}
+.marks span{position:absolute;top:0;white-space:nowrap}
+.marks span:nth-child(2){transform:translateX(-50%)}
+.marks span:last-child{right:0}
+.marks button{border:0;padding:0;min-height:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+
+/* programs */
+.make{--bgc:var(--field)}
+.look{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);grid-template-rows:auto 1fr;gap:clamp(24px,3vw,44px) clamp(20px,4vw,64px)}.look .head{margin:0}.look h2{font-size:clamp(28px,4.2vw,60px)}#xray{grid-column:2;grid-row:1/3}
+#xray{width:100%;height:auto;display:block}
+#xray .o{fill:var(--ink)}#xray .g{stroke:var(--ink);stroke-width:1.5;opacity:.45}
+#xray .s{fill:none;stroke:var(--field);stroke-width:5}#xray circle{fill:var(--field);stroke:var(--ink);stroke-width:5}
+#xray text{font-size:22px;fill:var(--ink)}
+#src{margin:0;font-size:clamp(13px,1.35vw,17px);line-height:1.7;min-height:13.6em;white-space:pre-wrap;overflow-wrap:break-word}#src div{padding-left:var(--in);text-indent:calc(-1*var(--in));margin-left:var(--at)}
+#src .c{color:var(--dim);font-style:italic}#src .n{font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));margin-top:clamp(24px,3vw,44px);border:solid var(--ink);border-width:2px 0 0 2px}
+.keys button{border-width:0 2px 2px 0;padding:0;font-size:22px;min-height:48px;outline-offset:-5px}
+
+/* find the O */
+.find{background:var(--putty);--bgc:var(--putty)}
+#zeros{display:block;margin:0 0 20px;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;line-height:1.3;touch-action:manipulation;color:var(--ink)}
+#zeros:focus-visible{outline-offset:8px}
+#zeros b{background:var(--ink);color:var(--putty);font-weight:400}#zeros u{text-decoration:none;box-shadow:inset 0 0 0 2px var(--stop)}
+#say{margin:0;min-width:34ch}
+
+/* objects */
+.things{--bgc:var(--field)}
+.bench{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);align-items:center}
+.bench>*{margin:0}.bench svg{display:block;width:100%;height:auto}
+.bench svg text{font-family:"Field Mono",monospace;white-space:pre}
+.t1{grid-column:span 7}.t2{grid-column:span 5}.t3{grid-column:span 4}.t4{grid-column:span 8}
+.t5{grid-column:1/-1}
+#term{background:#0c0f09;color:#cfe08f;padding:clamp(14px,2.4vw,36px);overflow-x:auto;line-height:1.25;container-type:inline-size}#term div{font-size:clamp(9.5px,1.985cqw,24px)}
+#term b{font-weight:700;color:#f4f7e4}#term i{font-style:normal;color:#8c9b62}
+.small{margin-top:20px}
+
+/* try it */
+.try{background:var(--putty);--bgc:var(--putty)}
+#test{display:block;width:100%;border:0;background:none;padding:0;margin:0 0 20px;resize:none;overflow:hidden;line-height:1.15;font-weight:var(--w);font-style:var(--st);font-size:var(--z);outline-offset:8px;field-sizing:content;overflow-wrap:anywhere}
+#wall{margin-top:clamp(32px,5vw,72px);font-size:clamp(18px,2vw,26px);line-height:1.5;font-weight:var(--w);font-style:var(--st);overflow-wrap:anywhere;word-break:break-all;max-width:none}
+footer{background:var(--night);color:var(--glow)}footer h2{max-width:26ch}
+
+@media(max-width:900px){.t1,.t2,.t4{grid-column:1/-1}.t3{grid-column:2/span 10}.look{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#xray{grid-column:1;grid-row:auto;max-width:460px}#src{height:12em;min-height:0;overflow-y:auto}#keys{grid-template-columns:none;grid-template-rows:repeat(3,48px);grid-auto-flow:column;grid-auto-columns:48px;overflow-x:auto}}
+@media(max-width:700px){.intro{grid-template-columns:1fr}#field{height:min(46svh,68vw)}.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}#say{min-width:0}.marks .far{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<section class="hero" aria-label="Field Mono">
+<canvas id="field" role="img" aria-label="A field of small source code. Some of its characters are bold, and together they spell a large word."></canvas>
+<div class="intro"><div><h1>Field Mono</h1>
+<p>A typeface for code, drawn in code. The small text is the program that draws these letters. The big word is that same text with some of it in Bold.</p></div>
+<label class="word">Put your own word in the field<input id="word" type="text" value="Field" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+</section>
+
+<section class="same"><div class="head"><h2>Bold takes up no more room than Light</h2>
+<p>All five weights and their italics share one width, letter for letter. So you can highlight code with weight and slant alone, and no line ever moves. This is the program behind the ripples at the top of the page.</p></div>
+<pre id="code" tabindex="0" aria-label="Code sample"><code></code></pre>
+<div class="row"><div class="seg" role="group" aria-label="Highlight with"><button type="button" id="byw" aria-pressed="true">Weight</button><button type="button" id="byc" aria-pressed="false">Colour</button></div>
+<label>Contrast<input id="con" type="range" min="0" max="100" value="100"></label><label><input id="cells" type="checkbox">Show the columns</label></div>
+</section>
+
+<section class="square"><div class="head"><h2>Square, within reason</h2>
+<p>One number sets how square the curves are. Too low and you have every other font. Too high and you have a spaceship menu. Field sits where the letters line up like machine parts and still read like letters.</p></div>
+<svg id="morph" viewBox="0 -70 5490 1010" role="img" aria-label="The words good code, redrawn as you move the slider"><path/></svg>
+<div class="scale"><input id="k" type="range" min="0" max="18" step="1" value="10" aria-label="Squareness"><div class="marks" id="marks"><span class="far">0.55, round</span><span><button type="button" id="home">Field’s setting</button></span><span class="far">0.98, square</span></div></div>
+<p id="kv" aria-live="polite"></p>
+</section>
+
+<section class="make"><div class="look"><div class="head"><h2>Every letter is a small program</h2>
+<p>There was no drawing app. Half of the 52 letters take a single line, and all but six take three or fewer. Pick one to see what it’s made of: the pale line is the path the code describes, and the weight is wrapped around it. A few, like v and Z, are cut as solid shapes instead.</p></div>
+<svg id="xray" viewBox="0 -110 690 1070" role="img"></svg><pre id="src" tabindex="0" aria-label="Its source code"></pre></div>
+<div class="keys" id="keys"></div>
+</section>
+
+<section class="find"><div class="head"><h2>One of these zeros is a capital O</h2>
+<p>Press it when you see it. It gets smaller every time.</p></div>
+<pre id="zeros" tabindex="0" role="application" aria-label="Zeros with one capital O among them. Move with the arrow keys and press Enter to choose."></pre>
+<div class="row"><p id="say" aria-live="polite"></p><button type="button" id="show">Show me</button><button type="button" id="again">Start again</button></div>
+</section>
+
+<section class="things"><div class="head"><h2>It also likes to work outside</h2>
+<p>Labels, signs and machines want what code wants: columns that line up, and a 7 nobody takes for a 1.</p></div>
+<div class="bench">
+<figure class="t1"><svg viewBox="0 0 700 400" role="img" aria-label="A railway platform display"><rect width="700" height="400" fill="#0b0d10"/><rect x="16" y="16" width="668" height="368" fill="#16307c"/><rect x="16" y="16" width="668" height="62" fill="#f5f6f2"/>
+<g font-size="27" font-weight="600" fill="#16307c"><text x="40" y="57">Gleis 7</text><text x="660" y="57" text-anchor="end">17:42</text></g>
+<g font-size="33" font-weight="500" fill="#fff" id="trains"></g></svg></figure>
+<figure class="t2"><svg viewBox="0 0 500 400" role="img" aria-label="An aluminium tree tag nailed to bark"><defs><linearGradient id="al" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef0ec"/><stop offset=".5" stop-color="#bfc4bd"/><stop offset="1" stop-color="#8f958e"/></linearGradient><clipPath id="bk"><rect width="500" height="400"/></clipPath></defs>
+<g clip-path="url(#bk)"><rect width="500" height="400" fill="#4a3a2c"/><g id="bark" fill="none" stroke-linecap="round"></g><circle cx="258" cy="212" r="166" fill="#1d1510" opacity=".55"/><circle cx="250" cy="200" r="166" fill="url(#al)"/><circle cx="250" cy="200" r="156" fill="none" stroke="#7d837c" stroke-width="2"/><circle cx="250" cy="68" r="13" fill="#3a3d3a"/><circle cx="246" cy="64" r="9" fill="#a9aea8"/>
+<g text-anchor="middle" fill="#2c302c"><text x="250" y="142" font-size="25" font-weight="500">Plot 14</text><text x="250" y="232" font-size="92" font-weight="700">0372</text><text x="250" y="280" font-size="25" font-weight="500">Ø 31.4 cm</text><text x="250" y="315" font-size="25" font-weight="500">Q. rubra</text></g></g></svg></figure>
+<figure class="t3"><svg viewBox="0 0 400 416" role="img" aria-label="A beige floppy disk with a label"><path d="M10 10H372L390 28V406H10Z" fill="#cfc8b2"/><path d="M10 396H390V406H10Z" fill="#a59d86"/><rect x="92" y="10" width="216" height="122" fill="#b8bbb7"/><rect x="92" y="122" width="216" height="10" fill="#8f938f"/><rect x="222" y="26" width="48" height="82" fill="#3c3f3a"/><rect x="42" y="166" width="316" height="230" fill="#f7f4e8"/><rect x="42" y="166" width="316" height="42" fill="#c8431c"/>
+<g fill="#11150c"><text x="58" y="195" font-size="22" font-weight="600" fill="#fff">Disk 3 of 5</text><text x="58" y="250" font-size="29" font-weight="600">Field notes</text><text x="58" y="296" font-size="20">leaves.dat</text><text x="58" y="328" font-size="20">roots.dat</text><text x="58" y="360" font-size="20">README!!</text></g><path d="M58 262H342M58 306H342M58 338H342M58 370H342" stroke="#b9b39c" stroke-width="1.5"/></svg></figure>
+<figure class="t4"><svg viewBox="0 0 800 416" role="img" aria-label="A steel rating plate from a lathe"><defs><linearGradient id="st" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#d9dcd8"/><stop offset=".45" stop-color="#b4b9b4"/><stop offset="1" stop-color="#cdd1cc"/></linearGradient></defs><rect x="8" y="10" width="792" height="406" rx="14" fill="#2b3320" opacity=".5"/><rect width="792" height="406" rx="14" fill="url(#st)"/><rect x="18" y="18" width="756" height="370" rx="6" fill="none" stroke="#11150c" stroke-width="3"/>
+<g id="screws"></g><g id="plate" fill="#11150c"></g></svg></figure>
+<pre class="t5" id="term" tabindex="0" aria-label="A terminal dashboard made of box-drawing characters"></pre>
+</div><p class="small">All five are made up, down to the tree.</p>
+</section>
+
+<section class="try"><div class="head"><h2>Your turn</h2></div>
+<textarea id="test" rows="2" spellcheck="false" aria-label="Type here to try the font">Measure twice, commit once.</textarea>
+<div class="row"><label>Weight<input id="w" type="range" min="300" max="700" value="400"><output id="wo" for="w">400</output></label><label>Size<input id="z" type="range" min="12" max="160" value="88"><output id="zo" for="z">88</output></label><label><input id="it" type="checkbox">Italic</label></div>
+<p id="wall" aria-label="The characters in the font"></p>
+</section>
+
+<footer><div><h2>1,029 characters, five weights, upright and italic, one width</h2>
+<p>This is a first draft, from December 2026. The letters, figures and code signs are done. Accents, Greek and symbols are still being looked after, and it isn’t for download yet.</p></div></footer>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+// One step of the ripples. u is how far each cell is lifted, v is how fast.
+function step(u, v, cols, rows) {
+  for (let y = 1; y < rows - 1; y++) {
+    for (let x = 1; x < cols - 1; x++) {
+      const i = y * cols + x;
+      const across = u[i - 1] + u[i + 1] - 2 * u[i];
+      const down = u[i - cols] + u[i + cols] - 2 * u[i];
+      v[i] += 0.30 * across + 0.11 * down;  // cells are tall, so waves go slower
+    }
+  }
+  let left = 0;
+  for (let i = 0; i < u.length; i++) {
+    v[i] *= 0.965;                          // a little friction
+    u[i] = (u[i] + v[i]) * 0.980;
+    left = Math.max(left, Math.abs(u[i]));
+  }
+  return left;                              // rest when it is calm
+}
+</script>
+<script>{
+const $ = id => document.getElementById(id), D = JSON.parse($('data').textContent), still = matchMedia('(prefers-reduced-motion:reduce)');
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const svg = (tag, a, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in a) e.setAttribute(k, a[k]); if (text) e.textContent = text; return e };
+
+/* ---- opening: a grid of characters whose weights follow a word, plus ripples */
+const cv = $('field'), cx = cv.getContext('2d'), N = 21;
+let W, H, dpr, cw, ch, cols, rows, chars, mask, u, v, seen, atlas, pos, front, running = false, visible = true, ready = false, pointer = null;
+const css = n => { const e = document.createElement('i'); e.style.color = `var(${n})`; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c };
+function build() {
+  dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+  const word = $('word').value || ' ', n = Math.max([...word].length, 3);
+  const fs = Math.max(W < 600 ? 4 : 7.5, Math.min(11, W / n / 27));
+  cw = Math.max(1, Math.round(fs * .61 * dpr)); ch = Math.round(fs * 1.08 * dpr);
+  cv.width = W * dpr; cv.height = H * dpr;
+  cols = Math.ceil(cv.width / cw) + 1; rows = Math.ceil(cv.height / ch) + 1;
+  const text = [...D.stream + ' '], set = [...new Set(text)], at = new Map(set.map((c, i) => [c, i]));
+  chars = new Uint16Array(cols * rows); for (let i = 0; i < chars.length; i++) chars[i] = at.get(text[i % text.length]);
+  // every character at every weight, dark and lit
+  atlas = document.createElement('canvas'); atlas.width = cw * set.length; atlas.height = ch * N * 2;
+  const a = atlas.getContext('2d'); a.textBaseline = 'alphabetic'; a.textAlign = 'center';
+  [css('--ink'), css('--crest')].forEach((color, k) => { a.fillStyle = color; for (let w = 0; w < N; w++) {
+    a.font = `${300 + Math.round(400 * w / (N - 1))} ${cw / .61}px "Field Mono"`; a.globalAlpha = k ? .5 + .5 * w / (N - 1) : .27 + .73 * w / (N - 1);
+    set.forEach((c, i) => a.fillText(c, (i + .5) * cw, (w + k * N) * ch + ch * .79)) } });
+  // the word, drawn small and read back as how much of each cell it covers
+  const s = 4, m = document.createElement('canvas'); m.width = cols * s; m.height = rows * s;
+  const q = m.getContext('2d', { willReadFrequently: true }), glyphs = [...word];
+  const fit = Math.min(cv.width * .96 / (n * .61), cv.height * 1.12);
+  q.setTransform(s / cw, 0, 0, s / ch, 0, 0); q.font = `700 ${fit}px "Field Mono"`; q.textBaseline = 'alphabetic';
+  const x0 = (cv.width - glyphs.length * fit * .61) / 2, base = cv.height / 2 + fit * (/[gjpqy]/.test(word) ? .26 : .36);
+  q.lineWidth = fit * .022; q.lineJoin = 'miter'; glyphs.forEach((c, i) => { q.fillText(c, x0 + i * fit * .61, base); q.strokeText(c, x0 + i * fit * .61, base) });
+  const px = q.getImageData(0, 0, m.width, m.height).data; mask = new Float32Array(cols * rows);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { let t = 0; for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) t += px[((y * s + j) * m.width + x * s + i) * 4 + 3]; mask[y * cols + x] = Math.max(0, Math.min(1, (t / 255 / s / s - .15) / .6)) }
+  u = new Float32Array(cols * rows); v = new Float32Array(cols * rows); seen = new Int16Array(cols * rows).fill(-1);
+}
+function paint() {
+  const reach = front;
+  for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) {
+    const past = reach - x - y * .5, grown = Math.max(0, Math.min(1, past / 8));
+    const crest = past > -9 && past < 27 ? Math.sin((past + 9) / 36 * Math.PI) ** 2 : 0, lift = Math.max(u[i], crest);
+    const t = Math.max(0, Math.min(1, mask[i] * grown + lift * (1 - 1.3 * mask[i] * grown)));
+    const k = Math.round(t * (N - 1)) + (lift > .14 ? N : 0);
+    if (k === seen[i]) continue; seen[i] = k;
+    cx.clearRect(x * cw, y * ch, cw, ch); cx.drawImage(atlas, chars[i] * cw, k * ch, cw, ch, x * cw, y * ch, cw, ch);
+  }
+}
+function push(x, y, r, force) {
+  for (let j = Math.max(1, y - r | 0); j < Math.min(rows - 1, y + r + 1); j++) for (let i = Math.max(1, x - r * 1.7 | 0); i < Math.min(cols - 1, x + r * 1.7 + 1); i++) {
+    const d = ((i - x) / 1.7) ** 2 + (j - y) ** 2; if (d < r * r) v[j * cols + i] += force * (1 - d / r / r) }
+}
+let before = 0;
+function tick(now) {
+  if (!visible) { running = false; before = 0; return }
+  const end = cols + rows * .5 + 30, dt = before ? Math.min(400, now - before) : 16; before = now;
+  if (front < end) { front += end * dt / 1400; if (front >= end) push(cols / 2, rows / 2, rows / 8, .9) }
+  if (pointer) { push(pointer.x, pointer.y, pointer.r, pointer.f); pointer = null }
+  let left = 0; for (let i = Math.min(4, Math.max(1, Math.round(dt / 16))); i--;) left = step(u, v, cols, rows);
+  paint();
+  if (left > .02 || front < end) requestAnimationFrame(tick); else { u.fill(0); v.fill(0); paint(); running = false; before = 0 }
+}
+function wake() { if (!running && ready && visible) { running = true; requestAnimationFrame(tick) } }
+function reset(sweep) { build(); front = sweep && !still.matches ? 0 : 1e6; paint(); if (sweep && !still.matches) wake() }
+let last = null;
+const cell = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * dpr / cw, y: (e.clientY - r.top) * dpr / ch } };
+cv.addEventListener('pointermove', e => { if (still.matches || !ready) return; const p = cell(e); if (last) { const d = Math.hypot(p.x - last.x, p.y - last.y); pointer = { ...p, r: rows / 16, f: Math.min(.5, .06 + d * .03) }; wake() } last = p });
+cv.addEventListener('pointerleave', () => last = null);
+cv.addEventListener('pointerdown', e => { if (still.matches || !ready) return; pointer = { ...cell(e), r: rows / 9, f: 1.5 }; wake() });
+$('word').addEventListener('input', () => ready && reset(true));
+
+/* ---- highlighted by weight */
+const words = /(\/\/[^\n]*)|\b(function|let|for|const|return)\b|\b(step|abs|max|length)\b|\b(\d[\d.]*)\b/g;
+const src = '// One step of the ripples. u is how far each cell is lifted, v is how fast.\n' + step.toString();
+let from = 0, html = ''; for (const m of src.matchAll(words)) { html += esc(src.slice(from, m.index)) + `<span class="${m[1] ? 'c' : m[2] ? 'k' : m[3] ? 'f' : 'n'}">${esc(m[0])}</span>`; from = m.index + m[0].length }
+$('code').firstChild.innerHTML = html + esc(src.slice(from));
+const contrast = () => { const c = $('con').value / 100, s = $('code').style; s.setProperty('--hi', 400 + 300 * c); s.setProperty('--md', 400 + 150 * c); s.setProperty('--lo', 400 - 100 * c) };
+$('con').oninput = contrast; contrast();
+const mode = hue => { $('code').classList.toggle('hue', hue); $('byc').setAttribute('aria-pressed', hue); $('byw').setAttribute('aria-pressed', !hue); $('con').disabled = hue };
+$('byw').onclick = () => mode(false); $('byc').onclick = () => mode(true);
+$('cells').onchange = e => $('code').classList.toggle('cells', e.target.checked);
+
+/* ---- round to square */
+const home = 10, spot = $('marks').children[1];
+function shape() { const i = +$('k').value, k = D.ks[i]; $('morph').firstChild.setAttribute('d', D.word[i]);
+  $('kv').textContent = k.toFixed(2) + '. ' + (i === home ? 'This is Field.' : k < .62 ? 'Friendly. Also everywhere already.' : k < .78 ? 'Getting there, but the curves still roll away from the columns.' : k < .89 ? 'You’d start to notice the corners before the words.' : 'Open the pod bay doors.') }
+spot.style.left = `calc(7px + (100% - 14px) * ${home / 18})`;
+$('k').oninput = shape; $('home').onclick = () => { $('k').value = home; shape() }; shape();
+
+/* ---- the program behind a letter */
+const keys = $('keys');
+function open(c) {
+  const g = D.glyphs[c], x = $('xray'); x.replaceChildren(); x.setAttribute('aria-label', 'The character ' + c + ' with the path it is drawn along');
+  for (const [y, name] of [[0, '700'], [180, '520'], [700, '0'], [920, '-220']]) { x.append(svg('line', { x1: 0, x2: 628, y1: y, y2: y, class: 'g' }), svg('text', { x: 690, y: y + 7, 'text-anchor': 'end' }, name)) }
+  const clip = svg('clipPath', { id: 'cut' }); clip.append(svg('path', { d: g.d, 'clip-rule': 'nonzero' }));
+  x.append(clip, svg('path', { d: g.d, class: 'o' }), svg('path', { d: g.spine || 'M0 0', class: 's', 'clip-path': 'url(#cut)' }));
+  // a stroke can start outside the letter and be cut back to its edge: only mark the points still on it
+  const outline = x.querySelector('.o'), on = (a, b) => outline.isPointInFill(new DOMPoint(a, b));
+  for (const [a, b] of g.dots) if ([[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]].some(([i, j]) => on(a + i, b + j))) x.append(svg('circle', { cx: a, cy: b, r: 10 }));
+  $('src').innerHTML = g.src.split('\n').map(l => { const at = l.search(/\S|$/), i = l.search(/#(?!')|"{3}/), cut = i < 0 ? l.length : i;
+    return `<div style="--at:${at}ch;--in:4ch">${esc(l.slice(at, cut).trimEnd()).replace(/(def )(\w+)/, '$1<span class="n">$2</span>')}${i < 0 ? '' : `${cut > at ? '  ' : ''}<span class="c">${esc(l.slice(cut)).replace(/"{3}/g, '')}</span>`}</div>` }).join('');
+  for (const b of keys.children) b.setAttribute('aria-pressed', b.textContent === c);
+}
+for (const c of Object.keys(D.glyphs).sort((a, b) => { const r = s => /[a-z]/.test(s) ? 0 : /[A-Z]/.test(s) ? 1 : /\d/.test(s) ? 2 : 3; return r(a) - r(b) || (a < b ? -1 : 1) })) { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = () => open(c); keys.append(b) }
+open('g');
+
+/* ---- one O among the zeros */
+const sizes = [30, 22, 16, 13, 10]; let level = 0, zc, zr, hit, cur = -1, t0 = 0, done = false, wrong = 0;
+const at = i => i + (i / zc | 0);
+function zeros(mark) { const s = '0'.repeat(zc * zr).split(''); s[hit] = mark ? '<b>O</b>' : 'O'; if (cur >= 0 && !mark) s[cur] = `<u>${s[cur]}</u>`; let o = ''; s.forEach((c, i) => o += (i && i % zc === 0 ? '\n' : '') + c); $('zeros').innerHTML = o }
+function deal() { const z = $('zeros'); z.style.fontSize = sizes[level] + 'px'; zc = Math.floor(z.clientWidth / (sizes[level] * .61)); zr = Math.floor(Math.min(340, innerHeight * .45) / (sizes[level] * 1.3)); hit = Math.random() * zc * zr | 0; cur = -1; done = false; wrong = 0; zeros(); $('say').textContent = `${sizes[level]} px, ${(zc * zr).toLocaleString('en')} characters.`; $('show').textContent = 'Show me'; t0 = performance.now() }
+function pick(i) { if (done) return; if (i !== hit) { wrong++; $('say').textContent = wrong > 2 ? 'Still a zero. The O has no slash.' : 'That one’s a zero.'; return }
+  done = true; zeros(true); const s = ((performance.now() - t0) / 1000).toFixed(1); $('say').textContent = `Found it in ${s} seconds.` + (level < sizes.length - 1 ? '' : ' That’s as small as it gets.'); if (level < sizes.length - 1) $('show').textContent = `Next, ${sizes[level + 1]} px`; else $('show').textContent = 'Again at this size' }
+$('zeros').onclick = e => { const r = $('zeros').getBoundingClientRect(), x = (e.clientX - r.left) / (sizes[level] * .61) | 0, y = (e.clientY - r.top) / (r.height / zr) | 0; if (x < zc && y < zr) { cur = -1; pick(y * zc + x) } };
+$('zeros').onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -zc, ArrowDown: zc }[e.key]; if (d && !done) { e.preventDefault(); cur = cur < 0 ? 0 : Math.max(0, Math.min(zc * zr - 1, cur + d)); zeros() } else if (e.key === 'Enter' && cur >= 0) pick(cur) };
+$('show').onclick = () => { if (done) { if (level < sizes.length - 1 && $('show').textContent.startsWith('Next')) level++; deal() } else { done = true; zeros(true); $('say').textContent = 'There it is.'; $('show').textContent = level < sizes.length - 1 ? `Next, ${sizes[level + 1]} px` : 'Again at this size' } };
+$('again').onclick = () => { level = 0; deal() };
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { t0 = performance.now(); o.disconnect() } }, { threshold: .5 }).observe($('zeros'));
+
+/* ---- things */
+[['S41', 'Ringbahn', '1 min'], ['S7', 'Potsdam Hbf', '4 min'], ['S1', 'Oranienburg', '7 min'], ['S46', 'Königs Wusterh.', '11 min'], ['S25', 'Teltow Stadt', '17 min']].forEach(([l, to, m], i) => { const y = 130 + i * 56; $('trains').append(svg('text', { x: 40, y }, l), svg('text', { x: 140, y }, to), svg('text', { x: 660, y, 'text-anchor': 'end' }, m)) });
+for (let i = 0; i < 17; i++) { const x = i * 32 - 8, w = i % 3 * 7; $('bark').append(svg('path', { d: `M${x} -10C${x + 26 - w} 70 ${x - 22 + w} 130 ${x + 8} 200S${x - 18} 320 ${x + 12} 410`, stroke: i % 2 ? '#33271d' : '#65503d', 'stroke-width': 5 + i % 4 * 3 })) }
+for (const [x, y, r] of [[44, 44, 20], [748, 44, 70], [44, 362, 130], [748, 362, 45]]) { const g = svg('g', { transform: `translate(${x} ${y}) rotate(${r})` }); g.append(svg('circle', { r: 13, fill: '#838983' }), svg('circle', { r: 11, cy: -1, fill: '#e1e4df' }), svg('rect', { x: -10, y: -2, width: 20, height: 4, fill: '#4a4f49' })); $('screws').append(g) }
+{ const p = $('plate'), T = (x, y, s, w, t) => p.append(svg('text', { x, y, 'font-size': s, 'font-weight': w }, t));
+  T(78, 78, 38, 700, 'Drehmaschine F 610'); T(78, 110, 20, 400, 'Baujahr 1986   Nr. 0017-442');
+  [['Spannung', '400 V ~'], ['Leistung', '7.5 kW'], ['Drehzahl', '1450 min⁻¹'], ['Gewicht', '2170 kg']].forEach(([a, b], i) => { const x = 78 + i % 2 * 330, y = 134 + (i / 2 | 0) * 104; p.append(svg('rect', { x, y, width: 306, height: 86, fill: 'none', stroke: '#11150c', 'stroke-width': 2 })); T(x + 14, y + 28, 19, 400, a); T(x + 14, y + 69, 36, 600, b) });
+  T(78, 366, 19, 500, 'Vor dem Öffnen Netzstecker ziehen!') }
+{ const A = 38, B = 41, pad = (s, n) => s + ' '.repeat(Math.max(0, n - [...s].length)), row = (l, r) => `│ ${pad(l, A - 2)} │ ${pad(r, B - 2)} │`;
+  const bar = (n, t, w = 20) => '█'.repeat(n * w | 0) + '░'.repeat(w - (n * w | 0)) + ' ' + t;
+  const L = ['core 0 ' + bar(.86, '86%'), 'core 1 ' + bar(.42, '42%'), 'core 2 ' + bar(.63, '63%'), 'core 3 ' + bar(.11, '11%'), '', 'memory ' + bar(.71, '11.4 GB'), 'disk   ' + bar(.38, '194 GB')];
+  const R = ['load, last hour', '', '40 ┤           ⣀⣤⣶⣿⣿⣶⣤⣀', '20 ┤       ⢀⣠⣾⣿⣿⣿⣿⣿⣿⣿⣿⣷⣄⡀', ' 0 ┼──┴──┴──┴──┴──┴──┴──┴──┴──', '     10    20    30    40', ''];
+  const P = [['7177', 'cargo build --release', '92.4', '1.1 GB'], ['1171', 'python build_mono.py', '71.7', '212 MB'], ['4090', 'nvim fieldmono.py', '1.3', '48 MB']];
+  const line = ([a, b, c, d]) => '│ ' + pad(a, 8) + pad(b, 44) + c.padStart(8) + d.padStart(18) + ' │';
+  $('term').innerHTML = '<div>' + ['┌─ <b>field</b> ' + '─'.repeat(A - 8) + '┬' + '─'.repeat(B) + '┐', ...L.map((l, i) => row(l, R[i])), '├' + '─'.repeat(A) + '┴' + '─'.repeat(B) + '┤', '<i>' + line(['pid', 'command', 'cpu %', 'memory']) + '</i>', ...P.map(line), '╰' + '─'.repeat(A + B + 1) + '╯'].join('\n') + '</div>' }
+
+/* ---- try it */
+$('wall').textContent = D.wall;
+const tune = () => { const s = document.querySelector('.try').style, size = Math.min($('z').value, innerWidth * $('z').value / 700); s.setProperty('--w', $('w').value); s.setProperty('--z', size + 'px'); s.setProperty('--st', $('it').checked ? 'italic' : 'normal'); $('wo').value = $('w').value; $('zo').value = Math.round(size) + ' px'; const t = $('test'); if (!CSS.supports('field-sizing:content')) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px' } };
+for (const i of ['w', 'z', 'it', 'test']) $(i).addEventListener('input', tune);
+
+document.fonts.load('400 16px "Field Mono"').then(() => { ready = true; reset(true); deal(); tune() });
+let wide = innerWidth, wait; addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(wait); wait = setTimeout(() => { reset(false); deal(); tune() }, 150) });
+const watch = new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) wake() }); watch.observe(cv);
+}</script></body></html>
