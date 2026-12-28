@@ -442,8 +442,8 @@ def _zero(g):
 @glyph('1')
 def _one(g):
     g.stem(310, 0, CAP); g.bar(116, 504, BF)
-    x, d = 310 - hv(g), (0.80, 0.60)                           # the flag falls from the stem's top left corner
-    n, l = 2 * hh(g), 205
+    x, d = 310 - hv(g), (0.68, 0.73)                           # the flag falls from the stem's top left corner
+    n, l = 2 * hh(g), 244
     a, b = (x + 20, CAP + 15), (x - d[0] * l, CAP - d[1] * l)
     g.poly((x, CAP), b, (b[0] + d[1] * n, b[1] - d[0] * n), (x + 30, CAP - n / d[0] + 30 * d[1] / d[0]), (x + 30, CAP))
 
