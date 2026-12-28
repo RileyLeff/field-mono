@@ -1,27 +1,28 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Field Mono</title>
-<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. A pen drawing of a tiger, striped with Bold letters, walks through grass made of the font's own source code. Then the letters and the programs that draw them, big signs in flat colour, a code sample, the five weights and a place to type.">
+<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then the letters and the programs that draw them, big signs in flat colour, a code sample, the five weights and a place to type.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*FACES*/
 :root{color-scheme:light;--ink:#15110d;--cream:#fff1d6;--orange:#ff6a13;--yellow:#ffc21a;--blue:#2036e6;--pink:#ffa6cf;--green:#00583f;--red:#de2a14;--edge:max(4.5vw,18px)}
 [hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;background:var(--orange)}
+html{-webkit-text-size-adjust:100%;background:var(--sky,var(--orange))}
 body{margin:0;color:var(--ink);font:400 18px/1.5 "Field Mono",ui-monospace,Menlo,monospace;font-variant-ligatures:none;font-synthesis:none;overflow-x:clip}
 h1,p,pre{margin:0}pre{font-family:inherit}
 button,input,textarea{font:inherit;color:inherit;border-radius:0}button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:4px solid currentColor;outline-offset:3px}
 section{position:relative}
 
-/* the field */
-#field{height:100vh;height:100svh;min-height:340px;background:var(--orange);overflow:hidden}
+/* the three places */
+#field{height:100vh;height:100svh;min-height:420px;background:var(--sky,var(--orange));overflow:hidden}
 #field canvas{position:absolute;inset:0;width:100%;height:100%}
 #field.over{cursor:pointer}
-h1{position:relative;pointer-events:none;padding:clamp(14px,2.6vh,30px) 0 0 var(--edge);margin-left:-.07em;font-size:min(14.9vw,28vh);line-height:1;letter-spacing:-.012em;width:max-content}
-h1 span{display:inline-block}h1 br{display:none}
-#hold{position:absolute;right:var(--edge);bottom:20px;width:48px;height:48px;background:var(--ink);color:var(--cream);font-weight:700;line-height:1}
-#fly{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden;contain:strict}#fly span{position:absolute;left:0;top:0;white-space:pre;transform-origin:0 0;line-height:1;will-change:transform}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#tabs{position:absolute;right:var(--edge);bottom:20px;display:flex}
+#tabs button{width:48px;height:48px;background:var(--bg,var(--ink));color:var(--fg,var(--cream));font-size:26px;font-weight:700;line-height:1;outline-offset:-6px}
+#tabs [aria-pressed=true]{background:var(--cream);color:var(--ink)}#hold{font-size:18px!important}
+@media(min-width:600px) and (max-aspect-ratio:1/1){#field{height:62.5vw;min-height:0}}
 
 /* one letter and its program */
 #stalk{--bg:var(--yellow);--letter:var(--ink);--line:var(--orange);--text:var(--ink);--hot:#b01f00;background:var(--bg);color:var(--text);min-height:100vh;min-height:100svh;padding:clamp(28px,5vh,56px) var(--edge);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(20px,4vh,44px);transition:background-color .25s}
@@ -56,17 +57,15 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;background:currentCo
 input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:34px;margin-top:-15px;background:var(--yellow);border:0}input[type=range]::-moz-range-thumb{width:22px;height:34px;background:var(--yellow);border:0;border-radius:0}
 input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid currentColor;margin:0;cursor:pointer}input[type=checkbox]:checked{background:var(--yellow)}
 
-@media(orientation:portrait){h1{font-size:min(30vw,17.5vh);line-height:.94}h1 br{display:inline}}
 @media(max-width:900px) and (orientation:portrait),(max-width:620px){.look{grid-template-columns:minmax(0,1fr);align-content:center}#xray{height:44vh}#src{height:auto;max-height:32vh;justify-content:start}
 .keys{grid-template-columns:none;grid-template-rows:repeat(3,46px);grid-auto-flow:column;grid-auto-columns:46px;overflow-x:auto;margin-inline:calc(-1*var(--edge));padding-inline:var(--edge)}
 #signs{--c:calc(100vw/3);grid-template-columns:repeat(3,1fr);grid-template-areas:"a a b" "a a b" "d g g" "q g g" "Q Q t" "Q Q z" "h e e" "j e e"}}
 @media(max-width:700px){.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="fly" aria-hidden="true"></div>
 <main>
-<section id="field"><canvas id="sky" role="img" aria-label="A pen drawing on orange paper. A tiger striped with heavy letters and brackets walks through long grass, and some of the grass is lines of source code with a letter at the tip. The sun is a squarish full stop and the birds are the letter v."></canvas>
-<h1 aria-label="Field Mono"></h1><button type="button" id="hold" aria-label="Pause the drawing">||</button></section>
+<section id="field"><h1>Field Mono</h1><canvas id="sky" role="img"></canvas>
+<div id="tabs"><button type="button" data-world="Y" aria-label="Y, ghost forest" style="--bg:var(--pink);--fg:var(--ink)">Y</button><button type="button" data-world="T" aria-label="T, canopy crane" style="--bg:var(--orange);--fg:var(--ink)">T</button><button type="button" data-world="i" aria-label="i, lighthouse" style="--bg:#1c1a52">i</button><button type="button" id="hold" aria-label="Pause the drawing">||</button></div></section>
 
 <section id="stalk" aria-label="A letter and the program that draws it"><div class="look"><svg id="xray" viewBox="0 -20 610 960" role="img"></svg><pre id="src" tabindex="0" aria-label="Its source code"></pre></div>
 <div class="keys" id="keys" role="group" aria-label="Choose a letter"></div></section>
@@ -107,18 +106,12 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 <script>{
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const programs = Object.fromEntries(Object.entries(D.glyphs).filter(([c]) => /[a-z0-9]/i.test(c)));
-let scene = null, held = calm.matches, last = 0, shown = '';
 const INK = ['#15110d', '#fff1d6', '#ff6a13', '#ffc21a', '#2036e6', '#ffa6cf', '#00583f', '#de2a14'];
-
-/* ---- the title feels the wind */
-const title = document.querySelector('h1'); title.innerHTML = [...'Field Mono'].map(c => c === ' ' ? '<span>&nbsp;</span><br>' : `<span>${c}</span>`).join(''); const letters = [...title.querySelectorAll('span')];
-if (matchMedia('(orientation:portrait)').matches) letters[5].hidden = true;
 
 /* ---- one letter and its program. Each letter brings its own colours: paper, letter, line, text, numbers */
 const LOOKS = [[3, 0, 2, 0, '#a81c00'], [5, 7, 1, 0, '#a3123f'], [4, 1, 2, 1, '#ffc21a'], [6, 5, 0, 1, '#ffc21a'], [1, 4, 3, 0, '#2036e6'], [7, 1, 0, 1, '#ffd45c']];
-let look = 0, colors, high = 960;
-function dress() { const [bg, letter, line, text, hot] = LOOKS[look++ % LOOKS.length].map(i => INK[i] || i), s = $('stalk').style; colors = { letter, text }; for (const [k, v] of Object.entries({ bg, letter, line, text, hot })) s.setProperty('--' + k, v) }
+let look = 0, high = 960, shown = '';
+function dress() { const [bg, letter, line, text, hot] = LOOKS[look++ % LOOKS.length].map(i => INK[i] || i), s = $('stalk').style; for (const [k, v] of Object.entries({ bg, letter, line, text, hot })) s.setProperty('--' + k, v) }
 const tint = t => t.split(/('[^']*'|\b(?:def|for|in|if|else|return|lambda|not|and|or)\b|\b\d+\.?\d*\b|\.\d+)/).map((p, i) => i % 2 === 0 ? esc(p) : /^[a-z]/.test(p) ? `<b>${p}</b>` : `<i>${esc(p)}</i>`).join('');
 function xray(c, animate) {
   const g = D.glyphs[c]; dress(); $('xray').innerHTML = `<clipPath id="cut"><path d="${g.d}"/></clipPath><path class="o" d="${g.d}"/>`; const NS = 'http://www.w3.org/2000/svg';
@@ -132,32 +125,20 @@ function xray(c, animate) {
 $('keys').innerHTML = Object.keys(D.glyphs).sort((a, b) => { const r = c => /[a-z]/.test(c) ? 0 : /[A-Z]/.test(c) ? 1 : /\d/.test(c) ? 2 : 3; return r(a) - r(b) || (a < b ? -1 : 1) }).map(c => `<button type="button" id="k${c.charCodeAt(0)}" aria-pressed="false">${esc(c)}</button>`).join('');
 $('keys').onclick = e => { const b = e.target.closest('button'); if (b) xray(b.textContent, true) };
 
-/* ---- pluck: the stalk's own characters fly to their places in the program, and its head grows into the letter */
-function targets() { const out = [], w = document.createTreeWalker($('src'), NodeFilter.SHOW_TEXT); let n; const box = $('src').getBoundingClientRect(); while ((n = w.nextNode()) && out.length < 64) for (let i = 0; i < n.length && out.length < 64; i++) { if (!n.data[i].trim()) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (b.top < box.bottom - 4) out.push([n.data[i], b.left, b.top, b.height, getComputedStyle(n.parentNode)]) } return out }
-let flight = 0;
-function pluck(p) {
-  if (!p) return; const here = scrollY, me = ++flight; xray(p.letter, false); scene.S.plucked = p.i; scene.S.hot = -1; $('fly').innerHTML = ''; paint();
-  const goal = $('stalk').offsetTop; if (calm.matches) { scrollTo(0, goal); return }
-  const dy = goal - here, size = parseFloat(getComputedStyle($('src')).fontSize), to = targets(), line = D.glyphs[p.letter].line.slice(0, 64), at = s => { const a = p.bend * s, L = p.len; return [p.root[0] + L * (1 - Math.cos(a)) / p.bend, p.root[1] - L * Math.sin(a) / p.bend, a * 57.2958 - 90] };
-  $('src').animate([{ opacity: 0 }, { opacity: 0, offset: .82 }, { opacity: 1 }], { duration: 1500 }); $('xray').animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], { duration: 1250 });
-  let k = 0; const from = p.char / .61;
-  [...line].forEach((c, i) => { if (!c.trim()) return; const t = to[k++]; if (!t || t[0] !== c) return; const [x, y, r] = at((i + .1) / line.length), e = document.createElement('span'); e.textContent = c; e.style.fontSize = size + 'px'; e.style.fontWeight = t[4].fontWeight; $('fly').append(e); const s = from / size;
-    e.animate([{ transform: `translate(${x - from * .5}px,${y}px) rotate(${r}deg) scale(${s})`, color: INK[0] }, { transform: `translate(${x + (innerWidth / 2 - x) * .25}px,${y - innerHeight * .12 + Math.sin(i * .4) * 14}px) rotate(${r * .55}deg) scale(${s * .7 + .3})`, offset: .32, color: INK[0] }, { transform: `translate(${t[1]}px,${t[2] - dy + (t[3] - size) / 2}px) rotate(0deg) scale(1)`, color: t[4].color }], { duration: 1050, delay: i * 5, fill: 'both', easing: 'cubic-bezier(.45,0,.15,1)' }) });
-  const v = $('xray').getBoundingClientRect(), u = Math.min(v.width / 610, v.height / high), X = v.left + (v.width - 610 * u) / 2, Y = v.top - dy + (v.height - high * u) / 2 + 20 * u, em = 1000 * u, h = document.createElement('span'); h.textContent = p.letter; h.style.fontSize = em + 'px'; $('fly').append(h);
-  const m = document.createElement('canvas').getContext('2d'); m.font = `400 1000px "Field Mono"`; const q = m.measureText('H'), box = h.getBoundingClientRect(), asc = (box.height - (q.fontBoundingBoxAscent + q.fontBoundingBoxDescent) * u) / 2 + q.fontBoundingBoxAscent * u, hs = Math.max(p.head, 12) / em, ha = p.bend * 31;
-  h.animate([{ transform: `translate(${p.tip[0] - p.head * .3}px,${p.tip[1] - p.head * .8}px) rotate(${ha}deg) scale(${hs})`, color: INK[1] }, { transform: `translate(${X}px,${Y + 700 * u - asc}px) rotate(0deg) scale(1)`, color: colors.letter }], { duration: 1050, fill: 'both', easing: 'cubic-bezier(.5,0,.1,1)' });
-  const t0 = performance.now(), glide = () => { if (me !== flight) return; const t = clamp((performance.now() - t0) / 950), e = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; scrollTo(0, here + dy * e); if (t < 1) requestAnimationFrame(glide) }; glide();
-  setTimeout(() => { if (me !== flight) return; $('xray').classList.remove('draw'); void $('xray').getBoundingClientRect(); $('xray').classList.add('draw') }, 980);
-  setTimeout(() => { if (me !== flight) return; $('fly').animate([{ opacity: 1 }, { opacity: 0 }], 260).onfinish = () => { if (me === flight) $('fly').innerHTML = '' } }, 1420);
+/* ---- three places take turns: each visit opens on the next one, and the tabs go straight to any of them */
+let world = null, now = '', ticks = 0, held = calm.matches, last = 0;
+const order = Object.keys(WORLDS), tabs = [...document.querySelectorAll('[data-world]')], KEY = 'field-mono-world';
+const recall = () => { try { return localStorage.getItem(KEY) } catch { return null } }, keep = k => { try { localStorage.setItem(KEY, k) } catch { } };
+function go(k) {
+  const w = WORLDS[k], old = now; now = k; ticks = 0; keep(k); document.documentElement.style.setProperty('--sky', w.sky); $('sky').setAttribute('aria-label', w.says);
+  tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.world === k)); if (!shown || shown === old) xray(k, false); if (world) { world.show(w); world.draw(0) }
 }
-for (const e of ['wheel', 'touchstart']) addEventListener(e, () => { if ($('fly').firstChild) { flight++; $('fly').innerHTML = '' } }, { passive: true });
-$('sky').onclick = e => scene && pluck(scene.pick(e.clientX, e.clientY + scrollY));
-let mx = null, asked = 0; $('field').addEventListener('pointermove', e => { if (!scene) return; const dx = mx === null ? 0 : e.clientX - mx, y = e.clientY + scrollY; mx = e.clientX; if (!held) { scene.stroke(e.clientX, y, dx); scene.S.aim = [e.clientX / innerWidth * 2 - 1, 0] }
-  if (e.pointerType === 'mouse' && performance.now() - asked > 50) { asked = performance.now(); const p = e.target === $('sky') ? scene.pick(e.clientX, y) : null, hot = p ? p.i : -1; $('field').classList.toggle('over', !!p); if (hot !== scene.S.hot) { scene.S.hot = hot; paint() } } }, { passive: true });
-
-/* ---- twelve drawings a second, like a pencil test */
-function paint() { if (!scene) return; scene.draw(); letters.forEach((e, i) => { const v = Math.round((400 + 300 * clamp(scene.windAt((i - 4.5) * .55, 8, scene.S.t) * 1.25)) / 10) * 10; if (e.w !== v) { e.w = v; e.style.fontWeight = v } }) }
-function frame(now) { requestAnimationFrame(frame); if (held || document.hidden || scrollY > $('field').offsetHeight || now - last < 80) return; last = now; scene.tick(1 / 24); scene.tick(1 / 24); paint() }
+$('tabs').onclick = e => { const b = e.target.closest('[data-world]'); if (b) go(b.dataset.world) };
+const hit = e => { const b = $('sky').getBoundingClientRect(); return !!world && world.over(e.clientX - b.left, e.clientY - b.top) };
+$('sky').onpointermove = e => $('field').classList.toggle('over', hit(e)); $('sky').onpointerleave = () => $('field').classList.remove('over');
+/* the big letter leads down to the program that draws it */
+$('sky').onclick = e => { if (!hit(e)) return; xray(now, true); $('stalk').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) };
+function frame(at) { requestAnimationFrame(frame); const dt = at - last; if (dt < 30) return; last = at; if (held || document.hidden || scrollY > $('field').offsetHeight) return; ticks += Math.min(dt, 120) / 260; world.draw(ticks) }
 const label = () => { $('hold').textContent = held ? '>' : '||'; $('hold').setAttribute('aria-label', held ? 'Play the drawing' : 'Pause the drawing') }; $('hold').onclick = () => { held = !held; label() }; label();
 
 /* ---- the signs put on weight as they go by */
@@ -169,13 +150,8 @@ const tune = () => { const s = $('type').style, size = Math.round(Math.max(14, M
 $('type').onclick = e => { if (e.target === $('type')) $('test').focus() };
 for (const i of ['w', 'z', 'it', 'test']) $(i).addEventListener('input', tune);
 
-xray('g', false); tune(); heft();
-Promise.all(['300', '400', '700'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => {
-  tune(); const go = () => makeScene($('sky'), programs, { paper: INK[2], pen: INK[0], white: INK[1], gold: '#ffd21f' });
-  try { scene = go() } catch (e) { console.warn(e) }
-  if (!scene) { $('hold').hidden = true; return }
-  for (let i = 0; i < 60; i++) scene.tick(1 / 30); Object.assign(scene.tiger, { x: innerWidth < innerHeight ? -.8 : -.7, held: 0, look: 0, crouch: .1, speed: .5 }); scene.tick(0); paint(); requestAnimationFrame(frame); window.field = scene;
-  $('sky').addEventListener('webglcontextrestored', () => { scene = go(); paint() });
-});
-let wide = innerWidth, tall = innerHeight, wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { heft(); if (innerWidth === wide && Math.abs(innerHeight - tall) < 130) return; wide = innerWidth; tall = innerHeight; tune(); letters[5].hidden = wide < tall; if (scene) { scene.resize(); paint() } }, 120) });
+const seen = order.indexOf(recall()), asked = decodeURIComponent(location.hash.slice(1));
+go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); heft();
+Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame) });
+addEventListener('resize', () => { tune(); heft(); if (world) { world.fit(); world.draw(ticks) } });
 }</script></body></html>

@@ -1,244 +1,153 @@
-/* A pen drawing with a 3D model hidden inside it. The model is never shown: it only decides where the lines go.
-   Distances are in metres. x runs right, y up and z away from the camera. */
-// Where a paw is, p of the way through a step. Mostly it stands still.
-function paw(p, stride) {
-  const down = .72, reach = stride * down; if (p < down) return [reach * (.5 - p / down), 0];
-  const q = (p - down) / (1 - down); return [reach * (q * q * (3 - 2 * q) - .5), .10 * Math.sin(Math.PI * q)];
-}
-function makeScene(cv, programs, tint) {
-const gl = cv.getContext('webgl2', { alpha: false, antialias: true });
-if (!gl) return null;
-cv.addEventListener('webglcontextlost', e => e.preventDefault());
-const FONT = '"Field Mono"', letters = Object.keys(programs), LONG = 64, TAU = Math.PI * 2, RING = 22;
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => (t = clamp(t), t * t * (3 - 2 * t)), hash = n => { n = Math.sin(n * 91.7 + 3.1) * 4375.5; return n - Math.floor(n) };
-let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-
-/* ---- shaders */
-const HEAD = `uniform vec2 size; uniform float f, horizon, time, boil; uniform vec3 cam, paper, pen, white, gold;
-float h1(float n) { return fract(sin(n * 91.7) * 4375.5); }
-float wob(float x, float k) { float i = floor(x), t = fract(x); t = t * t * (3. - 2. * t); return mix(h1(i + k * 7.1), h1(i + 1. + k * 7.1), t) * 2. - 1.; }
-vec4 see(vec3 P) { float z = P.z - cam.z; return vec4(2. * f * (P.x - cam.x) / size.x, 2. * f * (P.y - cam.y) / size.y + (2. * horizon / size.y - 1.) * z, (z - 11.) / 40. * z, z); }
-`;
-const GRAIN = `
-float g2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float grain(vec2 p) { vec2 i = floor(p), t = fract(p); t = t * t * (3. - 2. * t); return mix(mix(g2(i), g2(i + vec2(1, 0)), t.x), mix(g2(i + vec2(0, 1)), g2(i + 1.), t.x), t.y); }`;
-const WIND = `
-float gust(vec2 p, float t) { float a = .5 + .5 * sin(p.x * .55 + p.y * .13 - t * 1.25 + 1.5 * sin(p.y * .17 + t * .21)), b = .5 + .5 * sin(p.x * 1.3 - p.y * .4 - t * 2.3 + sin(p.x * .4 + t * .3)), c = .55 + .45 * sin(t * .21 + sin(t * .13) * 2.); return a * a * (.55 + .45 * b) * c; }`;
-const windAt = (x, y, t) => { const a = .5 + .5 * Math.sin(x * .55 + y * .13 - t * 1.25 + 1.5 * Math.sin(y * .17 + t * .21)), b = .5 + .5 * Math.sin(x * 1.3 - y * .4 - t * 2.3 + Math.sin(x * .4 + t * .3)), c = .55 + .45 * Math.sin(t * .21 + Math.sin(t * .13) * 2); return a * a * (.55 + .45 * b) * c };
-const program = (vs, fs) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(k); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + HEAD + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o) } gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n) } return { p, u } };
-
-// paper, and a sun shaped like the font's full stop
-const sheet = program(`void main() { gl_Position = vec4(vec2(gl_VertexID % 2, gl_VertexID / 2) * 2. - 1., 0, 1); }`, `out vec4 o; uniform vec3 sun; ${GRAIN}
-void main() { vec2 p = gl_FragCoord.xy; float g = grain(p * .55) * .6 + grain(p * .13) * .4; vec3 c = paper;
-  vec2 q = vec2(p.x - size.x * sun.x, p.y - horizon - sun.y * size.y) / (sun.z * size.y); vec2 s = pow(abs(q), vec2(3.6)); float r = pow(s.x + s.y, 1. / 3.6) + (grain(p * .045) - .5) * .012;
-  float in_ = 1. - smoothstep(1. - 1.2 / (sun.z * size.y), 1. + 1.2 / (sun.z * size.y), r); float cut = smoothstep(-1.5, 1.5, p.y - horizon - (wob(p.x * .012, 3.) * .7 + wob(p.x * .07, 5.) * .3) * size.y * .004);
-  c = mix(c, white, in_ * cut); o = vec4(c - (g - .5) * .035, 1); }`);
-
-// one stalk: a pen stroke, or up close a line of code
-const grass = program(`
-layout(location=0) in vec3 v;                 // along, side, 1 for the seed head
-layout(location=1) in vec4 a;                 // x, z, length, lean
-layout(location=2) in vec4 b;                 // which letter, characters (0 for a plain stroke), random, head size
-const int which[${letters.length}] = int[${letters.length}](${letters.map(c => c.charCodeAt(0) - 33)});
-uniform float plucked, hot; uniform vec4 hand, cat; ${WIND}
-out vec2 uv; flat out vec4 m;
-void main() {
-  float z = a.y - cam.z, s = v.x, id = float(gl_InstanceID), px = f / max(z, .05);
-  float g = gust(a.xy, time), bend = a.w * 1.6 + .06 + .85 * g * (.7 + .6 * b.z) + .04 * sin(time * (3. + 4. * b.z) + b.z * 40.);
-  vec2 h = a.xy - hand.xy; h.y *= .5; bend += hand.z * exp(-dot(h, h) * 2.2);
-  vec2 c = a.xy - cat.xy; c.y *= 1.5; bend += exp(-dot(c * vec2(.75, 1.), c) * 2.6) * cat.w * cat.z * .7;
-  bend = clamp(bend, -1.5, 1.5); if (abs(bend) < .01) bend = .01;
-  float ang = bend * (v.z < .5 ? s : 1.); vec2 p = a.z * vec2(1. - cos(ang), sin(ang)) / bend, t = vec2(sin(ang), cos(ang)), n = vec2(t.y, -t.x);
-  float lift = b.y > 0. ? 0. : (wob(s * 2.6, id + boil * 13.) * .012 + wob(s * 6., id + boil * 5.) * .004) * a.z;
-  if (v.z < .5) { float w = b.y > 0. ? a.z / b.y / .61 * .5 : max(.75 * size.y / 900., px * .0052) * (.55 + .8 * b.z) * (1.05 - s * .85) * (1. + .35 * wob(s * 5., id)) / px; p += n * (v.y * w + lift); uv = vec2(s, v.y); }
-  else { p += (vec2(cos(ang * .3), -sin(ang * .3)) * v.y * .305 + vec2(sin(ang * .3), cos(ang * .3)) * (s * 1.25 - .24)) * b.w; uv = vec2(v.y * .5 + .5, s); }
-  gl_Position = id == plucked || (v.z > .5 && b.w == 0.) ? vec4(9, 9, 9, 1) : see(vec3(a.x + p.x, p.y, a.y)); gl_Position.z = 0.;
-  m = vec4(v.z < .5 ? b.x : float(which[int(b.x)]), b.y, v.z, id == hot ? 1. : 0.);
-}`, `in vec2 uv; flat in vec4 m; out vec4 o; uniform sampler2D lines, heads;
-void main() {
-  if (m.z > .5) { float k = texture(heads, (vec2(mod(m.x, 16.), floor(m.x / 16.)) + vec2(uv.x, 1. - uv.y)) / vec2(16., 6.)).g; o = vec4(m.w > .5 ? pen : white, 1) * k; return; }
-  if (m.y > 0.) { vec2 t = texture(lines, vec2(uv.x * m.y / ${LONG}. * .99, (m.x + clamp(uv.y, -1., 1.) * .5 + .5) / ${letters.length}.), -.4).rg; o = vec4(m.w > .5 ? white : pen, 1) * mix(t.r, t.g, m.w > .5 ? 1. : .45); return; }
-  o = vec4(m.w > .5 ? white : pen, 1) * (1. - smoothstep(1. - fwidth(uv.y) * 1.3, 1., abs(uv.y)));
-}`);
-
-// the animal: paper-coloured skin that hides what is behind it, with letters for stripes
-const skin = program(`layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 t; out vec3 N, P; out vec4 T; void main() { N = n; P = p; T = t; gl_Position = see(p); }`, `
-in vec3 N, P; in vec4 T; out vec4 o; uniform sampler2D heads; uniform float facing; ${GRAIN}
-const int flank[14] = int[14](7, 50, 8, 90, 7, 41, 8, 7, 50, 92, 8, 7, 41, 7);   // ( S ) { ( J ) ( S } ) ( J (
-float letter(int g, vec2 q, vec2 dx, vec2 dy) { if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) return 0.; vec2 k = vec2(1. / 16., .76 / 6.); return textureGrad(heads, vec2(float(g % 16) / 16., (float(g / 16) + .20) / 6.) + q * k, dx * k, dy * k).g; }
-void main() {
-  float part = T.w, s = T.x, a = T.y, side = abs(a); vec3 n = normalize(N); if (n.z > 0.) n = -n;
-  vec2 q = vec2(0), d1, d2, px = gl_FragCoord.xy / size.y * 900.; float black = 0., pale = 0., dark = 0.;
-  if (part < .5) {
-    float c = s * 7.2 * facing; q = vec2(c, (side - .06) / 2.05); d1 = dFdx(q); d2 = dFdy(q); float id = floor(c); int k = int(mod(id, 14.)); q.x = fract(c);
-    float tall = .82 + .26 * fract(sin(id * 7.3) * 91.7); q.y = (q.y - .10 * fract(sin(id * 3.1) * 47.)) / tall; black = letter(flank[k], (q - vec2(.5, 0)) * vec2(.86, 1) + vec2(.5, 0), d1, d2); pale = smoothstep(2.05, 2.2, side + .16 * wob(s * 9., 2.));
-    dark = smoothstep(-.25, -.95, n.y);
-  } else if (part < 1.5) {
-    float c = s * 9.; q = vec2(side / 3.1, c); d1 = dFdx(q); d2 = dFdy(q); q.y = fract(c); q.y = .5 + (q.y - .5) * .36; black = letter(93, q, d1 * vec2(1, .36), d2 * vec2(1, .36)) * step(s, .62) * step(.16, s);
-    dark = T.z > .5 ? .75 : smoothstep(.35, .95, -n.x * facing) * .6;
-  } else if (part < 2.5) { float r = s * 8.5; black = max(step(abs(fract(r) - .5) * 2., .45), step(.77, s)); dark = smoothstep(-.1, -.8, n.y) * .7;
-  } else if (part < 3.5) {
-    float up = T.x, across = abs(T.y), fwd = T.z, v = (up - fwd) * .7071; q = vec2(T.y / .20 + .5, .5); float c = (.150 - v) / .052; d1 = vec2(dFdx(q.x), dFdx(c) * .5); d2 = vec2(dFdy(q.x), dFdy(c) * .5); q.y = fract(c) * .5; if (c > 0. && c < 3. && fwd < .17) black = letter(61, q, d1, d2);
-    q = vec2((fwd + .135) / .062 * facing, (.135 - up) / .29); d1 = dFdx(q); d2 = dFdy(q); q.x = fract(q.x); if (fwd > -.135 && fwd < .055 && across > .085) black = max(black, letter(facing > 0. ? 8 : 7, q, d1, d2));
-    pale = step(up, -.058) * step(fwd, .17) + step(.17, fwd) * step(up, -.040) + step(length(vec2((up - .082) * 30., (across - .078) * 24.)), 1.) + step(length(vec2((up + .012) * 36., (across - .115) * 26.)), 1.);
-    black = max(black, smoothstep(1.12, 1., length(vec2((up - .030) * 36., (across - .104) * 24.))) * step(.08, fwd));
-    float nose = step(.225, fwd) * step(across, .040 * smoothstep(-.085, -.045, up)) * step(up, -.022); float lip = step(.2, fwd) * step(abs(up + .098 - .35 * across + 2.2 * across * across), .0045) + step(.24, fwd) * step(across, .004) * step(up, -.075) * step(-.10, up); black = max(black, max(nose, lip)); dark = smoothstep(-.45, -1., n.y) * .7;
-  } else { black = step(.42, s); pale = 1.; }
-  // hatching, in the plane of the page like a real pen would
-  float h = px.x * .80 + px.y * .60 + wob((px.x * -.60 + px.y * .80) * .03, boil + 2.) * 1.6, w = fwidth(h), line = abs(fract(h / 7.) - .5) * 14.; float hatch = dark > .02 ? 1. - smoothstep(dark * 2.5 - w, dark * 2.5 + w, line) : 0.; hatch *= step(.12, grain(px * vec2(.05, .09) + 3.));
-  float dry = step(.10, grain(gl_FragCoord.xy * .9) * .5 + grain(px * .25) * .5);
-  vec3 c = mix(paper, white, clamp(pale, 0., 1.)); float k = px.x * .55 - px.y * .84 + wob((px.x * .84 + px.y * .55) * .045, boil + 4.) * 1.8, kw = fwidth(k), fill = 1. - smoothstep(1.95 - kw, 1.95 + kw, abs(fract(k / 4.6) - .5) * 4.6), rim = smoothstep(.36, .5, black) * (1. - smoothstep(.66, .92, black));
-  c = mix(c, pen, max(hatch, max(rim, smoothstep(.42, .58, black) * max(fill, .25 * dry)))); o = vec4(c, 1);
-}`);
-
-// contour lines and flicks of fur
-const nib = program(`layout(location=0) in vec2 v; layout(location=1) in vec3 a; layout(location=2) in vec3 b; layout(location=3) in vec2 k; uniform float pass; out vec3 uv;
-void main() {
-  vec4 A = see(a), B = see(b); vec2 pa = A.xy / A.w * size * .5, pb = B.xy / B.w * size * .5, d = pb - pa; float l = max(length(d), .001), u = size.y / 900.; d /= l; vec2 n = vec2(-d.y, d.x);
-  vec2 P = v.x < 0. ? pa : pb; vec3 W = v.x < 0. ? a : b; float seed = k.x + boil * 3. + pass * 17.;
-  float where_ = W.x * 5. + W.y * 7.; float w = u * (k.y > .5 ? 1.15 + .95 * (wob(where_ * .9, k.x) * .5 + .5) : v.x < 0. ? 1.15 : .15) * (pass > .5 ? .55 : 1.);
-  vec2 loose = vec2(wob(where_, seed), wob(where_ + 40., seed)) * u * (pass > .5 ? 3.6 : 1.0) + vec2(wob(where_ * .3, seed + 9.), wob(where_ * .3 + 20., seed)) * u * (pass > .5 ? 3. : .6);
-  float cap = k.y > .5 ? w : 0.; P += loose + n * v.y * (w + .6) + d * v.x * cap; uv = vec3(v.y * (w + .6), w, pass); float zz = v.x < 0. ? A.w : B.w, dz = v.x < 0. ? A.z : B.z;
-  gl_Position = vec4(P / (size * .5) * zz, dz, zz); }`, `in vec3 uv; out vec4 o; void main() { o = vec4(pen, 1) * (1. - smoothstep(uv.y - .6, uv.y + .6, abs(uv.x))) * (uv.z > .5 ? .6 : 1.); }`);
-
-const glyph = program(`layout(location=0) in vec2 v; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec4 c; out vec2 uv; out vec4 col;
-void main() { vec2 r = b.xy, u = vec2(-r.y, r.x) * b.z, p = a.xy + (r * v.x * .305 + u * (v.y * .625)) * a.w; uv = (vec2(mod(b.w, 16.), floor(b.w / 16.)) + vec2(v.x * .5 + .5, .5 - v.y * .5)) / vec2(16., 6.); col = c; gl_Position = see(vec3(p, a.z)); gl_Position.z = 0.; }`, `in vec2 uv; in vec4 col; out vec4 o; uniform sampler2D heads; void main() { o = vec4(col.rgb, 1) * texture(heads, uv).g * col.a; }`);
-
-/* ---- textures: red holds Light and green holds Bold. They can share a cell because they share a width */
-const texture = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'; for (const [weight, color] of [[300, '#f00'], [700, '#0f0']]) { x.fillStyle = color; draw(x, weight) }
-  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t };
-const lineOf = c => programs[c].line.slice(0, LONG), rowH = 64, fs = 2048 * .99 / LONG / .61;
-const lines = texture(2048, rowH * letters.length, (x, w) => { x.font = `${w} ${fs}px ${FONT}`; letters.forEach((c, i) => x.fillText(lineOf(c), 0, i * rowH + rowH * .68)) });
-const all = []; for (let i = 33; i < 127; i++) all.push(String.fromCharCode(i));
-const heads = texture(1952, 1500, (x, w) => { x.font = `${w} 200px ${FONT}`; all.forEach((c, i) => x.fillText(c, i % 16 * 122, (i >> 4) * 250 + 206)) });
-
-const S = { t: 0, plucked: -1, hot: -1, hand: [0, 9, 0], cam: [0, 1.06, 0], aim: [0, 0] }, cam = S.cam;
-/* ---- the field: tufts, with a lot of paper left between them */
-let W, H, dpr, f, horizon, count = 0, order;
-const sizeOf = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.width = Math.round(cv.clientWidth * dpr); H = cv.height = Math.round(cv.clientHeight * dpr); f = Math.max(Math.min(H * 3.7, W * 3.1), H * 1.5); horizon = H * (W < H ? .44 : .43) };
-const sun = [.64, .10, .30]; const place = () => { sun[0] = W < H ? .60 : .655; sun[2] = W < H ? .16 : .285; sun[1] = sun[2] * .42 };
-const inst = gl.createBuffer(), SEG = 10, strip = []; for (let i = 0; i < SEG; i++) for (const [a, b] of [[0, -1], [0, 1], [1, -1], [1, -1], [0, 1], [1, 1]]) strip.push((i + a) / SEG, b, 0); for (const [a, b] of [[0, -1], [0, 1], [1, -1], [1, -1], [0, 1], [1, 1]]) strip.push(a, b, 1);
-const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(strip), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); for (const i of [1, 2]) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1) }
-const point = first => { gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, first * 32); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, first * 32 + 16) };
-function plant() {
-  seed = 11; const phone = W < H, out = [], reach = W / 2 / f, pick = () => rnd() * letters.length | 0;
-  const tuft = (x, z, n, tall, spread, code) => { for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) * 2 - 1 : 0, c = pick(), chars = code ? lineOf(letters[c]).length : 0; let len = tall * (.62 + .5 * rnd()) * (1 - .25 * Math.abs(u)); if (code) len = Math.min(code * chars, tall * 1.5);
-    out.push([x + u * spread * .35 + (rnd() - .5) * spread * .2, z + (rnd() - .5) * .2, len, u * .34 + (rnd() - .5) * .22, c, chars, rnd(), code || rnd() < (z > 13 && z < 24 ? .16 : 0) ? (code ? 0 : (.085 + .05 * rnd()) * (1 + Math.max(0, z - 10) * .035)) : 0]) } };
-  for (let z = 6.4; z < 84; z *= 1.045) { const half = reach * z + .5, path = Math.abs(z - 10.8) < 1.6 ? .45 : 1; for (let n = half * (z < 16 ? 1.9 : 1.15) * path + rnd(); n >= 1; n--) tuft((rnd() * 2 - 1) * half, z, 3 + rnd() * 6 | 0, (z < 12 ? .36 : .46) * (1 + z * .008), .16 + z * .004, 0) }
-  for (let n = 0; n < (phone ? 5 : 15); n++) { const z = 4.1 + 2.1 * rnd(), half = reach * z + .1; let x = (rnd() * 2 - 1); x = Math.sign(x) * (.5 + .5 * Math.abs(x)) * half; tuft(x, z, 1 + rnd() * 2 | 0, .62, .5, .0118 + .004 * rnd()) }
-  // a few tall ones at the edges, close enough to read
-  const tall = letters.map((c, i) => i).filter(i => lineOf(letters[i]).length > 58);
-  for (const [at, z, lean] of phone ? [[-.93, 4.6, .10], [.95, 4.4, -.22]] : [[-.97, 4.3, -.05], [-.80, 5.3, .04], [.80, 5.4, .02], [.95, 4.4, -.10]]) { const c = tall[rnd() * tall.length | 0], n = lineOf(letters[c]).length; out.push([at * reach * z, z, n * .0205, lean, c, n, rnd(), .15]) }
-  out.sort((a, b) => b[1] - a[1]); order = out; count = out.length; gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out.flat()), gl.STATIC_DRAW);
-}
-
-/* ---- the tiger: tubes along a moving skeleton */
-const verts = [], ink = []; let tubes = 0, nv = 0; const meshVao = gl.createVertexArray(), meshBuf = gl.createBuffer(), inkVao = gl.createVertexArray(), inkBuf = gl.createBuffer(), corner = gl.createBuffer();
-gl.bindVertexArray(meshVao); gl.bindBuffer(gl.ARRAY_BUFFER, meshBuf); [3, 3, 4].reduce((o, n, i) => (gl.enableVertexAttribArray(i), gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o * 4), o + n), 0);
-gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-const quads = (v, buf, sizes) => { gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf); const step = sizes.reduce((a, b) => a + b) * 4; sizes.reduce((o, n, i) => (gl.enableVertexAttribArray(i + 1), gl.vertexAttribPointer(i + 1, n, gl.FLOAT, false, step, o * 4), gl.vertexAttribDivisor(i + 1, 1), o + n), 0) };
-quads(inkVao, inkBuf, [3, 3, 2]); const gVao = gl.createVertexArray(), gBuf = gl.createBuffer(); quads(gVao, gBuf, [4, 4, 4]);
-const catmull = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-const V = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l] };
-/* keys: [x, y, z, height radius, width radius]; the skin is closed by letting the end radii go to nothing */
-function tube(keys, sub, part, place, along, plain = 0) {
-  const rows = [], n = keys.length; let s = 0, last = null;
-  for (let i = 0; i < n - 1; i++) for (let j = 0; j < sub + (i === n - 2 ? 1 : 0); j++) { const t = j / sub, k = [0, 1, 2, 3, 4].map(q => catmull(keys[Math.max(0, i - 1)][q], keys[i][q], keys[i + 1][q], keys[Math.min(n - 1, i + 2)][q], t)); if (last) s += Math.hypot(k[0] - last[0], k[1] - last[1], k[2] - last[2]); last = k; rows.push([k, s]) }
-  const total = s, grid = rows.map(([k, s], i) => { const p = rows[Math.max(0, i - 1)][0], q = rows[Math.min(rows.length - 1, i + 1)][0], T = unit([q[0] - p[0], q[1] - p[1], q[2] - p[2]]); let L = cross(T, Math.abs(T[1]) > .93 ? [T[1] > 0 ? -1 : 1, 0, 0] : [0, 1, 0]); if (part === 1) L = [0, 0, 1]; L = unit(L); if (L[2] < 0 && part === 1) L = L.map(x => -x); const U = unit(cross(L, T)); const ring = [];
-    for (let r = 0; r <= RING; r++) { const a = (r / RING * 2 - 1) * Math.PI, c = Math.cos(a), d = Math.sin(a), e = .9, y = Math.sign(c) * Math.abs(c) ** e * Math.max(k[3], .001), z = Math.sign(d) * Math.abs(d) ** e * Math.max(k[4], .001); ring.push({ p: V(V(k, U, y), L, z), a, s: along ? s / total : s }) } return ring });
-  const N = (i, r) => { const A = grid[Math.max(0, i - 1)][r].p, B = grid[Math.min(grid.length - 1, i + 1)][r].p, C = grid[i][r === 0 ? RING - 1 : r - 1].p, D = grid[i][r === RING ? 1 : r + 1].p; return unit(cross([B[0] - A[0], B[1] - A[1], B[2] - A[2]], [D[0] - C[0], D[1] - C[1], D[2] - C[2]])) };
-  const id = tubes++, m = grid.length;
-  grid.forEach((ring, i) => ring.forEach((g, r) => { const [x, y, z] = g.p; g.w = place(g.p); g.n = place(N(i, r), true); g.t = part === 3 ? [y, z, x] : plain && part === 0 ? [x + .87, Math.acos(clamp((y - .635) / .235, -1, 1)) * Math.sign(z), 0] : [g.s, g.a, plain];
-    let f = g.n[0] * (cam[0] - g.w[0]) + g.n[1] * (cam[1] - g.w[1]) + g.n[2] * (cam[2] - g.w[2]); g.f = f }));
-  const at = (i, r) => { const g = grid[i][r]; verts.push(...g.w, ...g.n, ...g.t, part) };
-  const zero = (a, b) => { const t = a.f / (a.f - b.f); return [0, 1, 2].map(k => a.w[k] + (b.w[k] - a.w[k]) * t).concat([0, 1, 2].map(k => a.n[k] + (b.n[k] - a.n[k]) * t)) };
-  for (let i = 0; i < m - 1; i++) for (let r = 0; r < RING; r++) { at(i, r); at(i + 1, r); at(i, r + 1); at(i, r + 1); at(i + 1, r); at(i + 1, r + 1);
-    // where the skin turns away from the eye there is a line
-    const c = [grid[i][r], grid[i + 1][r], grid[i + 1][r + 1], grid[i][r + 1]], hit = []; for (let k = 0; k < 4; k++) { const a = c[k], b = c[(k + 1) % 4]; if (a.f > 0 !== b.f > 0) hit.push(zero(a, b)) }
-    if (hit.length === 2) { const [a, b] = hit, len = Math.hypot(a[0] - b[0], a[1] - b[1]); if (len > .0005) { ink.push(a[0], a[1], a[2] - .035, b[0], b[1], b[2] - .035, id + .5, 1);
-      // fur: a few flicks off the line, always from the same places
-      const h = hash(id * 17.3 + i * 3.7 + (a[4] > 0 ? 1 : 0)), low = a[4] < .1; const fur = part === 3 ? (grid[i][r].p[0] < .08 && low ? .9 : .12) : part === 2 ? (i > m - 9 ? .9 : .25) : part === 1 ? (i < m * .45 ? .45 : .12) : part === 4 ? .5 : low ? .75 : .16;
-      if (h < fur && !(plain && part === 0)) { const q = grid[Math.max(0, i - 2)][r].w, back = part === 1 ? -1 : 1, T = unit([q[0] - a[0], q[1] - a[1], q[2] - a[2]]), l = (.030 + .035 * hash(h * 99)) * (part === 4 ? .5 : 1); ink.push(a[0], a[1], a[2] - .035, a[0] + (T[0] * back * .8 + a[3] * .55) * l, a[1] + (T[1] * back * .8 + a[4] * .55) * l, a[2] - .035, id + h * 9, 0) } } }
-  }
-}
-const bend2 = (A, C, l1, l2, dir) => { let dx = C[0] - A[0], dy = C[1] - A[1], d = clamp(Math.hypot(dx, dy), .05, (l1 + l2) * .999); const k = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - k * k)); dx /= d; dy /= d; return [A[0] + dx * k - dy * h * dir, A[1] + dy * k + dx * h * dir] };
-const tiger = { x: 0, z: 10.4, dir: 1, speed: 0, step: 0, look: 0, crouch: 0, here: true, wait: 0, stopAt: .25, held: 0, turn: 0, eyes: [] };
-const STRIDE = .98;
-function shape(t) {
-  verts.length = 0; ink.length = 0; tubes = 0; const g = tiger, low = .045 + .10 * g.crouch, breath = Math.sin(t * 1.9) * .004, yaw = (g.dir > 0 ? 0 : Math.PI) + .20 * g.dir * -1 + g.turn, cy = Math.cos(yaw), sy = Math.sin(yaw), S = 1.08;
-  const place = (p, n) => { const x = p[0] * cy + p[2] * sy, z = -p[0] * sy + p[2] * cy; return n ? [x, p[1], z] : [g.x + x * S, p[1] * S, g.z + z * S] };
-  const phase = i => (g.step + [0, .25, .5, .75][i]) % 1, foot = i => paw(phase(i), STRIDE);          // left hind, left fore, right hind, right fore
-  const sway = Math.sin(g.step * TAU) * .012, load = i => { const p = phase(i); return p < .72 ? Math.sin(p / .72 * Math.PI) : 0 };
-  const lift = (load(1) + load(3)) * .012 + breath, y = v => v - low + lift, turn = g.look, hx = 1.17 - .10 * turn, hz = -.17 * turn * g.dir, hy = y(.735) - .03 * Math.sin(g.step * TAU * 2) * .2 + .07 * turn;
-  tube([[-.83, y(.64), 0, .02, .02], [-.80, y(.645), 0, .10, .08], [-.68, y(.665), 0, .175, .135], [-.46, y(.685), 0, .215, .165], [-.12, y(.655), 0, .200, .165], [.22, y(.640), 0, .225, .180], [.52, y(.655), 0, .235, .175], [.74, y(.69), hz * .1, .195, .145], [.95, mix(y(.72), hy, .5), hz * .45, .155, .130], [hx - .01, hy, hz * .95, .135, .125], [hx + .05, hy, hz, .06, .06]], 5, 0, place);
-  for (const side of [-1, 1]) {
-    const hi = side < 0 ? 0 : 2, fo = side < 0 ? 1 : 3;
-    // shoulder blade: it rides up over the back as the leg takes the weight. That is what makes a stalk look like one
-    const up = load(fo); tube([[.40, y(.55), side * .115, .02, .02], [.45, y(.64), side * .115, .10, .055], [.54, y(.735 + .055 * up), side * .098, .115, .062], [.63, y(.745 + .06 * up), side * .085, .075, .05], [.68, y(.71 + .04 * up), side * .08, .01, .01]], 3, 0, place, 0, 1);
-    { const [fx, fy] = foot(fo), px = .575 + fx, A = [.60, y(.590 + .035 * up)], lean = clamp((fx) * .5, -.2, .2), Wr = [px - .035 - lean * .12 - fy * .55, .155 + fy * 1.05 - low * .1], E = bend2(A, Wr, .262, .262, -1), z = side * (.115 - .02);
-      tube([[A[0] - .01, A[1] + .13, z * .35, .07, .02], [A[0], A[1] + .03, z * .8, .125, .080], [mix(A[0], E[0], .6), mix(A[1], E[1], .6), z, .098, .070], [E[0], E[1], z, .070, .056], [mix(E[0], Wr[0], .5), mix(E[1], Wr[1], .5), z, .056, .048], [Wr[0], Wr[1], z, .047, .043], [px - .01 - fy * .3, .065 + fy, z, .044, .047], [px + .055, .046 + fy * .85, z, .044, .055], [px + .115, .034 + fy * .8, z, .026, .042], [px + .13, .03 + fy * .8, z, .002, .002]], 4, 1, place, 1, side * g.dir > 0 ? 1 : 0) }
-    { const [fx, fy] = foot(hi), px = -.50 + fx, A = [-.545, y(.66)], back = clamp(-fx * .35, -.1, .16), K2 = [px - .150 - back * .4 - fy * .3, .235 + fy * 1.15 + back * .25 - low * .25], N2 = bend2(A, K2, .285, .285, 1), z = side * .105;
-      tube([[A[0] - .02, A[1] + .13, z * .3, .10, .02], [A[0] - .01, A[1] + .03, z * .75, .175, .100], [mix(A[0], N2[0], .55), mix(A[1], N2[1], .55), z, .150, .085], [N2[0] - .015, N2[1], z, .096, .068], [mix(N2[0], K2[0], .55), mix(N2[1], K2[1], .55), z, .062, .048], [K2[0], K2[1], z, .043, .038], [mix(K2[0], px, .6), mix(K2[1], .05 + fy, .6), z, .039, .038], [px + .01, .055 + fy, z, .043, .046], [px + .07, .040 + fy * .9, z, .040, .052], [px + .12, .032 + fy * .85, z, .004, .004]], 4, 1, place, 1, side * g.dir > 0 ? 1 : 0) }
-  }
-  const flick = (a, b, k, where = place) => { a = where(a); b = where(b); ink.push(a[0], a[1], a[2] - .06, b[0], b[1], b[2] - .06, 90 + k, 0) };
-  for (const side of [-1, 1]) for (const [i, x0, z] of [[side < 0 ? 1 : 3, .575, side * .115], [side < 0 ? 0 : 2, -.50, side * .125]]) { const [fx, fy] = foot(i), x = x0 + fx; for (const k of [.062, .088]) flick([x + k, .062 + fy * .85, z], [x + k + .012, .018 + fy * .82, z], k * 99) }
-  const w = Math.sin(t * .9) * .08 + sway * 3, tip = Math.sin(t * 1.45 + 1) * .10 + (g.speed < .05 ? Math.sin(t * 3.1) * .07 : 0);
-  tube([[-.74, y(.70), 0, .05, .045], [-.86, y(.66), w * .1, .048, .045], [-1.00, y(.50), w * .4, .042, .040], [-1.12, y(.33), w * .8, .038, .036], [-1.28, y(.235), w * 1.3, .036, .034], [-1.46, y(.25) + tip * .3, w * 1.9, .035, .033], [-1.60, y(.33) + tip, w * 2.2, .030, .028], [-1.65, y(.37) + tip * 1.2, w * 2.3, .003, .003]], 4, 2, place);
-  // head: its own frame, so it can turn to look at you
-  const ty = -turn * 1.5 * g.dir, hc = Math.cos(ty), hs = Math.sin(ty), nod = -.13 + .10 * turn, nc = Math.cos(nod), ns = Math.sin(nod);
-  const hp = p => { const x = p[0] * nc - p[1] * ns, yy = p[0] * ns + p[1] * nc; return [hx + x * hc - p[2] * hs, hy + yy, hz + x * hs + p[2] * hc] };
-  const placeH = (p, n) => { if (!n) return place(hp(p)); const x = p[0] * nc - p[1] * ns, yy = p[0] * ns + p[1] * nc; return place([x * hc - p[2] * hs, yy, x * hs + p[2] * hc], true) };
-  tube([[-.15, .0, 0, .05, .05], [-.10, .008, 0, .145, .145], [-.02, .012, 0, .166, .192], [.06, .004, 0, .156, .184], [.120, -.014, 0, .128, .144], [.165, -.036, 0, .098, .108], [.210, -.046, 0, .084, .096], [.246, -.050, 0, .070, .080], [.266, -.048, 0, .042, .050], [.272, -.046, 0, .004, .004]], 6, 3, placeH, 1);
-  for (const q of [-1, 1]) tube([[-.045, .10, q * .098, .034, .046], [-.050, .140, q * .116, .036, .054], [-.056, .172, q * .126, .029, .046], [-.060, .192, q * .130, .015, .026], [-.061, .197, q * .131, .001, .002]], 3, 4, placeH, 1);
-  for (const q of [-1, 1]) for (const k of [0, 1, 2]) flick([.215, -.062 - k * .014, q * .088], [.15 + k * .01, -.03 - k * .055, q * .27], k + q * 5, placeH);
-  g.eyes = [-1, 1].map(q => ({ p: placeH([.150, .030, q * .104]), n: placeH(unit([.80, .2, q * .56]), true) })); g.nose = placeH([.268, -.04, 0]); g.head = placeH([0, .17, 0]);
-  nv = verts.length / 10; gl.bindBuffer(gl.ARRAY_BUFFER, meshBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER, inkBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ink), gl.DYNAMIC_DRAW);
-}
-function prowl(dt) {
-  const g = tiger, half = W / 2 / f * g.z, edge = half + 1.9, rest = g.dir * Math.min(g.dir * g.stopAt, half - 1.85);   // stop with its face in view
-  if (!g.here) { g.wait -= dt; g.speed = 0; if (g.wait < 0) { g.here = true; g.dir *= -1; g.z = 9.8 + rnd() * 2.8; g.x = -g.dir * edge; g.stopAt = W < H ? 0 : g.dir * half * (.4 * rnd() - .1); g.held = 0 } return }
-  const near = g.held === 0 && Math.abs(g.x - rest) < .16 || g.held > 0 && g.held < 7.5;
-  if (near) g.held += dt; const want = near ? 0 : .52; g.speed += (want - g.speed) * Math.min(1, dt * 1.7); if (g.speed < .012 && near) g.speed = 0;
-  g.x += g.dir * g.speed * dt; g.step = (g.step + g.speed * dt / (STRIDE * 1.06)) % 1;
-  const face = g.held > 1.3 && g.held < 6.2 ? 1 : 0; g.look += (face - g.look) * Math.min(1, dt * 2.1); g.crouch += ((near ? .8 : .15) - g.crouch) * Math.min(1, dt * 1.6);
-  if (g.x * g.dir > edge) { g.here = false; g.wait = 2.5 }
-}
-
-
-/* ---- birds and eyes */
-const signs = list => { if (!list.length) return; use(glyph); gl.bindVertexArray(gVao); gl.bindBuffer(gl.ARRAY_BUFFER, gBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list.flat()), gl.DYNAMIC_DRAW); gl.uniform1i(glyph.u.heads, 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length) };
-const code = c => c.charCodeAt(0) - 33;
-function birds(t) { const out = [], z = 52, span = W / f * z; for (let i = 0; i < 11; i++) { const k = i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) : 0, x = ((t * .8 + span * .90 - Math.abs(k) * span * .032 - (k < 0 ? .3 : 0)) % (span * 1.6)) - span * .8, y = cam[1] + H / f * z * ((W < H ? .15 : .20) + k * .013 + Math.sin(t * .4 + i * 2.1) * .004), flap = .3 + .7 * Math.abs(Math.sin(t * 2.6 + i * 1.7)); out.push([x, y, z, W < H ? .75 : 1.15, 1, 0, flap, code('v'), ...C.pen, 1]) } return out }
-
-/* ---- drawing */
-const C = Object.fromEntries(Object.entries(tint).map(([k, v]) => [k, rgb(v)]));
-function use(p) { gl.useProgram(p.p); const u = p.u; gl.uniform2f(u.size, W, H); gl.uniform1f(u.f, f); gl.uniform1f(u.horizon, horizon); gl.uniform1f(u.time, S.t); gl.uniform1f(u.boil, Math.floor(S.t * 6) % 5); gl.uniform3f(u.cam, ...cam); for (const k in C) if (u[k]) gl.uniform3f(u[k], ...C[k]) }
-function field(first, n) { if (n <= 0) return; use(grass); const u = grass.u; gl.uniform1f(u.plucked, S.plucked < 0 ? -1 : S.plucked - first); gl.uniform1f(u.hot, S.hot < 0 ? -1 : S.hot - first); gl.uniform4f(u.hand, ...S.hand, 0); gl.uniform4f(u.cat, tiger.x + tiger.dir * .3, tiger.z, tiger.dir * clamp(tiger.speed * 2.2), tiger.here ? 1 : 0); gl.uniform1i(u.lines, 0); gl.uniform1i(u.heads, 1); gl.bindVertexArray(vao); point(first); gl.drawArraysInstanced(gl.TRIANGLES, 0, strip.length / 3, n) }
-function draw() {
-  gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); [lines, heads].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t) });
-  use(sheet); gl.uniform3f(sheet.u.sun, ...sun); gl.bindVertexArray(gVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); signs(birds(S.t));
-  // the horizon: a few loose strokes with gaps
-  { const z = 48, half = W / 2 / f * z, y = cam[1], l = []; for (let i = 0; i < 90; i++) { const a = (i / 90 * 2 - 1) * half, b = a + half / 45; if (hash(i * 3.3) < .16) continue; l.push(a, y + (hash(i) - .5) * .05, z, b, y + (hash(i + 1) - .5) * .05, z, 77, 1); for (let j = 0; j < 3; j++) if (hash(i * 7.7 + j) < .5) { const x = mix(a, b, hash(i + j * 5.1)); l.push(x, y, z, x + (hash(i * j + 2.) - .4) * .3, y + .18 + .5 * hash(i * 2.9 + j), z, 78 + j, 0) } }
-    use(nib); gl.uniform1f(nib.u.pass, 0); gl.bindVertexArray(inkVao); gl.bindBuffer(gl.ARRAY_BUFFER, inkBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(l), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, l.length / 8) }
-  let cut = 0; while (cut < count && order[cut][1] > tiger.z) cut++;
-  if (!S.bare) field(0, cut);
-  if (tiger.here) { shape(S.t); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); use(skin); gl.uniform1i(skin.u.heads, 1); gl.uniform1f(skin.u.facing, tiger.dir); gl.bindVertexArray(meshVao); gl.drawArrays(gl.TRIANGLES, 0, nv);
-    gl.enable(gl.BLEND); gl.depthMask(false); use(nib); gl.bindVertexArray(inkVao); for (const p of [1, 0]) { gl.uniform1f(nib.u.pass, p); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, ink.length / 8) } gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
-    signs(tiger.eyes.filter(e => e.n[2] < -.2).map(e => [...e.p, .078, 1, 0, 1, code('o'), ...C.gold, clamp(-e.n[2] * 2.4)])) }
-  if (!S.bare) field(cut, count - cut);
-}
-function tick(dt) { S.t += dt; prowl(dt); cam[0] += (S.aim[0] * .16 - cam[0]) * Math.min(1, dt * 2.2); S.hand[2] *= Math.exp(-dt * 2.4) }
-function resize() { sizeOf(); place(); plant(); S.plucked = S.hot = -1 }
-
-/* ---- measuring and picking, in css pixels */
-const project = (x, y, z) => { const d = z - cam[2]; return [(W / 2 + f * (x - cam[0]) / d) / dpr, (H - horizon - f * (y - cam[1]) / d) / dpr] };
-const bendOf = (a, t) => { const g = windAt(a[0], a[1], t), h0 = a[0] - S.hand[0], h1 = (a[1] - S.hand[1]) * .5; return clamp(a[3] * 1.6 + .06 + .85 * g * (.7 + .6 * a[6]) + S.hand[2] * Math.exp(-(h0 * h0 + h1 * h1) * 2.2), -1.5, 1.5) || .01 };
-function pose(i) { const a = order[i], b = bendOf(a, S.t), at = s => project(a[0] + a[2] * (1 - Math.cos(b * s)) / b, a[2] * Math.sin(b * s) / b, a[1]), k = f / (a[1] - cam[2]) / dpr; return { i, letter: letters[a[4]], z: a[1], root: at(0), mid: at(.5), tip: at(1), len: a[2] * k, char: a[2] / lineOf(letters[a[4]]).length * k, head: a[7] * k, bend: b } }
-function pick(x, y, far = 46) { let best = null, score = far; for (let i = count - 1; i >= 0; i--) { const p = pose(i); let d = 1e9; const seg = (P, Q) => { const vx = Q[0] - P[0], vy = Q[1] - P[1], t = clamp(((x - P[0]) * vx + (y - P[1]) * vy) / (vx * vx + vy * vy)); d = Math.min(d, Math.hypot(x - P[0] - vx * t, y - P[1] - vy * t)) }; seg(p.root, p.mid); seg(p.mid, p.tip); if (p.head) d = Math.min(d, Math.max(0, Math.hypot(x - p.tip[0], y - p.tip[1] + p.head * .4) - p.head * .4)); if (!order[i][5]) d += 5; if (d < score) { score = d; best = p } } return best }
-function stroke(x, y, dx) { const py = y * dpr - (H - horizon), z = clamp(f * (cam[1] - .4) / Math.max(py, 1), 4, 40); S.hand[0] = cam[0] + (x * dpr - W / 2) * z / f; S.hand[1] = z; S.hand[2] = clamp(S.hand[2] + dx * .02, -1.3, 1.3) }
-sizeOf(); place(); plant();
-return { S, C, tiger, tick, draw, resize, pick, pose, stroke, windAt, gl, get count() { return count }, get order() { return order } };
-}
+/* The top of the page: three places, each one letter standing in a landscape typed in the font.
+   Y is the ghost forest at Brownsville, T the canopy crane at San Lorenzo, i the lighthouse at Woods Hole.
+   Everything sits on one character grid: a cell is one wide and two tall. Time is counted in ticks of 260 ms. Water and
+   instruments move once a tick; animals and machinery glide between them. */
+const INK='#15110d',CREAM='#fff1d6',ORANGE='#ff6a13',YELLOW='#ffc21a',BLUE='#2036e6',PINK='#ffa6cf',GREEN='#00583f',RED='#de2a14';
+const h1=n=>{n=Math.sin(n*91.7+3.1)*43758.5453;return n-Math.floor(n)};
+const FONT='"Field Mono"',ROWS=22.5;
+function makeWorld(root){const cv=root.querySelector('canvas'),c=cv.getContext('2d');let u,cols,rows,W,H,dpr,cut={},make,hits=[];
+  const fit=()=>{cut={};dpr=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=root.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const n=W>H?Math.max(72,Math.ceil(ROWS*2*W/H)):30;u=Math.ceil(W*dpr/n);cols=n;rows=Math.ceil(H*dpr/(2*u))};
+  const put=(ch,x,y,ink,w=500,s=1,dy=0)=>{c.fillStyle=ink;c.font=`${w} ${s*u/.61}px ${FONT}`;c.fillText(ch,x*u,(y*2+s*1.92/1.22*1)*u+dy)};           // top left cell x,y; s cells wide
+  const api={get cols(){return cols},get rows(){return rows},get wide(){return cols>40},
+    sky:f=>{for(let y=0;y<rows;y++){const[a,b,k]=f(y);c.fillStyle=a;c.fillRect(0,y*2*u,W*dpr+u,2*u);const s=' ░▒▓'[k]||' ';if(k)for(let x=0;x<=cols;x++)put(s,x,y,b)}},
+    put,
+    /* a letter standing on a given row, centred on a column */
+    letter:(ch,x,foot,s,ink,w=700)=>{if(ch===make.letter&&s>5)hits.push([x-s*.46,foot-s*.64,x+s*.46,foot]);c.fillStyle=ink;c.font=`${w} ${s*u/.61}px ${FONT}`;c.fillText(ch,(x-s/2)*u,foot*2*u)},
+    text:(t,x,y,s,ink,w=500,it)=>{c.fillStyle=ink;c.font=`${it?'italic ':''}${w} ${s*u/.61}px ${FONT}`;c.fillText(t,x*u,y*2*u)},
+    rect:(x,y,w,h,ink)=>{c.fillStyle=ink;c.fillRect(Math.round(x*u),Math.round(y*2*u),Math.round(w*u),Math.round(h*2*u))},
+    get ctx(){return c},get u(){return u},get w(){return W*dpr/u},
+    /* open water: one ~ here and there, bigger as it comes nearer */
+    sea:(y0,t,y1=rows+1)=>{for(let d=0,y=y0+.95;y<y1;d++,y+=1.15+.05*d){const z=1.35+.13*Math.min(d,7),gap=11+3*h1(d*2.3),n=Math.ceil(cols/gap)+2,W=n*gap;for(let i=0;i<n;i++){const x=(((i+h1(d*5.7+i*.9)*.55)*gap+(d%2?1:-1)*Math.floor(t/2)*.25)%W+W)%W-gap/2;api.letter('~',x,y,z,h1(i*3.1+d*7.7)>.72?CREAM:'#72a2ff')}}},
+    /* ground is typed: every shape is worked out once per window size as rows of █ ▀ ▄, then set as text.
+       a layer is [ink, shape, character?]; a shape is either a test of (column, half row) or something that draws */
+    blocks:(key,layers)=>{if(!cut[key]){const k=6,o=document.createElement('canvas');o.width=(cols+1)*k;o.height=(rows+1)*2*k;const q=o.getContext('2d',{willReadFrequently:true});cut[key]=layers.map(([,f,ch])=>{let on=f;if(f.length===1){q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,o.width,o.height);q.scale(k,k);q.save();f(q);q.restore();const d=q.getImageData(0,0,o.width,o.height).data;on=(x,y)=>d[((y*2*k+3)*o.width+x*k+3)*4+3]>127}
+      const out=[];for(let y=0;y<=rows;y++){let str='',from=-1;for(let x=0;x<=cols;x++){const v=(on(x,y)?1:0)+(on(x,y+.5)?2:0),c=ch?(v===3?ch:' '):' ▀▄█'[v];if(c!==' '&&from<0)from=x;if(from>=0)str+=c}str=str.trimEnd();if(str)out.push([from,y,str])}return out})}
+      layers.forEach(([ink,,ch],i)=>cut[key][i].forEach(([x,y,str])=>{put(str,x,y,ink);if(!ch)put(str,x,y,ink)}))},
+    /* a small readout; returns a function that types into it */
+    panel:(x,y,W,H,b,ink)=>{const say=(q,r,s,k,w=500,it)=>[...s].forEach((ch,i)=>{if(ch!==' ')it?api.text(ch,x+q+i,y+r+.76,1,k,w,true):put(ch,x+q+i,y+r,k,w)});api.rect(x,y+.25,W+2,H-.5,INK);for(let r=0;r<H;r++)say(0,r,r===0?b[0]+b[1].repeat(W)+b[2]:r===H-1?b[4]+b[1].repeat(W)+b[5]:b[3]+' '.repeat(W)+b[3],ink);return say},
+    get titleAt(){const w=W*dpr/u,s=Math.min(Math.floor(cols/10),w/10);return[(w-s*10)/2,s]},
+    title:ink=>{const w=W*dpr/u,s=Math.min(Math.floor(cols/10),w/10),x=(w-s*10)/2;api.letterRow('Field Mono',x,s,ink)},letterRow:(t,x,s,ink)=>{[...t].forEach((ch,i)=>{c.fillStyle=ink;c.font=`500 ${s*u/.61}px ${FONT}`;c.fillText(ch,(x+i*s)*u,(s*.72*2)*u)})}};
+  fit();return{fit,show:m=>{make=m},draw:t=>{hits=[];make(api,t)},
+    /* is this point, in page pixels from the canvas's corner, on the big letter? */
+    over:(px,py)=>{const x=px*dpr/u,y=py*dpr/u/2;return hits.some(([a,b,d,e])=>x>a&&x<d&&y>b&&y<e)}}}
+const WORLDS={};
+const MOSS='#1f8a5b',SILVER='#dcdfe3',STRAW='#ffdf8a';
+/* Y: the ghost forest at Brownsville, from the pines looking out over the marsh to the water. Every letter stands flat and
+   faces us; the bands of the marsh run off at a slant, half a cell down for every four across */
+const LIME='#b9cf3a',TAN='#c9772b';
+WORLDS.Y=(g,t)=>{const{cols:C,rows:R,wide:B}=g,top=.72*Math.floor(C/10),Hy=B?Math.max(9.5,top+4):13.7,far=x=>Math.max(Hy,(B?9.5:14.1)+(B?.125:.25)*x),k=B?.125:.25,E=B?[11.5,13,16.5,18.5]:[17,18.6,23,25.6],line=(e,x)=>e+k*x;
+  const hz=Math.floor(Hy);g.sky(y=>[PINK,'#ff8a5c',y>hz?0:Math.max(0,y-hz+3)]);const sx=B?C*.56:21;
+  g.letter('.',sx,Hy+(B?1.5:1.3),B?24:17,RED);
+  g.rect(0,Hy,C+1,R,BLUE);
+  g.sea(Hy,t);
+  /* the sun on the water */
+  for(let d=0;d<(B?6:7);d++){const n=Math.max(1,4-(d>>1)),z=1.7,y=Hy+.95+d*.95;for(let i=0;i<n;i++)if((d*3+i*5+Math.floor(t/3))%5)g.letter('~',sx+(i-(n-1)/2)*2.3+(d%2?.6:-.3),y,z,RED)}
+  const inks=[LIME,'#8a4513',TAN,MOSS];
+  g.blocks('marsh',E.map((e,i)=>[inks[i],(q,y)=>y>=Math.round((i?line(e,q+.5):far(q+.5))*2)/2]));
+  const all=[],row=(e,x0,step,f)=>{for(let i=0;i<30;i++){const x=x0+i*step,y=line(e,x);if(x<C+5&&y<R+6)all.push([y,()=>f(x,y,i)])}};
+  /* cordgrass, running out to the horizon */
+  for(let i=0;i<40;i++){const x=.8+i*(B?2.9:2.7),y=far(x)+(B?1:1);if(x<C+2&&y<R&&y<line(E[1],x)-.7)g.letter('w',x,y,B?1.9:1.7,GREEN)}
+  row(B?12.9:18.4,1.4,B?3.6:3.6,(x,y)=>g.letter('w',x,y,B?3.2:3,GREEN));
+  /* the dead trees are all the same letter, but no two the same size or weight, and the italics are the ones leaning */
+  (B?[[4,15.9,11,700],[13.5,14.4,6,500],[20.5,15.9,8.6,600,1],[33,15.5,12,700],[42.3,14.3,5.6,400],[49,15.6,8.2,600],[60.5,14.9,10.4,700,1],[69,14.3,6.4,500]]:[[4,21.6,11,700],[12.5,19.8,5.6,500],[18,21.8,8,600,1],[26.5,20.4,10,700]]).forEach(([X,e,s,w,it])=>{const x=B?X*C/72:X,y=line(e,x);all.push([y,()=>g.text('Y',x-s/2,y,s,SILVER,w,it)])});
+  row(B?18.1:25.2,B?1:.6,B?3.4:3.4,(x,y,i)=>g.letter('lflfl'[i%5],x+((Math.floor(t/3)+i)%5?0:.25),y,B?4.4:4.4,STRAW,600));
+  row(B?21.9:29.6,B?4:3.5,B?8.5:8,(x,y)=>g.letter('A',x,y,B?7.4:7.6,GREEN));
+  all.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());
+  /* geese a long way off: one skein, small against the sky, a quarter of a cell at a time */
+  const mid=B?(top+Hy)/2+.1:Hy-1.15,z=B?2:1.6,lead=(t/8+C*(B?.36:.5))%(C+24);
+  for(let i=0;i<7;i++){const a=Math.ceil(i/2),d=i%2?1:-1;g.letter('v',lead-a*(B?2.3:1.9)-(d>0?.5:0),mid+.434*z/2+d*(.22+a*(B?.34:.24)),z,INK)}
+  /* the readout: how salty the ground is, what that does to a root, and the tide in line characters */
+  const W=B?22:26,n=B?4:3,H=5+n,px=B?Math.floor(g.w)-W-3:1,py=B?Math.floor(top)+1.2:3.3,K='#8fd3a8',say=g.panel(px,py,W,H,'╭─╮│╰╯',K),T=Math.floor(t),tide=v=>.62*Math.sin(v*.05)+.07*Math.sin(v*.1+1),h=tide(T),S=23.4+2.1*h;
+  say(2,1,'†',RED,700);say(4,1,'Pinus taeda',CREAM,500,1);say(2,2,S.toFixed(1)+'‰',PINK,700);say(W-10,2,'Ψ −'+(S*.0688).toFixed(1)+' MPa',YELLOW,700);
+  say(0,3,'├'+'─'.repeat(W)+'┤',K);g.rect(px+2,py+3.1,6,.8,INK);say(2,3,' tide',K);const lab=(h<0?'−':'+')+Math.abs(h).toFixed(2)+'m '+(tide(T+1)>h?'↑':'↓');g.rect(px+W-lab.length-1,py+3.1,lab.length+1,.8,INK);say(W-lab.length,3,lab,CREAM,700);
+  const lev=i=>Math.round((1-(tide(T-(W-3-i)*5)+.72)/1.44)*(n-1)),ink='#72a2ff';
+  for(let i=0;i<W-2;i++){const a=lev(i-1),b=lev(i),q=2+i;if(i===W-3)say(q,4+a,'●',CREAM,700);else if(a===b)say(q,4+b,'─',ink,700);else{say(q,4+a,b>a?'╮':'╯',ink,700);say(q,4+b,b>a?'╰':'╭',ink,700);for(let r=Math.min(a,b)+1;r<Math.max(a,b);r++)say(q,4+r,'│',ink,700)}}
+  g.title(INK)};
+Object.assign(WORLDS.Y,{letter:'Y',sky:PINK,says:'A ghost forest. Dead trees made of the letter Y stand in a salt marsh between pines and blue water, with a readout of the salt and the tide.'});
+/* a leaf from each tree, in half blocks. g: blade, v: veins */
+const LEAF=[[{g:MOSS,v:LIME},['..ggggg..','.gggvggg.','gvggvggvg','ggvgvgvgg','gggvvvggg','.gvgvgvg.','..gvvvg..','...gvg...','....v....','....v....']],
+  [{g:MOSS,v:LIME},['....g....','....g....','...gvg...','..ggvgg..','..ggvgg..','..ggvgg..','..ggvgg..','...gvg...','....v....','....v....']],
+  [{g:MOSS,v:LIME},['....g....','...ggg...','.gg.v.gg.','..ggvgg..','....v....','ggg.v.ggg','.gggvggg.','....v....','.ggvvvgg.','....v....']],
+  [{g:TAN,v:STRAW},['....g....','...gvg...','..ggvgg..','..vgvgv..','..gvvvg..','..vgvgv..','..gvvvg..','..ggvgg..','...gvg...','....v....']]];
+/* how much leaf there is at each height in the canopy (per metre), and how much hangs overhead at height h */
+const lad=h=>.42*Math.exp(-(((h-24)/5.5)**2))+.12*Math.exp(-(((h-7)/4)**2)),above=h=>{let L=0;for(let z=Math.max(0,h)+.5;z<45;z++)L+=lad(z);return L};
+/* what a leaf is doing with that much forest above it. Light falls off as Beer's law, photosynthesis follows a light curve
+   whose ceiling drops in the shade, and the stomata open in step with it (Medlyn's model). top: the species' ceiling in sun */
+const leaf=(L,sun,top)=>{const Q=1750*sun*Math.exp(-.62*L);top*=Math.exp(-.24*L);const q=.8,f=.055*Q,s=f+top,G=(s-Math.sqrt(s*s-4*q*f*top))/(2*q),A=Math.max(.05,G-.06*top),D=1.9-.18*L;return{A,gsw:.015+1.6*(1+3.4/Math.sqrt(D))*A/400,Q}};
+/* the round: four trees measured from this crane. out: how far along the arm; h: metres above the ground; top: ceiling in sun */
+const ROUND=[['Terminalia amazonia',.86,28,16],['Guatteria dumetorum',.45,13,12],['Tapirira guianensis',.89,20,14],['Vochysia ferruginea',.62,24,18]],STAY=40,LEG=12,LAP=STAY+3*LEG,TOP=38;
+const ride=T=>{const i=Math.floor(T/LAP),u=T-i*LAP,a=ROUND[i],b=ROUND[(i+1)%ROUND.length],m=v=>Math.max(0,Math.min(1,v)),up=m((u-STAY)/LEG),go=m((u-STAY-LEG)/LEG),dn=m((u-STAY-2*LEG)/LEG),h=dn?TOP+(b[2]-TOP)*dn:a[2]+(TOP-a[2])*up;
+  const at=go>.5?b:a,L=above(h),now=leaf(L,.97+.06*h1(Math.floor(T/3)*1.37),at[3]),end=leaf(above(a[2]),1,a[3]);
+  /* the chamber shuts on a leaf, the readings climb and settle, and it opens again to leave */
+  const p=u-3,A=u<STAY?(p<0?0:now.A*(1-Math.exp(-p/5))):end.A*Math.exp(-(u-STAY)/1.6),gsw=u<STAY?(p<0?0:now.gsw*(.55+.45*(1-Math.exp(-p/9)))*(1-Math.exp(-p/1.5))):end.gsw*Math.exp(-(u-STAY)/2);
+  return{name:at[0],out:a[1]+(b[1]-a[1])*go,h,A,gsw,Q:now.Q,Ci:gsw>.02?400-1.6*A/gsw:400,shut:u<STAY&&p>=0}};
+/* the instrument, all of it typed: double and single frames, joints where they meet, block-character bars, braille traces */
+const PANEL='#15110d';
+const meter=(g,t,T,x,y,n,side)=>{const s=ride(T),W=26,S=side?9:0,H=12+n,leafy=side?LEAF[ROUND.findIndex(o=>o[0]===s.name)]:null,say=(q,r,str,ink,w=500)=>[...str].forEach((c,i)=>c!==' '&&g.put(c,x+q+i,y+r,ink,w)),LINE=ORANGE,bar=(l,m,r)=>l+m+r;
+  g.rect(x,y+.25,W+S+(side?3:2),H-.5,PANEL);
+  const end=side?'│'+' '.repeat(S)+'║':'║',cut=side?'┤'+' '.repeat(S)+'║':'╢',cells=c=>[8,8,8].map(k=>'─'.repeat(k)).join(c);
+  for(let r=0;r<H;r++)say(0,r,r===0?'╔'+'═'.repeat(W)+(side?'╤'+'═'.repeat(S):'')+'╗':r===H-1?'╚'+'═'.repeat(W)+(side?'╧'+'═'.repeat(S):'')+'╝':r===2?'╟'+'─'.repeat(W)+cut:r===6?'╟'+cells('┬')+(side?'┼'+'─'.repeat(S)+'╢':cut):r===10?'╟'+cells('┴')+cut:r>6&&r<10?'║'+' '.repeat(8)+'│'+' '.repeat(8)+'│'+' '.repeat(8)+end:'║'+' '.repeat(W)+end,LINE);
+  say(2,1,s.shut?'●':'▸',s.shut?RED:CREAM);g.text(s.name,x+4,y+1.76,1,CREAM,500,true);if(!side)say(23.5,1,String(Math.round(s.h)).padStart(2)+'m',LIME);
+  g.text(s.A.toFixed(1).padStart(4),x+1,y+5.32,3,YELLOW,600);say(14,4,'A',YELLOW,700);say(14,5,'µmol m⁻² s⁻¹',YELLOW);
+  [['gsw',s.gsw.toFixed(2),PINK,s.gsw/.25],['Ci',s.Ci.toFixed(0),CREAM,s.Ci/450],['Q',s.Q.toFixed(0),YELLOW,s.Q/1800]].forEach(([a,b,k,f],i)=>{const v=Math.round(Math.min(1,f)*48);say(2+i*9,7,a,k);say(2+i*9,8,b.padStart(6),k,700);say(2+i*9,9,'░'.repeat(6),k);say(2+i*9,9,'█'.repeat(v>>3)+(' ▏▎▍▌▋▊▉'[v&7]),k)});
+  /* assimilation over the last twenty seconds or so, a braille dot for every other tick */
+  const w=W-4,past=Math.floor(t/2)*2-t,all=ROUND.length*LAP,trace=(f,ink,fill)=>{const cell=new Map();let last=null;for(let i=0;i<w*2;i++){const v=f(ride((((T+past-(w*2-1-i)*2)%all)+all)%all)),d=Math.round((1-Math.min(1,v))*(n*4-1)),a=last===null?d:last<d?last+1:last>d?last-1:d;for(let j=Math.min(a,d);j<=(fill?n*4-1:Math.max(a,d));j++){const key=(i>>1)+','+(j>>2);cell.set(key,(cell.get(key)||0)|[[1,8],[2,16],[4,32],[64,128]][j&3][i&1])}last=d}cell.forEach((b,key)=>{const[q,r]=key.split(',').map(Number);say(4+q,11+r,String.fromCharCode(0x2800+b),ink,700)})};
+  for(let r=0;r<n;r++)say(3,11+r,r===0||r===n-1?'┤':'│',LINE);say(1,11,'16',YELLOW);say(2,11+n-1,'0',YELLOW);
+  trace(r=>r.A/16,YELLOW,1);
+  if(side){for(let r=0;r<5;r++)for(let i=0;i<9;i++)[0,1].forEach(k=>{const v=leafy[1][r*2+k][i];if(v!=='.')say(W+2+i,1+r,'▀▄'[k],leafy[0][v])});const q=W+2,rows=H-8,me=Math.round((1-s.h/45)*rows-.5);for(let r=0;r<rows;r++){const v=Math.round(lad((1-(r+.5)/rows)*45)/.42*4*8),here=r===me;say(q,7+r,'█'.repeat(v>>3)+(v&7?' ▏▎▍▌▋▊▉'[v&7]:''),here?LIME:MOSS);if(here){say(q+4,7+r,'@',CREAM,700);say(q+5,7+r,String(Math.round(s.h)).padStart(2)+'m',LIME,700)}}}};
+/* T: the canopy crane at San Lorenzo. The arm holds still; the gondola, an @, runs along it and comes down behind some crowns and in front of others */
+WORLDS.T=(g,t)=>{const{cols:C,rows:R,wide:B}=g,n0=Math.floor(.72*Math.floor(C/10)),px=1,py=B?n0+1:3,n=B?Math.max(2,Math.min(6,Math.floor(R-py-13.4))):3;
+  const s=B?33:25,x=B?C-18.5:15,top=B?py+.6:18.8,foot=top+.574*s,jib=top+.075*s,arm=.39*s,T=(t+30)%(ROUND.length*LAP),r=ride(T),e=v=>v;
+  g.sky(()=>[ORANGE,ORANGE,0]);
+  /* a crown: a dome of half blocks, lit from the right in shade characters, on a trunk */
+  const edges=(X,y,w,h,q)=>{const d=(q+.5-X)/(w/2);return Math.abs(d)>=1?null:[Math.round((y-h*Math.sqrt(1-d*d))*2)/2,Math.round((y+.5*h*(1-d*d)*.5)*2)/2,d]};
+  const shade=(X,y,w,h,lit)=>{for(let q=Math.floor(X-w/2);q<X+w/2;q++){const e=edges(X,y,w,h,q);if(e)for(let v=Math.ceil(e[0]);v+1<=e[1];v++){const m=e[2]*.9-(v+.5-y)/h*.8;if(m>.5)g.put(m>.95?'▒':'░',q,v,lit)}}};
+  const F=B?18.2:26.5,X=q=>x+q,box=()=>{const gx=e(x-r.out*arm),z=B?5.8:5,gh=.574*z,y1=B?R+1.5:R-1.6,gy=e(Math.max(jib+.75+gh,jib+(47-r.h)/47*(y1-jib)));g.rect(gx-.8,jib-.12,1.6,.4,CREAM);g.rect(gx-.1,jib,.2,gy-jib-gh+.1,CREAM);g.letter('@',gx,gy,z,CREAM,700)};
+  const back=B?[[-15,-1.4,9,2.6],[-5.5,-2.3,8,2.6],[5,-1.6,9,2.4],[14,-2.4,8.5,2.8],[-25,-1.8,9,2.6],[-34,-1,9,2.4],[-44,-1.8,9,2.4],[-54,-1,9,2.4]]:[[-12,-1.2,8,2.2],[-3,-1.8,7,2.2],[6,-1.2,8,2.2],[14,-2,7,2.4]];
+  const near=B?[[-12,2,8,2.9]]:[[-10,2,7.2,3.1]];
+  const mid=B?[[-5,1.6,7.5,2.5],[7.5,1.2,8.5,2.5],[15.5,.8,8,2.4],[-21,1.2,9,2.6],[-32,1.2,9,2.6]]:[[-4.2,1.6,6.5,2.3],[6.5,1.5,7,2.2],[14,1.1,8,2.5]];
+  const front=B?[[-6.6,3.9,9.4,2.4],[0,4.1,11,2.4],[10,3.7,9,2.2],[19,3.6,9.5,2.6],[-15.5,3.7,9,2.2],[-24.5,3.9,9,2.2]]:[[-8.4,4.2,7.4,2.2],[0,4.5,10,2.3],[8.8,4.2,8,2.2],[-16,4.4,7,2],[16.5,4.4,7,2.2]];
+  const lay=(l,ink,lit,floor)=>{const under=Math.round((F+floor)*2)/2;g.blocks(ink+floor,[[ink,(x,v)=>v>=under||l.some(([q,y,w,h])=>{const e=edges(X(q),F+y,w,h,x);return e&&v>=e[0]&&v<e[1]||v>=F+y&&Math.abs(x+.5-X(q))<.75})]]);l.forEach(([q,y,w,h])=>shade(X(q),F+y,w,h,lit))};
+  g.letter('.',B?C-4:26,B?F-2.6:F-2.4,B?17:12,YELLOW);
+  /* parrots go over in pairs, side by side, faster than anything else in the sky */
+  const pz=B?2:1.7,py0=B?jib+2.6:jib+2,W=C+34;[[0,0],[2.1,.35],[17,-.7],[19,-.35]].forEach(([q,y])=>g.letter('v',(((B?C-4:27)+q-t*.26*C/16)%W+W)%W-6,py0+y,pz,INK));
+  lay(back,MOSS,LIME,-.5);
+  lay(mid,GREEN,MOSS,2.5);g.letter('T',x,foot,s,RED,600);box();lay(near,GREEN,MOSS,4);lay(front,'#003d2c',MOSS,5);
+  meter(g,Math.floor(t),Math.floor(T),px,py,n,B);g.title(INK)};
+Object.assign(WORLDS.T,{letter:'T',sky:ORANGE,says:'A canopy crane made of the letter T over a rainforest. Its gondola is an at sign, and a screen shows what a leaf is doing.'});
+/* i: Nobska Light, Woods Hole. A white tower flashing every six seconds; the dot of the i is the lamp */
+const NIGHT='#1c1a52';
+const HUT=[[0,2.1],[3,2.2],[4.5,1.7],[9.5,1.8],[13.4,.9],[15,.9],[19.7,.65],[23.5,0]],SKERRY=[[0,1.1],[3.3,1],[5.5,.6],[11,.3],[12,0]];
+const along=(l,x)=>{for(let i=1;i<l.length;i++)if(x<l[i][0]){const[a,b]=l[i-1],[p,q]=l[i];return b+(q-b)*(x-a)/(p-a)}return 0};
+const CLIFF='M-800 520L-720 370L-628 328L-439 286L-414 229L-350 222L-310 176L-244 173L-226 122L-173 114L-151 60L-125 48L-117 13L-95 0H120L150 27L202 38L221 66L288 45L305 41L357 7L420 -2L448 -35L480 -32L498 -75L3500 -200V1600H-3500Z',
+  LIT='M-439 286L-414 229L-350 222L-310 176L-244 173L-226 122L-173 114L-151 60L-125 48L-117 13L-95 0H-22L-76 32L-103 95L-136 108L-184 171L-210 194L-258 194L-283 222L-317 231L-345 262Z M-127 170L-91 118L-59 100L-24 60L-40 120L-80 165Z M151 28L206 36L223 66L288 45L304 41L357 7L420 -2L448 -35L480 -32L498 -75L1500 -200L1500 -130L525 -50L483 -7L438 15L367 25L323 63L246 82Z';
+WORLDS.i=(g,t)=>{const{cols:C,rows:R,wide:B,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1a'],n0=.72*Math.floor(C/10),sec=t*.26,edge=Math.round((B?R-7.2:R*.76)*2)/2,foot=edge-.6,X=B?g.w-31:20.5,s=B?(foot-n0-1.7)/.622:14.5,em=s/.61,Lx=X+.002*em,Ly=foot-.692*em/2,w=Math.PI/3;
+  g.sky(()=>[sky,sky,0]);
+  /* stars, a few of them blinking */
+  for(let i=0;i<(B?58:40);i++){const x=Math.floor(h1(i*3.1)*C),y=Math.floor(n0+1.2+h1(i*7.7)*(edge-n0-3));if((i*5+Math.floor(t/5))%11&&!(Math.abs(x+.5-X)<s*.62&&y>Ly-3))g.put(i%5?'·':'+',x,y,i%5?'#a9b2ff':CREAM)}
+  /* the beam */
+  const P=(x,y)=>[x*u,y*2*u],poly=(ink,...p)=>{c.fillStyle=ink;c.beginPath();p.forEach(q=>c.lineTo(...P(...q)));c.fill()},sw=Math.sin(sec*w),up=B?1.1+1.5*(sw+1)/2:2+1*(sw+1)/2,dn=B?3.6+2.1*(sw+1)/2:2.4+1.2*(sw+1)/2;
+  poly('#fff4c7',[Lx,Ly-.021*em],[-1,Math.max(n0+.7,Ly-up)],[-1,Math.min(edge+.4,Ly+dn)],[Lx,Ly+.021*em]);
+  const f=Math.max(0,Math.cos(sec*w))**9,glow=.25+.75*(.5+.5*Math.cos(sec*w));
+  for(let i=-2;i<=2;i++){const a=i*.465;c.save();c.globalAlpha=glow;c.translate((Lx+Math.cos(a)*.155*em)*u,(Ly*2+Math.sin(a)*.155*em)*u);c.rotate(a);c.fillStyle='#fff4c7';c.font=`700 ${.1*em*u}px ${FONT}`;c.fillText('-',-.0305*em*u,.031*em*u);c.restore()}
+  /* gulls: loose, level, no two the same distance off */
+  [[5,1.9,1.7],[9.5,1.5,2.1],[15,.7,2.6],[20.5,1.05,1.7],[24.5,1.3,1.3]].forEach(([x,y,z])=>{const k=B?1:.42,W=C+40*k;g.letter('v',((x*k+sec*C/19+6)%W+W)%W-6,Ly+(B?y:y*.8)+.3,z*(B?1:.8),rock)});
+  const kx=C/(B?72:60),hill=l=>(q,y)=>y<edge&&y>=edge-Math.round(along(l,(q+.5)/kx)*2)/2;g.blocks('shore',[[RED,hill(HUT)],[rock,hill(SKERRY)]]);
+  g.rect(0,edge,C+1,R,BLUE);g.sea(edge,t,R-(B?1.6:1.9));
+  /* a sail */
+  const bx=(B?C*.145:C*.2)+Math.sin(sec*.34)*.6,by=edge+(B?1.5:1.8)+Math.sin(sec*1.1)*.08,z=B?4.6:4.2;g.letter('4',bx,by,z,CREAM);g.text('▜████▛',bx-3,by+.9,1,RED,700);
+  /* the turbofish: clears the water, then goes back under where it lands */
+  const fz=B?5:3.4,fx=B?C*.235:C*.05,fw=B?10:11,fy=edge+(B?2.7:1.9),fh=B?3.7:4.4,q=((sec+1.15)%11)/2.1,k=q*1.24-.12,put=(ch,x,y,ink)=>{c.fillStyle=ink;c.fillText(ch,(x-.305*fz)*u,y*u)};
+  if(q<1.25){c.save();c.beginPath();c.rect(0,0,(C+1)*u,fy*2*u);c.clip();c.translate((fx+fw*k)*u,(fy-4*fh*k*(1-k))*2*u);c.rotate(Math.atan2(-8*fh*(1-2*k),fw)*.62);c.font=`700 ${fz*u}px ${FONT}`;[...'::<>'].forEach((ch,i)=>put(ch,[-.86,-.52,-.02,.5][i]*fz,.31*fz,i<2?'#72daef':YELLOW));c.restore()}
+  [0,1].forEach(i=>{const a=(k-i)*1.54;if(a>0&&a<1)for(const d of[-1,1]){c.globalAlpha=1-a;g.letter('~',fx+fw*i+d*(1+2.5*a),fy+.5,1.5,CREAM);c.globalAlpha=1}});
+  /* the rock, cut into half blocks like all our ground */
+  const m=em/430,at=o=>{o.translate(X,foot*2);o.scale(m,m)};g.blocks('light',[[rock,o=>{at(o);o.fill(new Path2D(CLIFF))}],[RED,o=>{at(o);o.translate(38,14);o.fill(new Path2D(LIT.split('Z M')[0]+'Z M'+LIT.split('Z M')[2]))},'░'],[RED,o=>{at(o);o.fill(new Path2D(LIT))}],[rock,o=>o.fillRect(0,(R-(B?1.6:1.9))*2,C*(B?.5:1),9)]]);
+  g.letter('i',X,foot+.12,s,CREAM);const dot=(x,y,e,wt,ink)=>{c.save();c.beginPath();c.rect((x-e)*u,(y*2-e)*u,2*e*u,(e-.585*e)*u);c.clip();c.fillStyle=ink;c.font=`${wt} ${e*u}px ${FONT}`;c.fillText('i',(x-.305*e)*u,y*2*u);c.restore()};
+  dot(X,foot,em,700,f>.67?'#fffbe6':YELLOW);
+  g.title(CREAM);const[tx,ts]=g.titleAt;dot(tx+ts*1.5,ts*.72,ts/.61,500,f>.67?YELLOW:RED);
+  /* the readout: chart notation, and the light itself in eighth blocks */
+  const W=23,px=B?Math.floor(g.w)-W-3:Math.floor((C-W-2)/2),py=B?Math.min(8,Math.floor(n0)+3):3.3,say=g.panel(px,py,W,7,'┏━┓┃┗┛','#8f9dff');
+  say(2,1,'●',f>.3?YELLOW:'#5a5890');say(4,1,'Nobska Point',CREAM);say(2,2,'41°30′57″N 70°39′18″W','#8f9dff');
+  const T=Math.floor(t);for(let i=0;i<W-2;i++){const v=Math.round((.06+.94*Math.max(0,Math.cos((T-(W-3-i))*.26*w))**5)*16);if(v>8)say(2+i,3,' ▁▂▃▄▅▆▇█'[v-8],YELLOW);say(2+i,4,' ▁▂▃▄▅▆▇█'[Math.min(8,v)],YELLOW)}
+  say(2,5,'Fl 6s  87ft  13M',CREAM,700)};
+Object.assign(WORLDS.i,{letter:'i',sky:NIGHT,says:'A lighthouse made of the letter i at night. Its dot is the lamp, gulls cross the beam, and a turbofish jumps from the water.'});

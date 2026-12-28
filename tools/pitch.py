@@ -1,8 +1,8 @@
 """Write build/field-mono/pitch.html, the page that sells Field Mono, from tools/pitch.html, tools/pitch_scene.js and
 the built web fonts.
 
-Everything it shows comes from the font itself. Each stalk in the field is the function that draws one letter, and the
-tiger's stripes are letters from the font. The programs are shown without their comments.
+Everything it shows comes from the font itself. The three landscapes at the top are typed on one character grid, and each
+letter below appears with the function that draws it. The programs are shown without their comments.
 
     PYTHONPATH=. uv run python tools/pitch.py
 """
@@ -64,17 +64,16 @@ glyphs = {}
 for ch in BASIC:
     line, dots = spine(ch)
     glyphs[ch] = dict(src=source(ch), d=path(F.contours(ch)), spine=line, dots=dots)
-for g in glyphs.values():  # the same program on one line: this is what grows in the field
-    g['line'] = re.sub(r'\s+', ' ', g['src']).strip()
 cmap = sorted(TTFont(os.path.join(OUT, 'variable', 'FieldMono[wght].ttf')).getBestCmap())
 size = [len(glyphs[c]['src'].split('\n')) - 1 for c in BASIC if c.isalpha()]
 print('lines per letter:', sorted(size), ' three or fewer:', sum(s <= 3 for s in size), 'of', len(size))
 data = dict(glyphs=glyphs, count=len(cmap))
 read = lambda name: open(os.path.join(ROOT, 'tools', name)).read()
 page = template = read('pitch.html')
-page = page.replace('/*FACES*/', faces()).replace('/*SCENE*/', read('pitch_scene.js')).replace('/*DATA*/', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
+scene = read('pitch_scene.js')
+page = page.replace('/*FACES*/', faces()).replace('/*SCENE*/', scene).replace('/*DATA*/', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
 have = set(map(chr, cmap))
-missing = {c for c in re.sub(r'<style>.*?</style>', '', template, flags=re.S) if c > '~'} - have
+missing = {c for c in re.sub(r'<style>.*?</style>', '', template, flags=re.S) + scene if c > '~'} - have
 if missing: sys.exit('not in the font: ' + ' '.join(sorted(missing)))
 open(os.path.join(OUT, 'pitch.html'), 'w').write(page)
 print('build/field-mono/pitch.html', len(page) // 1024, 'KB,', len(cmap), 'characters')
