@@ -213,8 +213,8 @@ def _j(g): _dotless_j(g); idot(g, 366)
 
 @glyph('l')
 def _l(g):
-    g.S(270, ASC).L(270, BF + FOLD).A(270 + FOLD, BF, 'v').L(505, BF)
-    g.bar(100, 270 + hv(g), ASC - HH)
+    g.S(284, ASC).L(284, BF + FOLD).A(284 + FOLD, BF, 'v').L(522, BF)
+    g.bar(92, 284 + hv(g), ASC - HH)
 
 @glyph('t')
 def _t(g):
@@ -763,7 +763,7 @@ MARKS = {0x300: _m_grave, 0x301: _m_acute, 0x302: _m_circ, 0x303: _m_tilde, 0x30
          0x307: _m_dot, 0x308: _m_dieresis, 0x30A: _m_ring, 0x30B: _m_dblacute, 0x30C: _m_caron,
          0x327: _m_cedilla, 0x328: _m_ogonek}
 BELOW = (0x326, 0x327, 0x328)
-TOPX = {'h': 200, 'l': 270, '\u0131': IX, '\ue006': 276, '\u0237': 366, 'J': 326, 'L': 190}       # where a mark sits, if not centred
+TOPX = {'h': 200, 'l': 284, '\u0131': IX, '\ue006': 276, '\u0237': 366, 'J': 326, 'L': 190}       # where a mark sits, if not centred
 CEDX = {'t': 372, 'l': 388, 'L': 330, 'r': 190}
 TICK = {'d': (566, (600, 760)), 't': (424, (620, 790)), 'l': (424, (590, 760)), 'L': (300, (540, 712))}
 OGOX = {'a': 470, '\ue001': 500, 'e': 400, 'A': 506, 'E': 440, 'u': 470, '\ue005': 500, 'U': 350}
@@ -773,7 +773,7 @@ ACCENTED = ('ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåç�
             'ďťľĽȘșȚțĢģĶķĻļŅņŖŗŤẀẁẂẃẄẅỲỳẼẽ')
 STRUCK = {'ø': ('o', _m_slash, 300, (-44, 564)), 'Ø': ('O', _m_slash, 300, (-40, 740)),      # base, mark, x, band
           'đ': ('d', _m_bar, 440, (612, 612)), 'Đ': ('D', _m_bar, 139, (CM, CM)), 'Ð': ('D', _m_bar, 139, (CM, CM)),
-          'ł': ('l', _m_lslash, 270, (300, 470)), 'Ł': ('L', _m_lslash, 150, (270, 440)),
+          'ł': ('l', _m_lslash, 284, (300, 470)), 'Ł': ('L', _m_lslash, 150, (270, 440)),
           'ħ': ('h', _m_bar, 160, (612, 612)), 'Ħ': ('H', lambda g, x, a, b: g.bar(20, 580, a), 300, (540, 540)),
           'ŧ': ('t', _m_bar, 260, (290, 290)), 'Ŧ': ('T', _m_bar, 300, (CM, CM))}
 SHIFT = {'ď': -40}     # d moves over to leave its caron room in the cell
