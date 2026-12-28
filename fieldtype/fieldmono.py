@@ -337,7 +337,7 @@ def _G(g):
     l, r, b, t = g.box(64 - spread(), -OV, 536 + spread(), CAP + OV)
     cx = (l + r) / 2
     y = 307 + hh(g)            # the bowl stops flush with the top of its bar
-    g.S(r, CM).A(cx, t, 'v').A(l, CM, 'h').A(cx, b, 'v').A(r, y, 'h').trim0(y=495)
+    g.S(r, CM).A(cx, t, 'v').A(l, CM, 'h').A(cx, b, 'v').A(r, 222, 'h').L(r, y).trim0(y=495)      # upright under the bar, like the U
     g.bar(306, r, 307)
 
 @glyph('H')
