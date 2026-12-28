@@ -94,22 +94,24 @@ def slope(g, x0, x1, dy, wt=1.0):
 
 # ---------------------------------------------------------------- lowercase
 
-def bowl(g, xs, xfar, deep=None, w=0.58):
-    """A bowl on a stem at xs. deep marks the end that branches deeper and thinner, so b and p are not mirrored d and q."""
-    xm, mid, h = xs + (xfar - xs) * 0.54, (T + B) / 2, T - B
-    r = {'deep': (0.37, 0.5), 'flat': (0.21, 0.72), None: (0.3, w)}
-    bt, wt_ = r['deep' if deep == 'top' else 'flat' if deep else None]
-    bb, wb = r['deep' if deep == 'bottom' else 'flat' if deep else None]
-    bt, bb, hx = bt * h, bb * h, (xm - xs) * 0.62
-    (g.S(xs, T - bt, w=wt_).C((xs, T - bt * 0.3), (xm - hx, T), (xm, T), w=1).A(xfar, mid, 'h').A(xm, B, 'v')
-      .C((xm - hx, B), (xs, B + bb * 0.3), (xs, B + bb), w=wb))
+def join(g, x, side, w=0.5):
+    """Where the thinned stroke of a bowl or shoulder leaves a stem at x, toward side (1 right, -1 left).
+
+    Its inner edge runs along the edge of the stem, so the curve flows out of it and only the outside has a notch.
+    It stands 0.4 clear of that edge: two edges on one line can make the union drop the hole."""
+    return x + side * ((1 - w) * hv(g) + 0.4)
 
 
-def arch(g, x0, x1, branch=350, drop=1.1):
+def bowl(g, xs, xfar, w=0.5):
+    """A bowl on a stem at xs: one closed loop, with every corner the same kind of turn."""
+    s, xm, mid, d = join(g, xs, 1 if xfar > xs else -1, w), xs + (xfar - xs) * 0.54, (T + B) / 2, (T - B) * 0.4
+    (g.S(s, T - d, w=w).A(xm, T, 'v', w=1).A(xfar, mid, 'h').A(xm, B, 'v').A(s, B + d, 'h', w=w).L(s, T - d).close())
+
+
+def arch(g, x0, x1, branch=330, drop=1.1, w=0.5):
     """A shoulder from the stem at x0 over to a leg at x1."""
-    xm = x0 + (x1 - x0) * 0.53
-    (g.S(x0, branch, w=0.55).C((x0, branch + 90), (xm - (xm - x0) * 0.6, T), (xm, T), w=1)
-      .A(x1, T - (x1 - xm) * drop, 'h').L(x1, 0))
+    s, xm = join(g, x0, 1, w), x0 + (x1 - x0) * 0.53
+    g.S(s, 0, w=w).L(s, branch).A(xm, T, 'v', w=1).A(x1, T - (x1 - xm) * drop, 'h').L(x1, 0)
 
 
 def tail(g, x, ytop, out=None):
@@ -155,31 +157,33 @@ def _u(g): _n(g); g.rot180()
 def _m(g):
     x = bw(95, 85)             # the Bold spreads to the cell edge, so its stems can stay heavy
     g.stem(x, 0, XH)
-    arch(g, x, 300, bw(356, 336), 1.0); arch(g, 300, 600 - x, bw(370, 356), 1.0)
+    arch(g, x, 300, bw(336, 316), 1.0); arch(g, 300, 600 - x, bw(350, 336), 1.0)
 
 @glyph('r')
 def _r(g):
     g.stem(186, 0, XH)
-    g.S(186, 340, w=0.55).C((186, 430), (280, T), (362, T), w=1).A(500, 330, 'h').trim1(y=382)
+    s = join(g, 186, 1)
+    g.S(s, 0, w=0.5).L(s, 320).A(338, T, 'v', w=1).L(352, T).A(500, 330, 'h').trim1(y=382)
 
 @glyph('a')
 def _a(g):
     g.S(XR, 0).L(XR, 340).A(304, T, 'v').A(146, bw(362, 330), 'h').trim1(y=bw(410, 378))
     y = bw(300, 266)           # top of the bowl: lower in the Bold, to keep the opening above it
-    (g.S(XR, y - 100, w=0.5).C((XR, y - 40), (372, y), (296, y), w=1).A(116, y / 2 + 12, 'h').A(280, B, 'v')
-      .C((362, B), (XR, 84), (XR, 210), w=0.5))
+    w = bw(0.7, 0.8) if P.XS != 1 else 0.5            # the small one, for the ordinal, needs a deeper notch at the foot
+    s, m = join(g, XR, -1, w), (y + B) / 2
+    g.S(s, m, w=w).A(292, y, 'v', w=1).A(116, m, 'h').A(292, B, 'v').A(s, m, 'h', w=w).close()
 
 @glyph('b')
-def _b(g): g.stem(BL, 0, ASC); bowl(g, BL, 486, 'top')
+def _b(g): g.stem(BL, 0, ASC); bowl(g, BL, 486)
 
 @glyph('d')
-def _d(g): g.stem(BR, 0, ASC); bowl(g, BR, 114, 'bottom')
+def _d(g): g.stem(BR, 0, ASC); bowl(g, BR, 114)
 
 @glyph('p')
-def _p(g): g.stem(BL, DESC, XH); bowl(g, BL, 486, 'top')
+def _p(g): g.stem(BL, DESC, XH); bowl(g, BL, 486)
 
 @glyph('q')
-def _q(g): g.stem(BR, DESC, XH); bowl(g, BR, 114, 'bottom')
+def _q(g): g.stem(BR, DESC, XH); bowl(g, BR, 114)
 
 @glyph('g')
 def _g(g):
@@ -279,10 +283,10 @@ def _z(g): _zed(g, 92, 508, XH)
 # ---------------------------------------------------------------- italic forms, drawn upright
 
 @glyph('\ue001')
-def _a_italic(g): tail(g, XR, XH); bowl(g, XR, 120, 'bottom')
+def _a_italic(g): tail(g, XR, XH); bowl(g, XR, 120)
 
 @glyph('\ue002')
-def _d_italic(g): tail(g, XR, ASC); bowl(g, XR, 120, 'bottom')
+def _d_italic(g): tail(g, XR, ASC); bowl(g, XR, 120)
 
 @glyph('\ue003')
 def _f_italic(g):
@@ -694,7 +698,7 @@ def _eth(g):
     g.S(236, 598, wt=0.8).L(452, 716)
 
 @glyph('\u00fe')
-def _thorn(g): g.stem(BL, DESC, ASC); bowl(g, BL, 486, 'top')
+def _thorn(g): g.stem(BL, DESC, ASC); bowl(g, BL, 486)
 
 @glyph('\u00de')
 def _Thorn(g):
