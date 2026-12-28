@@ -502,10 +502,10 @@ def _period(g): dot(g, 300, DOT)
 @glyph(':')
 def _colon(g): dot(g, 300, DOT); dot(g, 300, DOT + 388)
 
-def comma(g, cx, cy, s=1, k=1.0, drop=222):
+def comma(g, cx, cy, s=1, k=1.0, drop=272):
     """A dot whose right side runs on into a tail, drawn as one outline. s=-1 turns it over, k scales the dot."""
     r, w = 72 * DS * k, bw(66, 92) * k
-    c, e = r * (1 - 0.86), r - 80 * k          # the dot's corners; where the tail's right side lands
+    c, e = r * (1 - 0.86), r - 96 * k          # the dot's corners; where the tail's right side lands
     at = lambda x, y: (cx + s * x, cy + s * y)
     g.outline(at(r, 0), (at(r, r - c), at(r - c, r), at(0, r)), (at(c - r, r), at(-r, r - c), at(-r, 0)),
               (at(-r, c - r), at(c - r, -r), at(-14 * k, -r)), at(e - w, -drop), at(e, -drop),

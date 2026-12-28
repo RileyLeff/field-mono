@@ -12,8 +12,8 @@ PM = 288                    # the height plus, minus and equals share in symbols
 
 def _high(g, cx, s=1):
     """A raised comma, or the same turned over."""
-    r = 58 * F.DS
-    comma(g, cx, ASC + 20 - r if s > 0 else ASC + 20 - 186, s, 58 / 72, 186)
+    r, drop = 58 * F.DS, 219          # the comma's own proportions, scaled
+    comma(g, cx, ASC + 20 - r if s > 0 else ASC + 20 - drop, s, 58 / 72, drop)
 
 @glyph('\u2019')
 def _rquote(g): _high(g, 300)
