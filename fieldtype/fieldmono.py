@@ -567,7 +567,7 @@ def _rbrack(g): _lbrack(g); g.mirror()
 @glyph('{')
 def _lbrace(g):
     """One zigzag stroke of five corners, so each still shows at code size. The middle one is cut flat."""
-    w, m = bw(0.96, 0.85), 330
+    w, m = bw(0.96, 0.92), 330
     a, b = 800 - HH * w, -140 + HH * w
     g.bent([(470, a), (236, a), (318, m + 128), (134, m), (318, m - 128), (236, b), (470, b)], w, flat={3: bw(30, 38)})
 
@@ -611,7 +611,7 @@ def _aster(g):
 
 @glyph('#')
 def _hash(g):
-    v, h, lean = bw(0.88, 0.74), bw(0.92, 0.76), 34
+    v, h, lean = bw(0.88, 0.82), bw(0.92, 0.84), 34
     for d in (-104, 104):
         g.diag(300 + d - lean, 0, 300 + d + lean, CAP, v); g.bar(40, 560, CAP / 2 + d, wt=h)
 
@@ -624,7 +624,7 @@ def _percent(g):
 @glyph('&')
 def _amp(g):
     """The corners of the letters. The base sweeps up into an open arm, and the leg crosses it once on its way out."""
-    w, xe = bw(0.96, 0.82), bw(514, 492)                       # xe: where the leg's centre line meets the baseline
+    w, xe = bw(0.96, 0.9), bw(514, 484)                       # xe: where the leg's centre line meets the baseline
     dx, q = (xe - 147) / (421 - B), (290 - 162) / (420 - 336)  # the slopes of the leg and of the neck, across per up
     (g.S(520, 380, wt=w).L(514, 330).C((490, 130), (410, B), (268, B)).A(84, 184, 'h')
       .C((84, 262), (162 - 46 * q, 290), (162, 336)).L(290, 420).C((290 + 34 * q, 454), (362, 484), (362, 540))
