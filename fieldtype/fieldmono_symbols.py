@@ -415,7 +415,7 @@ def _delta(g):
     l, x, b, t = g.box(LB - F.spread(), -OV, RB + F.spread(), 486)
     cx, cy = (l + x) / 2, (b + t) / 2
     g.S(cx, t).A(x, cy, 'h', 0.56).A(cx, b, 'v').A(l, cy, 'h').A(cx, t, 'v').close()    # rounder where the stroke covers it
-    g.S(456, ASC - F.HH).L(270, ASC - F.HH).A(180, ASC - F.HH - 84, 'h').C((180, 506), (x, 536), (x, cy))
+    g.S(456, ASC - F.HH).L(270, ASC - F.HH).A(180, ASC - F.HH - 84, 'h').C((180, 515), (x, 528), (x, cy))
 @glyph('ε')
 def _epsilon(g):
     g.S(462, bw(402, 384)).A(300, F.T, 'v').A(142, 390, 'h').A(280, 270, 'v').L(390, 270)

@@ -39,7 +39,7 @@ def set_weight(v, h, xs):
     DS = (v / REG[0]) ** 0.75                               # dots grow more slowly than stems
     BT = (v - REG[0]) / (BOLD[0] - REG[0])                  # 0 at Regular, 1 at Bold
     b = max(0, BT)
-    P.K, P.KC = 0.69 - 0.035 * b, 0.67 - 0.03 * b           # the Bold turns softer: a thick stroke squares off the inside of a curve
+    P.K, P.KC = 0.79 - 0.085 * b, 0.77 - 0.08 * b           # the Bold turns softer: a thick stroke squares off the inside of a curve
     FOLD = v / 2 + 30                                       # a folded corner keeps an inside radius of 30 at every weight
 
 
@@ -478,7 +478,7 @@ def _six(g):
     """The side of the bowl runs up into a straight leg: a curl would clash with the flat g and close up like an 8."""
     x = 82 - spread() + hv(g)
     rnd(g, 82, -OV, 518, 440)
-    g.S(x, 215).C((x, 334), (138, 396), (189, 460)).L(383, CAP).trim1(y=CAP)      # 138, 396 is in line with the leg
+    g.S(x, 215).C((x, 334), (141, 400), (186, 456)).L(383, CAP).trim1(y=CAP)      # 141, 400 is in line with the leg
 
 @glyph('9')
 def _nine(g): _six(g); g.rot180(300, CAP / 2)
