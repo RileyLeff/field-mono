@@ -419,7 +419,7 @@ def _X(g):
 @glyph('Y')
 def _Y(g):
     g.stem(300, 0, 330)
-    for x in (84, 516): g.S(x, CAP).L(300, 300).trim0(y=CAP).trim1(x=300)
+    g.fork(*(g.S(x, CAP).L(300, 300).trim0(y=CAP).trim1(x=300) for x in (84, 516)))
 
 @glyph('Z')
 def _Z(g): _zed(g, 84, 516, CAP)
@@ -576,7 +576,7 @@ def _rbrace(g): _lbrace(g); g.mirror()
 
 @glyph('<')
 def _less(g):
-    for d in (1, -1): g.S(498, AXIS + d * 274, wt=1.04).L(112, AXIS).trim1(x=112)
+    g.chevron(112, AXIS, 386, 274, 1.04)
 
 @glyph('>')
 def _greater(g): _less(g); g.mirror()
@@ -821,7 +821,7 @@ def ligature(seq):
 def _flip(g, o, n): g.mirror(o + 300 + P.ADV * (n - 1) / 2)
 
 def head(g, tip, dx=270, dy=230, y=AXIS, wt=1.04):
-    for d in (1, -1): g.S(tip - dx, y + d * dy, wt=wt).L(tip, y).trim1(x=tip)
+    g.chevron(tip, y, -dx, dy, wt)
 
 @ligature('->')
 def _lig_arrow(g, o): g.bar(o + 112, o + 1068, AXIS); head(g, o + 1098)
@@ -851,7 +851,7 @@ def _lig_neq3(g, o): _lig_eq3(g, o); g.diag(o + 745, -20, o + 1075, 640)
 
 @ligature('<=')
 def _lig_le(g, o):
-    for y in (630, 210): g.S(o + 880, y, wt=1.04).L(o + 330, 420).trim1(x=o + 330)
+    g.chevron(o + 330, 420, 550, 210, 1.04)
     g.bar(o + 330, o + 880, 60)
 
 @ligature('>=')
@@ -864,7 +864,7 @@ def _lig_colons(g, o):
 @ligature('|>')
 def _lig_pipe(g, o):
     g.stem(o + 330, -140, 800)
-    for d in (1, -1): g.S(o + 520, AXIS + d * 250, wt=1.04).L(o + 1060, AXIS).trim1(x=o + 1060)
+    g.chevron(o + 1060, AXIS, -540, 250, 1.04)
 
 
 def ligature_features():

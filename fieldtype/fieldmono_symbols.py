@@ -29,7 +29,7 @@ def _lowquote(g): comma(g, 300, F.DOT, drop=F.DOT + 206)
 def _lowdquote(g): comma(g, 196, F.DOT, drop=F.DOT + 206); comma(g, 412, F.DOT, drop=F.DOT + 206)
 
 def _chev(g, tip, dx, dy, y=M, wt=1.0):
-    for d in (1, -1): g.S(tip + dx, y + d * dy, wt=wt).L(tip, y).trim1(x=tip)
+    g.chevron(tip, y, dx, dy, wt)
 
 @glyph('\u2039')
 def _lsaquo(g): _chev(g, 190, 200, 184)
@@ -196,7 +196,7 @@ def _yen(g):
     g.bar(104, 496, 293 - F.HH * w, w); g.bar(104, 496, 118, w)
 
 def _arms_y(g):
-    for x in (84, 516): g.S(x, CAP).L(300, 320).trim0(y=CAP).trim1(x=300)
+    g.fork(*(g.S(x, CAP).L(300, 320).trim0(y=CAP).trim1(x=300) for x in (84, 516)))
 
 @glyph('\u00a2')
 def _cent(g): F._c(g); g.stem(306, -104, 624, wt=0.8)
@@ -245,7 +245,7 @@ def _arrow(g, both=False, y=AXIS):
     g.bar(300 if both else 44, 540, y); F.head(g, 566, 206, 206, y)
     if both:
         g.bar(60, 300, y)
-        for d in (1, -1): g.S(34 + 206, y + d * 206, wt=1.04).L(34, y).trim1(x=34)
+        g.chevron(34, y, 206, 206, 1.04)
 
 @glyph('\u2192')
 def _right(g): _arrow(g)
@@ -257,7 +257,7 @@ def _leftright(g): _arrow(g, True)
 def _uparrow(g, top, bottom, two=False):
     g.stem(300, bottom + (40 if two else 0), top - 40)
     for y, d in ((top, 1), (bottom, -1))[:2 if two else 1]:
-        for s in (1, -1): g.S(300 + s * 206, y - d * 206, wt=1.04).L(300, y).trim1(y=y)
+        g.meet(*(g.S(300 + s * 206, y - d * 206, wt=1.04).L(300, y).trim1(y=y) for s in (1, -1)))
 
 @glyph('\u2191')
 def _up(g): _uparrow(g, 640, 0)
@@ -274,7 +274,7 @@ def _leftdouble(g): _rightdouble(g); g.mirror()
 @glyph('\u21b5')
 def _return(g):
     g.stem(520 - hv(g), 200, 560); g.bar(60, 520, 200)
-    for d in (1, -1): g.S(34 + 176, 200 + d * 176, wt=1.04).L(34, 200).trim1(x=34)
+    g.chevron(34, 200, 176, 176, 1.04)
 @glyph('\u2713')
 def _check(g):
     a, b = g.across(150, -240), g.across(-250, -500)
@@ -408,7 +408,7 @@ def _beta(g):
 @glyph('γ')
 def _gamma(g):
     g.stem(300, DESC, 90)
-    for x in (100, 500): g.S(x, XH).L(300, 40).trim0(y=XH).trim1(x=300)
+    g.fork(*(g.S(x, XH).L(300, 40).trim0(y=XH).trim1(x=300) for x in (100, 500)))
 @glyph('δ')
 def _delta(g):
     l, x, b, t = g.box(LB - F.spread(), -OV, RB + F.spread(), 486)

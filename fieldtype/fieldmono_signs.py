@@ -47,7 +47,7 @@ for _c, _sx, _sy in (('↖', -1, 1), ('↗', 1, 1), ('↘', 1, -1), ('↙', -1, 
     glyph(_c)(lambda g, a=_sx, b=_sy: _corner(g, a, b))
 
 def _left_head(g, tip, r, y):
-    for d in (1, -1): g.S(tip + r, y + d * r, wt=1.04).L(tip, y).trim1(x=tip)
+    g.chevron(tip, y, r, r, 1.04)
 
 @glyph('↩')
 def _hookleft(g):
@@ -64,9 +64,8 @@ _same('↲', '↵'); _same('⏎', '↵')
 
 @glyph('⇑')
 def _updouble(g):
-    for d in (1, -1):
-        g.S(300 + d * 82, 0).L(300 + d * 82, 580).trim1(line=((300, 640), (300 + d * 244, 396)))
-        g.S(300 + d * 244, 396, wt=1.04).L(300, 640).trim1(y=640)
+    for d in (1, -1): g.S(300 + d * 82, 0).L(300 + d * 82, 580).trim1(line=((300, 640), (300 + d * 244, 396)))
+    g.meet(*(g.S(300 + d * 244, 396, wt=1.04).L(300, 640).trim1(y=640) for d in (1, -1)))
 @glyph('⇓')
 def _downdouble(g): _updouble(g); g.rot180(300, 320)
 @glyph('⇔')
@@ -75,7 +74,7 @@ def _bothdouble(g):
         tip = 300 + s * 280
         for d in (1, -1):
             g.S(300 - s * 40, AXIS + d * 82).L(tip - s * 60, AXIS + d * 82).trim1(line=((tip, AXIS), (tip - s * 210, AXIS + d * 210)))
-            g.S(tip - s * 210, AXIS + d * 210, wt=1.04).L(tip, AXIS).trim1(x=tip)
+        g.chevron(tip, AXIS, -s * 210, 210, 1.04)
 @glyph('⇥')
 def _tabright(g): g.bar(30, 440, AXIS); F.head(g, 470, 180, 180); g.stem(540, AXIS - 200, AXIS + 200)
 @glyph('⇤')

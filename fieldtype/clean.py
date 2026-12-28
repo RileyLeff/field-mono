@@ -227,6 +227,31 @@ def _turned(c):
     return out
 
 
+class Chevron:
+    """Two strokes that meet in a tip cut off upright. Slanted, one arm is cut longer than the other, which would
+    leave a small step at the tip; so the arms are moved apart until the two cuts end level."""
+    def __init__(self, a, b): self.arms = a, b
+
+    def contours(self):
+        a, b = (s.contours()[0] for s in self.arms)
+        cut = lambda c: (c[2][1][0] - c[1][1][0], c[2][1][1] - c[1][1][1])
+        v = _unit(cut(a)); d = (math.hypot(*cut(a)) - math.hypot(*cut(b))) / 4      # each arm goes half of the way
+        d = abs(d) if v[0] * (a[0][0] - b[0][0]) + v[1] * (a[0][1] - b[0][1]) > 0 else -abs(d)
+        move = lambda c, k: [(c[0][0] + v[0] * k, c[0][1] + v[1] * k)] + [('L', (e[1][0] + v[0] * k, e[1][1] + v[1] * k)) for e in c[1:]]
+        return [move(a, d), move(b, -d)]
+
+
+class Fork(Chevron):
+    """Two arms that come down to one point from either side, as in Y. Their upper edges are run on to where they cross."""
+    def contours(self):
+        cs = [[c[0]] + [e[1] for e in c[1:]] for c in (s.contours()[0] for s in self.arms)]
+        ends = [((1, 0) if c[1][1] > c[2][1] else (2, 3)) for c in cs]
+        (p, q), (r, t) = ((c[i], c[j]) for c, (i, j) in zip(cs, ends))
+        at = _cross(p, (q[0] - p[0], q[1] - p[1]), r, (t[0] - r[0], t[1] - r[1]))
+        for c, (i, _) in zip(cs, ends): c[i] = at
+        return [c[:1] + [('L', q) for q in c[1:]] for c in cs]
+
+
 class Raw:
     """A shape given as contours: [start, ('L', p) | ('C', c1, c2, p), ...]."""
     def __init__(self, g, contours): self.g, self._c = g, contours
@@ -305,6 +330,17 @@ class Glyph:
             v = s[i]
             s[i:i + 1] = [(v[0] + depth, v[1] + (e[1] - v[1]) * depth / (e[0] - v[0])) for e in (s[i - 1], s[i + 1])]
         self.poly(*(sides[0] + sides[1][::-1]))
+
+    def chevron(self, tip, y, dx, dy, wt=1.0):
+        """An arrow head: two arms that run dx across and dy up and down from the tip."""
+        self.meet(*(self.S(tip + dx, y + d * dy, wt=wt).L(tip, y).trim1(x=tip) for d in (1, -1)))
+
+    def meet(self, a, b, kind=Chevron):
+        """Make the two strokes just drawn, each cut off where they meet, end in one clean tip or fork."""
+        assert self.shapes[-2:] == [a, b]
+        self.shapes[-2:] = [kind(a, b)]
+
+    def fork(self, a, b): self.meet(a, b, Fork)
 
     def outline(self, start, *segs):
         """A shape given by its edge: each step a corner to go straight to, or (handle, handle, point) for a curve."""
