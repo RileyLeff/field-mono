@@ -561,11 +561,10 @@ def _rbrack(g): _lbrack(g); g.mirror()
 
 @glyph('{')
 def _lbrace(g):
-    """One zigzag stroke with its points cut flat. The outer teeth are shallow, so at code size the middle one leads."""
-    w, m, out, mid = bw(0.96, 0.85), 330, bw(20, 26), bw(30, 38)
+    """One zigzag stroke of five corners, so each still shows at code size. The middle one is cut flat."""
+    w, m = bw(0.96, 0.85), 330
     a, b = 800 - HH * w, -140 + HH * w
-    g.bent([(462, a), (316, a), (248, m + 262), (316, m + 130), (134, m),
-            (316, m - 130), (248, m - 262), (316, b), (462, b)], w, flat={2: out, 4: mid, 6: out})
+    g.bent([(470, a), (236, a), (318, m + 128), (134, m), (318, m - 128), (236, b), (470, b)], w, flat={3: bw(30, 38)})
 
 @glyph('}')
 def _rbrace(g): _lbrace(g); g.mirror()
