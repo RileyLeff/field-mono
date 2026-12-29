@@ -6,7 +6,7 @@ letter below appears with the function that draws it. The programs are shown wit
 
     PYTHONPATH=. uv run python tools/pitch.py
 """
-import base64, inspect, json, math, os, re, sys, textwrap
+import base64, inspect, json, math, os, re, sys, textwrap, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -152,6 +152,18 @@ def spine(ch):
     return out, sorted({at(q) for q in dots})
 
 
+EVERYDAY = {'-': 'Hyphen', '/': 'Slash', '\\': 'Backslash', '@': 'At sign', '^': 'Caret', '_': 'Underscore', '`': 'Backtick'}
+
+
+def title(ch):
+    """What a swatch calls ch: its Unicode name in everyday case, or nothing if that is too long for the label."""
+    s = unicodedata.name(ch, '').replace('LATIN ', '').replace('GREEK ', '')
+    s = s.replace('LETTER ', '') if ' WITH ' in s else s
+    s = re.sub(r'^(CAPITAL|SMALL)( LETTER)? (\w)\b', lambda m: m[1] + (m[2] or '') + ' ' + '\0' + m[3], s).capitalize()
+    s = EVERYDAY.get(ch) or re.sub('\0(.)', lambda m: m[1].upper() if s.startswith('Capital') else m[1], s)
+    return s if len(s) <= 24 else ''
+
+
 F.set_weight(*F.REG)
 glyphs = {}
 for ch in BASIC:
@@ -160,7 +172,8 @@ for ch in BASIC:
 cmap = sorted(TTFont(os.path.join(OUT, 'variable', 'FieldMono[wght].ttf')).getBestCmap())
 size = [len(glyphs[c]['src'].split('\n')) - 1 for c in BASIC if c.isalpha()]
 print('lines per letter:', sorted(size), ' three or fewer:', sum(s <= 3 for s in size), 'of', len(size))
-data = dict(glyphs=glyphs, count=len(cmap))
+chars = [chr(c) for c in cmap if chr(c).isprintable() and not chr(c).isspace()]
+data = dict(glyphs=glyphs, count=len(cmap), chars=''.join(chars), names=[title(c) for c in chars])
 read = lambda name: open(os.path.join(ROOT, 'tools', name)).read()
 page = template = read('pitch.html')
 scene, station = read('pitch_scene.js'), read('pitch_station.js')
