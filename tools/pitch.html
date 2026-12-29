@@ -187,7 +187,7 @@ const INK = ['#15110d', '#fff1d6', '#ff6a13', '#ffc21a', '#2036e6', '#ffa6cf', '
 
 /* ---- one letter and its program. Each letter brings its own colours: paper, letter, line, text, numbers */
 const LOOKS = [[3, 0, 2, 0, '#a81c00'], [5, 7, 1, 0, '#a3123f'], [4, 1, 2, 1, '#ffc21a'], [6, 5, 0, 1, '#ffc21a'], [1, 4, 3, 0, '#2036e6'], [7, 1, 0, 1, '#ffd45c']];
-let look = 0, high = 960, shown = '', under = '';
+let look = 0, shown = '', under = '';
 function dress() {
   while (INK[LOOKS[look % LOOKS.length][0]] === under) look++; // never the same paper as the sample above it
   const [bg, letter, line, text, hot] = LOOKS[look++ % LOOKS.length].map(i => INK[i] || i), s = $('stalk').style; for (const [k, v] of Object.entries({ bg, letter, line, text, hot })) s.setProperty('--' + k, v) }
@@ -196,7 +196,7 @@ function xray(c, animate) {
   const g = D.glyphs[c]; dress(); $('xray').innerHTML = `<clipPath id="cut"><path d="${g.d}"/></clipPath><path class="o" d="${g.d}"/>`; const NS = 'http://www.w3.org/2000/svg';
   const o = $('xray').querySelector('.o'); if (g.spine) { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 's'); p.setAttribute('clip-path', 'url(#cut)'); p.setAttribute('d', g.spine); p.setAttribute('pathLength', 1); p.setAttribute('stroke-dasharray', '1 1'); $('xray').append(p) }
   g.dots.filter(([x, y]) => { const q = $('xray').createSVGPoint(); q.x = x; q.y = y; return o.isPointInFill(q) }).forEach(([cx, cy], i) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('r', 13); e.style.setProperty('--i', i); $('xray').append(e) });
-  high = o.getBBox().y + o.getBBox().height > 725 ? 960 : 740; $('xray').setAttribute('viewBox', `0 -20 610 ${high}`);
+  const b = o.getBBox(), top = Math.min(-20, b.y - 24), foot = Math.max(720, b.y + b.height + 24); $('xray').setAttribute('viewBox', `0 ${top} 610 ${foot - top}`);
   $('xray').setAttribute('aria-label', `The character ${c}` + (g.spine ? ' with the path it is drawn along' : '')); $('xray').classList.remove('draw'); if (animate && !calm.matches) { void $('xray').getBoundingClientRect(); $('xray').classList.add('draw') }
   $('src').innerHTML = g.src.split('\n').map(l => { const at = l.match(/^ */)[0].length; return `<div style="--at:${at}ch">${tint(l.slice(at))}</div>` }).join(''); $('src').scrollTop = 0;
   if (shown) $('k' + shown.charCodeAt(0)).setAttribute('aria-pressed', false); $('k' + c.charCodeAt(0)).setAttribute('aria-pressed', true); shown = c;
