@@ -116,15 +116,15 @@ const path = log.replace("~", homedir());
 const text = readFileSync(path, "utf8");
 const birds: Bird[] = JSON.parse(text);
 
-const geese = birds
-  .filter((b) =&gt; /goose$/i.test(b.name))
+const rails = birds
+  .filter((b) =&gt; /rail$/i.test(b.name))
   .reduce((sum, b) =&gt; sum + b.n, 0);
-console.log(`${geese} geese today`);</pre>
+console.log(`${rails} rails today`);</pre>
 <pre id="s-terminal" aria-label="Terminal" hidden>~/field $ tree -L 2 birds
 birds
 ├── brownsville
-│   ├── geese.csv
-│   └── owls.csv
+│   ├── oystercatchers.csv
+│   └── rails.csv
 └── san-lorenzo
     └── parrots.csv
 
@@ -136,8 +136,8 @@ birds
 <pre id="s-notes" aria-label="Notes" hidden># Brownsville, 28 December
 
 07:10  Low tide, 3 °C, wind NW 12 kt
-07:25  41 geese out over the bay
-08:40  Well 3 reads 24.1‰, up from 22.8
+07:25  41 oystercatchers on a shell rake
+08:40  Well 3 at 24.1 ppt, up from 22.8
 
 - [x] Salinity, wells 1–6
 - [x] Photos of plots A, B &amp; C

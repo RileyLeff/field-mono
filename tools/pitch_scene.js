@@ -58,7 +58,7 @@ WORLDS.Y=(g,t)=>{const{cols:C,rows:R,wide:B}=g,top=.72*Math.floor(C/10),Hy=B?Mat
   for(let i=0;i<7;i++){const a=Math.ceil(i/2),d=i%2?1:-1;g.letter('v',lead-a*(B?2.3:1.9)-(d>0?.5:0),mid+.434*z/2+d*(.22+a*(B?.34:.24)),z,INK)}
   /* the readout: how salty the ground is, what that does to a root, and the tide in line characters */
   const W=B?22:26,n=B?4:3,H=5+n,px=B?Math.floor(g.w)-W-3:1,py=B?Math.floor(top)+1.2:3.3,K='#8fd3a8',say=g.panel(px,py,W,H,'╭─╮│╰╯',K),T=Math.floor(t),tide=v=>.62*Math.sin(v*.05)+.07*Math.sin(v*.1+1),h=tide(T),S=23.4+2.1*h;
-  say(2,1,'†',RED,700);say(4,1,'Pinus taeda',CREAM,500,1);say(2,2,S.toFixed(1)+'‰',PINK,700);say(W-10,2,'Ψ −'+(S*.0688).toFixed(1)+' MPa',YELLOW,700);
+  say(2,1,'†',RED,700);say(4,1,'Pinus taeda',CREAM,500,1);say(2,2,S.toFixed(1)+' ppt',PINK,700);say(W-10,2,'Ψ −'+(S*.0688).toFixed(1)+' MPa',YELLOW,700);
   say(0,3,'├'+'─'.repeat(W)+'┤',K);g.rect(px+2,py+3.1,6,.8,INK);say(2,3,' tide',K);const lab=(h<0?'−':'+')+Math.abs(h).toFixed(2)+'m '+(tide(T+1)>h?'↑':'↓');g.rect(px+W-lab.length-1,py+3.1,lab.length+1,.8,INK);say(W-lab.length,3,lab,CREAM,700);
   const lev=i=>Math.round((1-(tide(T-(W-3-i)*5)+.72)/1.44)*(n-1)),ink='#72a2ff';
   for(let i=0;i<W-2;i++){const a=lev(i-1),b=lev(i),q=2+i;if(i===W-3)say(q,4+a,'●',CREAM,700);else if(a===b)say(q,4+b,'─',ink,700);else{say(q,4+a,b>a?'╮':'╯',ink,700);say(q,4+b,b>a?'╰':'╭',ink,700);for(let r=Math.min(a,b)+1;r<Math.max(a,b);r++)say(q,4+r,'│',ink,700)}}
