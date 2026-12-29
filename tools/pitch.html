@@ -56,11 +56,12 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 /* weights */
 #weights p{font-size:min(8.75vw,12vh + 4vw);line-height:1;padding:.2em var(--edge) .24em;font-weight:var(--w);background:var(--bg);color:var(--fg,var(--ink));white-space:pre}
 
-/* your turn */
-#type{cursor:text;background:var(--paper);color:var(--pen);min-height:min(86vh,72vw);min-height:min(86svh,72vw);display:flex;flex-direction:column;justify-content:space-between}
+/* your turn: the text sits right on top of its controls, so one is never on screen without the other. They only stick to the
+   bottom of the window once there is more text than fits */
+#type{cursor:text;background:var(--paper);color:var(--pen);min-height:min(70vh,56vw);min-height:min(70svh,56vw);display:flex;flex-direction:column;justify-content:flex-end}
 #test{display:block;width:100%;border:0;background:none;padding:clamp(28px,6vh,70px) var(--edge);resize:none;overflow:hidden;line-height:1.08;font-weight:var(--wt,700);font-style:var(--st,normal);font-size:var(--z,150px);outline:0;field-sizing:content;overflow-wrap:anywhere;caret-color:currentColor}
 #test::placeholder{color:inherit;opacity:1}
-.row{position:sticky;bottom:0;cursor:auto;background:var(--ink);color:var(--cream);padding:18px var(--edge);display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center}
+.long .row{position:sticky;bottom:0}.row{cursor:auto;background:var(--ink);color:var(--cream);padding:18px var(--edge);display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center}
 .row label,.swatches{display:flex;gap:14px;align-items:center;min-height:48px}
 .stops{display:flex;flex-wrap:wrap;margin-left:-.6em}.stops button{min-height:48px;padding:0 .6em;font-weight:var(--w)}.stops [aria-pressed=true]{background:var(--cream);color:var(--ink)}
 .swatches button{width:36px;height:44px;background:var(--c);outline-offset:3px}.swatches div{display:flex}.swatches [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--ink),0 0 0 3px var(--cream);z-index:1}
@@ -328,6 +329,7 @@ function tune() {
   press($('w'), b => +b.value === type.wt);
   for (const id of ['paper', 'pen']) { s.setProperty('--' + id, INK[type[id]]); press($(id), b => +b.dataset.c === type[id]) }
   if (!CSS.supports('field-sizing:content')) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px' }
+  $('type').classList.toggle('long', t.offsetHeight + $('w').parentNode.offsetHeight > innerHeight)
 }
 $('type').onclick = e => { if (e.target === $('type')) $('test').focus() };
 for (const i of ['z', 'it', 'test']) $(i).addEventListener('input', tune);
