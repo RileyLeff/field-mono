@@ -116,7 +116,7 @@ from pathlib import Path
 LOG = Path("~/field/canopy.csv")
 
 def light(h, top=1750, k=0.07):
-    """What is left at h metres."""
+    """PAR at h meters (Beer's law)."""
     return top * exp(-k * (45 - h))
 
 rows = LOG.expanduser().read_text()
