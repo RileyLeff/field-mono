@@ -2,6 +2,7 @@
 .deck{display:flex;align-items:center;gap:5vw;padding:0 calc((100% - var(--w))/2);overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}
 .deck button{position:relative;flex:none;width:var(--w);aspect-ratio:1.75;padding:0;border:0;background:none;color:inherit;cursor:pointer;scroll-snap-align:center;perspective:calc(var(--w)*2.4);outline-offset:6px;-webkit-tap-highlight-color:transparent}
+.deck i{display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(var(--nod,0deg)) rotateY(var(--lean,0deg));transition:transform .3s ease-out}
 .deck span{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(var(--turn,0deg));transition:transform .7s cubic-bezier(.3,.05,.2,1)}
 .deck canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--w)*.016);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .deck canvas+canvas{transform:rotateY(180deg)}
