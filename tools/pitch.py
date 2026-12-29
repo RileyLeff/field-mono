@@ -13,7 +13,7 @@ sys.path.insert(0, ROOT)
 from fontTools.ttLib import TTFont
 from pathops import Path
 from fieldtype import fieldmono as F
-from fieldtype.clean import Glyph, Stroke, _cross
+from fieldtype.clean import Glyph, Stroke, _bez, _cross, _free, _unit
 
 OUT = os.path.join(ROOT, 'build', 'field-mono')
 BASIC = [chr(c) for c in range(33, 127)]
@@ -75,11 +75,21 @@ class Traced(Glyph):
     def blob(self, x0, y0, x1, y1, k=0.86):
         super().blob(x0, y0, x1, y1, k); self.spots.append((mid((x0, y0), (x1, y1)), (x1 - x0) / 2, (y1 - y0) / 2))
 
-    def outline(self, start, *segs):                    # the comma: out of the middle of its dot and down its tail
+    def outline(self, start, *segs):
+        """The comma: a dot, as in blob, and the middle of the tail between its straight left side and its curved right one."""
         super().outline(start, *segs)
-        c, end = (segs[0][2][0], start[1]), mid(segs[3], segs[4])
-        x, d = start[0] - abs(segs[4][0] - segs[3][0]) / 2, end[1] - c[1]
-        self.curves.append((c, (x, c[1] + 0.12 * d), (x, c[1] + 0.6 * d), end))
+        c, r = (segs[0][2][0], start[1]), abs(start[0] - segs[0][2][0])
+        top, foot, end, right = segs[2][2], segs[3], segs[4], (segs[4],) + segs[5]
+        side = [_bez(right, i / 400) for i in range(401)]
+
+        def middle(u):
+            y = top[1] + (foot[1] - top[1]) * u
+            return (top[0] + (foot[0] - top[0]) * u + min(side, key=lambda q: abs(q[1] - y))[0]) / 2, y
+
+        a, b, z = middle(0), middle(0.05), middle(1)
+        _, c1, c2, _ = _free(middle, a, z, _unit((b[0] - a[0], b[1] - a[1])), _unit((z[0] - middle(0.95)[0], z[1] - middle(0.95)[1])))
+        k = 0.4 * r / math.dist(a, c1)
+        self.curves.append([('C', (c, mid(c, (a[0], c[1])), (a[0] - (c1[0] - a[0]) * k, a[1] - (c1[1] - a[1]) * k), a)), ('C', (a, c1, c2, z))])
 
 
 def corners(g, inside, strokes):
@@ -90,7 +100,7 @@ def corners(g, inside, strokes):
         if abs(ax - bx) < 1 or abs(ay - by) < 1: continue
         dx, dy = (bx - ax) * F.HH / abs(by - ay), math.copysign(F.HH, by - ay)
         for i, q in ((0, (ax - dx, ay - dy)), (1, (bx + dx, by + dy))):
-            if inside.contains(q): r[i] = q
+            if inside(q): r[i] = q
     straight = [[s.segs[0][1][0], s.segs[0][1][3]] for s in strokes if len(s.segs) == 1 and s.segs[0][0] == 'L']
     for i, r in enumerate(g.runs):
         for o in g.runs[:i] + straight:
@@ -107,11 +117,12 @@ def spine(ch):
     points = lambda cs: [q for c in cs for q in [c[0]] + [p for e in c[1:] for p in e[1:]]]
     g = Traced(F.P, wt, k or (F.P.KC if ch.isupper() or ch.isdigit() or ch in '$&?@' else F.P.K))
     fn(g)
-    inside = Path()
-    for c in (c for s in g.shapes for c in s.contours()):       # before the whole glyph is turned or mirrored, as the lines are
-        inside.moveTo(*c[0])
-        for e in c[1:]: (inside.lineTo if e[0] == 'L' else inside.cubicTo)(*(v for q in e[1:] for v in q))
-        inside.close()
+    shapes = []                                         # before the whole glyph is turned or mirrored, as the lines are
+    for c in (c for s in g.shapes for c in s.contours()):
+        shapes.append(o := Path()); o.moveTo(*c[0])
+        for e in c[1:]: (o.lineTo if e[0] == 'L' else o.cubicTo)(*(v for q in e[1:] for v in q))
+        o.close()
+    inside = lambda p: any(o.contains(p) for o in shapes)
     strokes = [s for sh in g.shapes for s in getattr(sh, 'arms', [sh]) if isinstance(s, Stroke)]
     width = lambda cs: max(q[0] for q in points(cs)) - min(q[0] for q in points(cs))
     s = width(F.contours(ch)) / width(g.contours())
@@ -121,13 +132,24 @@ def spine(ch):
         return round(300 + (x - 300) * s + 5), round(F.CAP - y)
 
     line = lambda a, b: ('L', (a, a, b, b))
-    drawn = [st.segs for st in strokes] + [[line(*r)] for r in corners(g, inside, strokes)] + [[('C', c)] for c in g.curves]
-    dots = {at(q) for segs in drawn for q in [segs[0][1][0]] + [c[3] for _, c in segs]} | {at(c) for c, _, _ in g.spots}
+    drawn = [st.segs for st in strokes] + [[line(*r)] for r in corners(g, inside, strokes)] + g.curves
+
+    # a dot at each end of each piece of a line, or where the line is cut, if that comes first. An end stands on the very
+    # edge of the letter, so a little beyond it still counts as on it
+    on = lambda p: any(inside((p[0] + d * math.cos(a), p[1] + d * math.sin(a))) for d in (0, 6, 12) for a in range(7))
+    dots = [c for c, _, _ in g.spots] + [q for c in g.curves for q in (c[0][1][0], c[-1][1][3])]
+    for st, segs in zip(strokes + [None] * len(g.runs), drawn):
+        for n, q in enumerate([segs[0][1][0]] + [c[3] for _, c in segs]):
+            cut = st and {0: st.t0, len(segs): st.t1}.get(n)
+            if cut:
+                (ax, ay), (bx, by) = cut
+                q = min((_bez(segs[n and -1][1], i / 200) for i in range(201)), key=lambda p: abs((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)))
+            if on(q) and not (cut and any(math.dist(q, o) < 14 for o in dots)): dots.append(q)
     for (x, y), w, h in g.spots: drawn += [[line((x - w, y), (x + w, y))], [line((x, y - h), (x, y + h))]]
     out = ''.join('M%d %d' % at(segs[0][1][0]) + ''.join(
         'L%d %d' % at(c[3]) if kind == 'L' else 'C' + ' '.join('%d %d' % at(p) for p in c[1:]) for kind, c in segs) for segs in drawn)
     assert out, 'no line for ' + ch
-    return out, sorted((x, y) for x, y in dots if -200 < x < 800 and -500 < y < 1100)
+    return out, sorted({at(q) for q in dots})
 
 
 F.set_weight(*F.REG)

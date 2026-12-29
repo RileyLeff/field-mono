@@ -221,7 +221,7 @@ const tint = t => t.split(/('[^']*'|\b(?:def|for|in|if|else|return|lambda|not|an
 function xray(c, animate) {
   const g = D.glyphs[c]; dress(); $('xray').innerHTML = `<clipPath id="cut"><path d="${g.d}"/></clipPath><path class="o" d="${g.d}"/>`; const NS = 'http://www.w3.org/2000/svg';
   const o = $('xray').querySelector('.o'); if (g.spine) { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 's'); p.setAttribute('clip-path', 'url(#cut)'); p.setAttribute('d', g.spine); p.setAttribute('pathLength', 1); p.setAttribute('stroke-dasharray', '1 1'); $('xray').append(p) }
-  g.dots.filter(([x, y]) => { const q = $('xray').createSVGPoint(); q.x = x; q.y = y; return o.isPointInFill(q) }).forEach(([cx, cy], i) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('r', 13); e.style.setProperty('--i', i); $('xray').append(e) });
+  g.dots.forEach(([cx, cy], i) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('r', 13); e.style.setProperty('--i', i); $('xray').append(e) });
   const b = o.getBBox(), top = Math.min(-20, b.y - 24), foot = Math.max(720, b.y + b.height + 24); $('xray').setAttribute('viewBox', `0 ${top} 610 ${foot - top}`);
   $('xray').setAttribute('aria-label', `The character ${c}` + (g.spine ? ' with the path it is drawn along' : '')); $('xray').classList.remove('draw'); if (animate && !calm.matches) { void $('xray').getBoundingClientRect(); $('xray').classList.add('draw') }
   $('src').innerHTML = g.src.split('\n').map(l => { const at = l.match(/^ */)[0].length; return `<div style="--at:${at}ch">${tint(l.slice(at))}</div>` }).join(''); $('src').scrollTop = 0;
