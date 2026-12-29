@@ -33,16 +33,16 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 #samples b{font-weight:700;color:var(--word)}#samples i{color:var(--note)}#samples u{text-decoration:none;color:var(--string)}#samples s{text-decoration:none;color:var(--number)}
 
 /* every character, and the program that draws the one you pick */
-#stalk{--bg:var(--yellow);--letter:var(--ink);--line:var(--orange);--text:var(--ink);--hot:#b01f00;background:var(--bg);color:var(--text);padding:0 var(--edge);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,5vw,96px);transition:background-color .25s}
-.look{position:sticky;top:0;align-self:start;height:100vh;height:100svh;padding:clamp(20px,5vh,56px) 0;display:flex;flex-direction:column;gap:clamp(16px,4vh,44px);background:var(--bg);transition:background-color .25s}
-#xray{display:block;width:100%;flex:1;min-height:0;overflow:visible}
+#stalk{--bg:var(--yellow);--letter:var(--ink);--line:var(--orange);--text:var(--ink);--hot:#b01f00;background:var(--bg);color:var(--text);padding:0 var(--edge);min-height:100vh;min-height:100svh;display:grid;grid-template:1fr auto/minmax(0,1fr);transition:background-color .25s}
+.look{padding:clamp(20px,5vh,56px) 0 clamp(16px,3.4vh,40px);display:grid;grid-template:minmax(260px,1fr)/minmax(0,4fr) minmax(0,7fr);gap:5vw;align-items:center}
+#xray{display:block;width:100%;height:0;min-height:100%;overflow:visible}
 #xray .o{fill:var(--letter)}#xray .s{fill:none;stroke:var(--line);stroke-width:9}#xray circle{fill:var(--letter);stroke:var(--line);stroke-width:8}
 .draw .s{animation:draw .9s .1s both cubic-bezier(.4,0,.2,1)}.draw circle{animation:pop .25s calc(.2s + var(--i)*.06s) both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes pop{from{opacity:0}}
-#src{font-size:clamp(14px,1.32vw,26px);line-height:1.5;height:13.5em;max-height:38vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word}
+#src{font-size:clamp(14px,min(1.5vw,2.6vh),30px);line-height:1.5;white-space:pre-wrap;overflow-wrap:break-word}
 #src div{padding-left:4ch;text-indent:-4ch;margin-left:var(--at)}#src b{font-weight:700}#src i{font-style:normal;color:var(--hot)}
-.keys{display:grid;grid-template-columns:repeat(8,1fr);padding:clamp(20px,5vh,56px) 0;align-content:start}
-.keys button{aspect-ratio:.92;font-size:min(5vw,96px);line-height:1;outline-offset:-4px}.keys button:hover{font-weight:700}.keys button[aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(26,1fr);padding:0 0 clamp(20px,5vh,56px)}
+.keys button{height:min(4.8vw,9vh);font-size:min(3.1vw,6vh);line-height:1;outline-offset:-4px}.keys button:hover{font-weight:700}.keys button[aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
 
 /* signs */
 .signs{--c:calc(100vw/8);display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:var(--c);grid-template-areas:"a a b g g q N N" "a a b g g d N N" "C C C C p L L L" "C C C C w L L L" "z Q Q O O h e e" "t Q Q O O j e e";font-weight:var(--wt,500)}
@@ -74,17 +74,17 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 #download{display:grid;grid-template-columns:8fr 6fr}#download a{display:flex;flex-direction:column;justify-content:space-between;min-height:min(48vh,27vw);padding:clamp(24px,5vh,56px) var(--edge);background:var(--yellow);color:var(--ink);text-decoration:none;font-weight:500;outline-offset:-10px;transition:font-weight .2s}
 #download a+a{background:var(--blue);color:var(--cream)}#download a:hover{font-weight:700}#download span{font-size:7.4vw;line-height:1}#download small{font-size:clamp(18px,1.8vw,30px)}
 
-@media(max-width:900px) and (orientation:portrait),(max-width:620px){#stalk{display:block}
-.look{height:38vh;height:38svh;min-height:230px;z-index:1;padding:18px 0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:22px;align-items:center}#xray{height:100%}#src{font-size:clamp(12.5px,2vw,18px);height:auto;max-height:100%}
-.keys{grid-template-columns:repeat(6,1fr);padding-top:0}.keys button{font-size:9.6vw}
-#samples{display:flex;flex-direction:column}.bar{display:contents}.get{order:1;margin-top:28px;text-align:center}
+@media(max-width:900px) and (orientation:portrait),(max-width:620px){#samples{display:flex;flex-direction:column}.bar{display:contents}.get{order:1;margin-top:28px;text-align:center}
 #langs{font-size:clamp(14px,3.75vw,22px);flex-wrap:nowrap}#langs button{padding:0 .62em}
 #download{display:block}#download a{min-height:56vw}#download span{font-size:15.5vw}}
-/* a tall screen: the letter and its program side by side, and every character in one block below */
-@media(min-width:621px) and (max-aspect-ratio:4/5){#stalk{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:0;height:min(100vh,165vw);height:min(100svh,165vw);min-height:124vw}
-.look{position:static;align-self:stretch;height:auto;min-height:0;padding:clamp(24px,5vw,72px) 0 clamp(12px,2.5vw,36px);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:center}
-#xray{height:100%}#src{font-size:clamp(13px,1.75vw,34px);height:auto;max-height:100%}
-.keys{grid-template-columns:repeat(12,1fr);padding:0 0 clamp(20px,4vw,56px)}.keys button{aspect-ratio:.82;font-size:5.6vw}}
+/* the letters: fewer to a row as the window narrows. On a tall screen the letter and its program share the top; on a phone the
+   letter stays in sight above the keys and its program comes last, at full width */
+@media(max-width:1000px){.keys{grid-template-columns:repeat(13,1fr)}.keys button{height:max(40px,min(7.4vw,9vh));font-size:min(5vw,6.4vh)}}
+@media(min-width:621px) and (max-aspect-ratio:4/5){#stalk{min-height:min(100vh,165vw);min-height:min(100svh,165vw)}
+.look{padding:clamp(24px,5vw,72px) 0 clamp(12px,2.5vw,36px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#src{font-size:clamp(13px,1.75vw,34px)}
+.keys{grid-template-columns:repeat(12,1fr);padding:0 0 clamp(20px,4vw,56px)}.keys button{height:auto;aspect-ratio:.82;font-size:5.6vw}}
+@media(max-width:620px){#stalk{display:flex;flex-direction:column}.look{display:contents}#xray{position:sticky;top:0;z-index:1;height:30vh;height:30svh;min-height:180px;padding:18px 0;background:var(--bg);transition:background-color .25s}
+.keys{order:1;grid-template-columns:repeat(8,1fr);padding:0}.keys button{height:auto;aspect-ratio:.9;font-size:7.6vw}#src{order:2;font-size:12.5px;min-height:7.5em;margin:18px 0 28px}}
 @media(max-width:620px){.signs{--c:calc(100vw/3);grid-template-columns:repeat(3,1fr);grid-template-areas:"a a b" "a a b" "q g g" "d g g" "C C C" "N N p" "N N w" "Q Q t" "Q Q z" "L L L" "h e e" "j e e" "O O O" "O O O"}.signs .set{--k:var(--p,1.55)}}
 @media(max-width:480px){.long{display:none}.short{display:inline}}
 @media(max-width:700px){.stops{flex-wrap:nowrap;font-size:clamp(13px,3.55vw,18px)}.stops button{padding:0 .5em}.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}.swatches{width:100%;flex-wrap:wrap;gap:2px 14px}.swatches div{width:100%}.swatches button{flex:1;width:auto}}
@@ -179,7 +179,7 @@ around us.
 
 Charles Darwin, On the Origin of Species</pre></section>
 
-<section id="stalk" aria-label="A letter and the program that draws it"><div class="look"><svg id="xray" viewBox="0 -20 610 960" role="img"></svg><pre id="src" tabindex="0" aria-label="Its source code"></pre></div>
+<section id="stalk" aria-label="A letter and the program that draws it"><div class="look"><svg id="xray" viewBox="0 -20 610 960" role="img"></svg><pre id="src" aria-label="Its source code"></pre></div>
 <div class="keys" id="keys" role="group" aria-label="Choose a letter"></div></section>
 
 <section id="signs" class="signs" aria-label="Signs and letters, large">
@@ -226,7 +226,7 @@ function xray(c, animate) {
   g.dots.forEach(([cx, cy], i) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('r', 13); e.style.setProperty('--i', i); $('xray').append(e) });
   const b = o.getBBox(), top = Math.min(-20, b.y - 24), foot = Math.max(720, b.y + b.height + 24); $('xray').setAttribute('viewBox', `0 ${top} 610 ${foot - top}`);
   $('xray').setAttribute('aria-label', `The character ${c}` + (g.spine ? ' with the path it is drawn along' : '')); $('xray').classList.remove('draw'); if (animate && !calm.matches) { void $('xray').getBoundingClientRect(); $('xray').classList.add('draw') }
-  $('src').innerHTML = g.src.split('\n').map(l => { const at = l.match(/^ */)[0].length; return `<div style="--at:${at}ch">${tint(l.slice(at))}</div>` }).join(''); $('src').scrollTop = 0;
+  $('src').innerHTML = g.src.split('\n').map(l => { const at = l.match(/^ */)[0].length; return `<div style="--at:${at}ch">${tint(l.slice(at))}</div>` }).join('');
   if (shown) $('k' + shown.charCodeAt(0)).setAttribute('aria-pressed', false); $('k' + c.charCodeAt(0)).setAttribute('aria-pressed', true); shown = c;
 }
 $('keys').innerHTML = Object.keys(D.glyphs).sort((a, b) => { const r = c => /[a-z]/.test(c) ? 0 : /[A-Z]/.test(c) ? 1 : /\d/.test(c) ? 2 : 3; return r(a) - r(b) || (a < b ? -1 : 1) }).map(c => `<button type="button" id="k${c.charCodeAt(0)}" aria-pressed="false">${esc(c)}</button>`).join('');
