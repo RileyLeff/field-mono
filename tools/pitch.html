@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Field Mono</title>
-<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a swatch maker that saves a picture of any character, a live field station drawn in box, block and braille characters, the five weights, a place to type, three trading cards that turn over and links to download it.">
+<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a live field station drawn in box, block and braille characters, the five weights, a place to type, three trading cards that turn over, links to download it, and a swatch maker that saves a picture of any character.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*FACES*/
@@ -71,7 +71,8 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;background:currentCo
 input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:34px;margin-top:-15px;background:var(--yellow);border:0}input[type=range]::-moz-range-thumb{width:22px;height:34px;background:var(--yellow);border:0;border-radius:0}
 input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid currentColor;margin:0;cursor:pointer}input[type=checkbox]:checked{background:var(--yellow)}
 
-/* make a swatch: the wall takes the letter's colour, the controls take the label's */
+/* make a swatch, folded away under its button until asked for: the wall takes the letter's colour, the controls take the label's */
+#make{display:block;width:100%;padding:clamp(22px,4vh,44px) var(--edge);border:0;background:var(--pink);color:var(--ink);font-size:clamp(26px,3.6vw,64px);line-height:1.1;text-align:left;cursor:pointer;outline-offset:-8px}#make:hover{font-weight:700}#swatch[hidden]{display:none}
 #swatch{display:grid;grid-template-columns:8fr 6fr;background:var(--pen);transition:background-color .25s}
 #swatch canvas{display:block;justify-self:center;align-self:center;margin:clamp(28px,7vh,80px) var(--edge);width:min(100% - 2*var(--edge),66vh);width:min(100% - 2*var(--edge),66svh)}
 #mix{background:var(--bg);color:var(--fg);font-size:clamp(16px,1.28vw,26px);padding:clamp(28px,7vh,80px) var(--edge);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(14px,2.6vh,32px);transition:background-color .25s}
@@ -216,11 +217,6 @@ Charles Darwin, On the Origin of Species</pre></section>
 <div class="set" style="--at:O;--p:2.3;--bg:var(--pink);--fg:var(--ink)"><span>0O</span></div><div class="set" style="--at:L;--p:1.02;--bg:var(--orange);--fg:var(--cream)"><span>1lI</span></div>
 <div style="--at:p;--bg:var(--green);--fg:var(--pink);--k:1.1"><span>%</span></div><div style="--at:w;--bg:var(--cream);--fg:var(--blue);--k:1.4;--y:-.04em"><span>≈</span></div></section>
 
-<section id="swatch" aria-label="Make a swatch"><canvas id="chip" width="1080" height="1350" role="img"></canvas>
-<div id="mix"><div class="one"><input id="chars" maxlength="4" value="&amp;" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Up to four characters"><label><input id="cit" type="checkbox">Italic</label></div>
-<div class="stops" id="cw" role="group" aria-label="Weight"></div>
-<div class="swatches" id="cpaper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="cpen" role="group" aria-label="Letters colour">Letters<div></div></div>
-<div class="ends"><button type="button" id="save">Save</button><button type="button" id="shuffle">Shuffle</button></div></div></section>
 <section id="station"><canvas id="desk" role="img" aria-label="A live field station drawn in box, block, shade and braille characters: bird calls at dawn, a radar, the tide, the rings of a pine with their widths and carbon-13 and a count of birds"></canvas></section>
 
 <section id="weights" aria-label="Five weights, upright and italic">
@@ -233,6 +229,12 @@ Charles Darwin, On the Origin of Species</pre></section>
 
 <!-- both links are placeholders until the font has a home -->
 <section id="download" aria-label="Download"><a href="#download"><span>Download</span><small>v0.1</small></a><a href="https://github.com/"><span>GitHub</span></a></section>
+<button type="button" id="make" aria-expanded="false" aria-controls="swatch">Make a swatch</button>
+<section id="swatch" hidden aria-label="Make a swatch"><canvas id="chip" width="1080" height="1350" role="img"></canvas>
+<div id="mix"><div class="one"><input id="chars" maxlength="4" value="&amp;" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Up to four characters"><label><input id="cit" type="checkbox">Italic</label></div>
+<div class="stops" id="cw" role="group" aria-label="Weight"></div>
+<div class="swatches" id="cpaper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="cpen" role="group" aria-label="Letters colour">Letters<div></div></div>
+<div class="ends"><button type="button" id="save">Save</button><button type="button" id="shuffle">Shuffle</button></div></div></section>
 </main>
 
 <script id="data" type="application/json">/*DATA*/</script>
@@ -366,6 +368,10 @@ $('cw').onclick = e => { const b = e.target.closest('button'); if (b) { chip.wt 
 $('cit').onchange = stamp; $('chars').onfocus = () => $('chars').select();
 // only what the font has: anything else would be drawn in some other font
 $('chars').oninput = e => { if (e.isComposing) return; const t = [...$('chars').value].filter(c => D.chars.includes(c)).join('').trim(); if (t) { chip.text = t; stamp() } };
+$('make').onclick = () => {
+  const s = $('swatch'), open = s.hidden; s.hidden = !open; $('make').setAttribute('aria-expanded', open);
+  if (open) s.scrollIntoView({ block: s.offsetHeight > innerHeight ? 'start' : 'end', behavior: calm.matches ? 'auto' : 'smooth' })
+};
 // or just type, while the swatch holds the middle of the window
 addEventListener('keydown', e => {
   const b = $('swatch').getBoundingClientRect(), mid = innerHeight / 2, alt = e.getModifierState('AltGraph');
