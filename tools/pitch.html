@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Field Mono</title>
-<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a live field station drawn in box, block and braille characters, the five weights, a place to type, three trading cards that turn over, links to download it, and a swatch maker that saves a picture of any character.">
+<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a live field station drawn in box, block and braille characters, the five weights, a place to type, links to download it, three trading cards that turn over, and a swatch maker that saves a picture of any character.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*FACES*/
@@ -71,8 +71,10 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;background:currentCo
 input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:34px;margin-top:-15px;background:var(--yellow);border:0}input[type=range]::-moz-range-thumb{width:22px;height:34px;background:var(--yellow);border:0;border-radius:0}
 input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid currentColor;margin:0;cursor:pointer}input[type=checkbox]:checked{background:var(--yellow)}
 
-/* make a swatch, folded away under its button until asked for: the wall takes the letter's colour, the controls take the label's */
-#make{display:block;width:100%;padding:clamp(22px,4vh,44px) var(--edge);border:0;background:var(--pink);color:var(--ink);font-size:clamp(26px,3.6vw,64px);line-height:1.1;text-align:left;cursor:pointer;outline-offset:-8px}#make:hover{font-weight:700}#swatch[hidden]{display:none}
+/* the cards and the swatch maker are folded away, each under its own button, until asked for */
+.fold{display:block;width:100%;padding:clamp(22px,4vh,44px) var(--edge);background:var(--pink);color:var(--ink);font-size:clamp(26px,3.6vw,64px);line-height:1.1;text-align:left;outline-offset:-8px}.fold:hover{font-weight:700}#deal{background:var(--green);color:var(--cream)}
+
+/* make a swatch: the wall takes the letter's colour, the controls take the label's */
 #swatch{display:grid;grid-template-columns:8fr 6fr;background:var(--pen);transition:background-color .25s}
 #swatch canvas{display:block;aspect-ratio:4/5;justify-self:center;align-self:center;margin:clamp(28px,7vh,80px) var(--edge);width:min(100% - 2*var(--edge),66vh);width:min(100% - 2*var(--edge),66svh)}
 #mix{background:var(--bg);color:var(--fg);font-size:clamp(16px,1.28vw,26px);padding:clamp(28px,7vh,80px) var(--edge);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(14px,2.6vh,32px);transition:background-color .25s}
@@ -225,11 +227,11 @@ Charles Darwin, On the Origin of Species</pre></section>
 <section id="type"><textarea id="test" rows="1" spellcheck="false" placeholder="Type here" aria-label="Type here to try the font"></textarea>
 <div class="row"><div class="stops" id="w" role="group" aria-label="Weight"><button type="button" value="300" style="--w:300" aria-pressed="false">Light</button><button type="button" value="400" style="--w:400" aria-pressed="false">Regular</button><button type="button" value="500" style="--w:500" aria-pressed="false">Medium</button><button type="button" value="600" style="--w:600" aria-pressed="false">Semibold</button><button type="button" value="700" style="--w:700" aria-pressed="false">Bold</button></div><label><input id="it" type="checkbox">Italic</label><label>Size<input id="z" type="range" min="14" max="260" value="190"></label><div class="swatches" id="paper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="pen" role="group" aria-label="Letters colour">Letters<div></div></div></div></section>
 
-<section id="cards" aria-label="Trading cards"><div class="deck"></div><div class="picks" role="group" aria-label="Choose a card"></div></section>
-
 <!-- both links are placeholders until the font has a home -->
 <section id="download" aria-label="Download"><a href="#download"><span>Download</span><small>v0.1</small></a><a href="https://github.com/"><span>GitHub</span></a></section>
-<button type="button" id="make" aria-expanded="false" aria-controls="swatch">Make a swatch</button>
+<button type="button" class="fold" id="deal" aria-expanded="false" aria-controls="cards">Trading cards</button>
+<section id="cards" hidden aria-label="Trading cards"><div class="deck"></div><div class="picks" role="group" aria-label="Choose a card"></div></section>
+<button type="button" class="fold" id="make" aria-expanded="false" aria-controls="swatch">Make a swatch</button>
 <section id="swatch" hidden aria-label="Make a swatch"><canvas id="chip" width="1080" height="1350" role="img"></canvas>
 <div id="mix"><div class="one"><input id="chars" maxlength="4" value="&amp;" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Up to four characters"><label><input id="cit" type="checkbox">Italic</label></div>
 <div class="stops" id="cw" role="group" aria-label="Weight"></div>
@@ -346,6 +348,12 @@ function tune() {
 $('type').onclick = e => { if (e.target === $('type')) $('test').focus() };
 for (const i of ['z', 'it', 'test']) $(i).addEventListener('input', tune);
 
+/* ---- open or close what a button folds away, and bring it into view */
+function fold(button, s, opened = () => {}) {
+  const open = s.hidden; s.hidden = !open; button.setAttribute('aria-expanded', open); if (!open) return;
+  opened(); s.scrollIntoView({ block: s.offsetHeight > innerHeight ? 'start' : 'end', behavior: calm.matches ? 'auto' : 'smooth' })
+}
+
 /* ---- make a swatch: up to four characters on a colour, with a label below. The label, and the controls beside it, take
    the first of cream, ink and yellow that isn't already in use */
 const chip = { text: '&', wt: 500, paper: 7, pen: 5 }, HEFT = { 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold' };
@@ -375,10 +383,7 @@ $('cw').onclick = e => { const b = e.target.closest('button'); if (b) { chip.wt 
 $('cit').onchange = () => stamp(); $('chars').onfocus = () => $('chars').select();
 // only what the font has: anything else would be drawn in some other font
 $('chars').oninput = e => { if (e.isComposing) return; const t = [...$('chars').value].filter(c => D.chars.includes(c)).join('').trim(); if (t) { chip.text = t; stamp() } };
-$('make').onclick = () => {
-  const s = $('swatch'), open = s.hidden; s.hidden = !open; $('make').setAttribute('aria-expanded', open);
-  if (open) s.scrollIntoView({ block: s.offsetHeight > innerHeight ? 'start' : 'end', behavior: calm.matches ? 'auto' : 'smooth' })
-};
+$('make').onclick = () => fold($('make'), $('swatch'));
 // or just type, while the swatch holds the middle of the window
 addEventListener('keydown', e => {
   const b = $('swatch').getBoundingClientRect(), mid = innerHeight / 2, alt = e.getModifierState('AltGraph');
@@ -399,6 +404,7 @@ $('save').onclick = () => { const sheet = Object.assign(document.createElement('
 
 /* ---- the cards: the arrow keys, or a card's letter, while they hold the middle of the window */
 let deck = null;
+$('deal').onclick = () => ready.then(() => fold($('deal'), $('cards'), () => { if (deck) deck.fit(); else deck = makeDeck($('cards'), { Y: INK[6], T: INK[4], i: INK[2] }) }));
 addEventListener('keydown', e => {
   const b = $('cards').getBoundingClientRect(), mid = innerHeight / 2, step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (!deck || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea') || b.top > mid || b.bottom < mid) return;
@@ -407,6 +413,6 @@ addEventListener('keydown', e => {
 
 const seen = order.indexOf(recall()), asked = decodeURIComponent(location.hash.slice(1));
 go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); stamp(); heft();
-Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); deck = makeDeck($('cards'), { Y: INK[6], T: INK[5], i: INK[2] }) });
+const ready = Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); });
 addEventListener('resize', () => { tune(); heft(); sharpen(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
 }</script></body></html>
