@@ -11,7 +11,7 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
   const fit=()=>{const W=cv.parentNode.clientWidth;dpr=Math.min(devicePixelRatio||1,2);let w=Math.max(9.5,Math.min(W/104,innerHeight*.98/64));wide=W/w>=84;if(!wide)w=W<500?W/40:Math.max(11,W/60);
       const size=Math.floor(w*dpr);if(size===u&&cv.width===W*dpr)return;u=size;C=Math.floor(W*dpr/u);left=(W*dpr-C*u)>>1;
       const side=C<96?28:C<120?30:34,l=C-side,rad=Math.min(34,Math.floor(l*.44));
-      box=wide?{song:[0,0,l,16],radar:[0,16,rad,16],tide:[rad,16,l-rad,16],last:[l,0,side,21],birds:[l,21,side,11]}:{song:[0,0,C,15],tide:[0,15,C,14],last:[0,29,C,17],radar:[0,46,C,16],birds:[0,62,C,11]};R=wide?32:73;
+      box=wide?{song:[0,0,l,16],radar:[0,16,rad,16],tide:[rad,16,l-rad,16],rings:[l,0,side,21],birds:[l,21,side,11]}:{song:[0,0,C,15],tide:[0,15,C,14],rings:[0,29,C,17],radar:[0,46,C,16],birds:[0,62,C,11]};R=wide?32:73;
       cv.width=W*dpr;cv.height=R*2*u;cv.style.height=R*2*u/dpr+'px';was=[];wore={};tiles.clear();now=Array.from({length:C*R},()=>[' ',INK,INK,500])},
     put=(x,y,ch,fg,bg,w=500)=>{if(x<0||y<0||x>=C||y>=R)return;const k=now[y*C+x];k[0]=ch;k[1]=fg;if(bg)k[2]=bg;k[3]=w},
     say=(x,y,s,fg,bg,w)=>[...s].forEach((ch,i)=>put(x+i,y,ch,fg,bg,w)),
@@ -60,18 +60,26 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
         const my=base-Math.round((chart-.6)*.5);if((T+j)%2&&now[my*C+X][0]===' ')put(X,my,'╌',now[my*C+X][2]===BLUE?PINK:INK)}
       for(let j=0;j<iw;j++)if((((T+j-nowAt)%12)+12)%12===0)arm(x+1+j,y+h-1,[2,1,0,1],INK);const X=x+1+nowAt;down(X,y+7,y+h-1,2,INK);arm(X,y+h-1,[2,1,0,1],INK);join();const top=base-Math.floor((level(T)*(chart-.6)*8+2)/8);for(let r=top;r<=base;r++)now[r*C+X][1]=CREAM;put(X,top,'◆',RED,undefined,700)};
 
-  /* ---- a core of the marsh, pushed down a row at a time: peat and mud, and the sand that each big storm left */
-  const BEDS=[[4,'peat'],[1,'sand','1962'],[1,'peat'],[1,'sand','1933'],[3,'peat'],[3,'mud'],[1,'sand','1821'],[2,'mud'],[3,'shell'],[9,'clay']],
-    LOOK={peat:['~-~ ~~ -',MOSS,INK],sand:['.:·.∙:',INK,YELLOW],mud:['= -= ',PINK,NAVY],shell:['()c(C) ',RED,CREAM],clay:['─ ─ ',NAVY,BLUE]};
-  function last(){const b=box.last,[x,y,w,h]=b,iw=w-2,rows=h-3,Y=y+2,DOWN=5,HOLD=130,ROUND_=rows*DOWN+HOLD,m=t-230+ROUND_-HOLD+20,age=((m%ROUND_)+ROUND_)%ROUND_,at=Math.min(rows,Math.floor(age/DOWN)),tw=iw>34?17:11,X=x+(iw>34?9:6);
-      frame(b,1,CREAM,RED,'core');for(let r=0;r<rows;r++)for(let q=0;q<iw;q++){const k=r/rows+.2*(h1(q*3.3+r*17.9)-.5);put(x+1+q,Y+r,k<.12?' ':k<.42?'░':k<.75?'▒':'▓','#b81f0d')}
-      for(let q=0;q<iw;q++)put(x+1+q,y+1,'wlwfwlwwf'[Math.floor(h1(q*5.1)*9)],PINK,RED,600);
-      const beds=[];for(const[n,k,yr]of BEDS)for(let i=0;i<n;i++)beds.push([k,i?0:yr]);
-      for(let r=0;r<at;r++){const[k,yr]=beds[r],[set,fg,bg]=LOOK[k];for(let q=1;q<tw-1;q++)put(X+q,Y+r,set[Math.floor(h1(q*7.7+r*31.3)*set.length)],fg,bg,k==='sand'||k==='shell'?700:500);for(const q of[0,tw-1])put(X+q,Y+r,' ',CREAM,RED);
-        if(yr&&at===rows&&age>rows*DOWN+4+r*2){arm(X+tw-1,Y+r,[3,1,3,0],CREAM);for(let q=0;q<2;q++)arm(X+tw+q,Y+r,[0,1,0,1],CREAM);say(X+tw+2,Y+r,' '+yr+' ',INK,YELLOW,700)}}
-      across(X,y+1,X+tw-1,3,CREAM);if(at)for(const q of[X,X+tw-1]){down(q,y+1,Y+at-1,3,CREAM);arm(q,Y+at-1,[3,0,3,0],CREAM)}for(let r=3;r<rows;r+=4)arm(x,Y+r,[1,1,1,0],CREAM);
-      const mid=X+(tw>>1);arm(mid,y,[0,1,1,1],CREAM);arm(mid,y+1,[1,3,0,3],CREAM);for(const i of arms.keys()){const q=i%C,r=(i-q)/C;if(r===y+1||(r>=Y&&(q===X||q===X+tw-1)))now[i][2]=RED}join();
-      for(let r=3;r<rows;r+=4)say(x+1,Y+r,String((r+1)*5),CREAM,RED,700);const cm=(at*.05).toFixed(2)+' m';say(x+w-cm.length-4,y,' '+cm+' ',CREAM,RED,700)}
+  /* ---- a pine at the edge of the marsh, 2003 to 2026: its rings out to the bark, and under each ring how wide it is and
+     its carbon-13. Salt narrows the rings, and as the needles close against it the carbon turns heavier */
+  const WIDE=[4.4,2.2,1.9,2.6,2.3,2.7,2.9,2.1,1.8,2.2,1.7,1.9,2,1.5,1.7,1.6,1.3,1.4,1.2,1.1,1.1,1,.9,.8],
+    HEAVY=[27.1,25.6,25.4,26,25.8,26.2,26.4,25.7,25.2,25.5,24.9,25.1,25.3,24.6,24.9,24.7,24.2,24.4,24,23.8,23.9,23.5,23.2,22.9];
+  function rings(){const b=box.rings,[x,y,w,h]=b,iw=w-2,ih=h-2,N=WIDE.length,LATE='#b23a00',wood=ih>16?8:6,bars=ih>16?4:3,line=ih-wood-bars-1,k=(iw-2)/WIDE.reduce((a,v)=>a+v);
+      const ends=[];WIDE.reduce((a,v,i)=>ends[i]=a+v*k,0);const ring=q=>{const i=ends.findIndex(e=>q<e);return i<0?N:i},mids=ends.map((e,i)=>e-WIDE[i]*k/2);frame(b,1,CREAM,BLUE,'tree rings');
+      for(let r=0;r<wood;r++)for(let q=0;q<iw;q++){const bow=(2*r+1-wood)**2/70,a=q+bow,i=ring(a),j=ring(a+1),X=x+1+q,Y=y+1+r,wd=WIDE[i]*k;
+        if(i===N){if(a<ends[N-1]+1.6)put(X,Y,'▓',INK,LATE)}
+        else if(j-i>1)put(X,Y,'║',LATE,YELLOW);
+        else if(j>i){const e=ends[i]-a;e<.42?put(X,Y,'▎',LATE,YELLOW):e<.75?put(X,Y,'┃',LATE,YELLOW):put(X,Y,'▊',YELLOW,LATE)}      /* the dark edge of a ring: always as thick, in one of three places */
+        else{const f=1-(ends[i]-a-.5)/wd;put(X,Y,wd<1.3||f<.3?' ':f<.6?'░':'▒',ORANGE,YELLOW)}}
+      const top=y+1+wood,foot=top+bars,Y0=foot+1;                          /* the row for the reading, the last row of the bars, the first of the line */
+      for(let q=0;q<Math.ceil(ends[N-1]);q++){const e=Math.max(1,Math.round(WIDE[Math.min(N-1,ring(q+.5))]/4.7*bars*8));for(let r=0;r<bars;r++){const f=Math.max(0,Math.min(8,e-r*8));if(f)put(x+1+q,foot-r,' ▁▂▃▄▅▆▇ '[f],YELLOW,f===8?YELLOW:BLUE)}}
+      const dots=new Map(),H=line*4,at=i=>[mids[i]*2-.5,(H-3)*(HEAVY[i]-22.9)/4.4],dot=(X,Y)=>{X=Math.round(X);Y=Math.round(Y);const n=(Y>>2)*iw+(X>>1);dots.set(n,(dots.get(n)||0)|[1,2,4,64,8,16,32,128][(Y&3)+(X&1)*4])};
+      for(let i=1;i<N;i++){const[a,c]=at(i-1),[d,e]=at(i),n=Math.ceil(Math.max(Math.abs(d-a),Math.abs(e-c))*2);for(let s=0;s<=n;s++)for(const o of[0,1])dot(a+(d-a)*s/n,c+(e-c)*s/n+o)}
+      for(const[n,bits]of dots)put(x+1+n%iw,Y0+Math.floor(n/iw),String.fromCharCode(0x2800+bits),PINK,BLUE,700);
+      const i=Math.floor(t/8+4)%N,X=x+1+Math.floor(mids[i]);const cap=[...Array(bars)].map((_,r)=>(foot-r)*C+X).find(n=>'▁▂▃▄▅▆▇'.includes(now[n][0])),edge=cap&&now[cap][0];down(X,y+1,y+h-1,2,CREAM);arm(X,y+h-1,[2,1,0,1],CREAM);join();now[(y+1)*C+X][0]='┃';for(let r=y+1;r<=foot;r++){const n=now[r*C+X];if(n[2]!==BLUE)n[1]=INK}if(cap){now[cap][0]=edge;now[cap][1]=YELLOW}
+      put(X,Y0+Math.floor((at(i)[1]+1)/4),'◆',PINK,BLUE,700);
+      say(x+2,top,String(2003+i),CREAM,BLUE,700);const mm=WIDE[i].toFixed(1)+' mm',pm='−'+HEAVY[i].toFixed(1)+' ‰';say(x+Math.floor((w-mm.length)/2)-1,top,mm,YELLOW,BLUE,700);say(x+w-2-pm.length,top,pm,PINK,BLUE,700);
+      say(x+2,y+h-1,' δ¹³C ',PINK,BLUE,700)}
 
   /* ---- the count: double lines, and bars to the eighth of a cell. A bird is added when its call has gone by */
   const birds=()=>{const b=box.birds,[x,y,w]=b,mid=x+15,START=[23,4,41,31,17],names=[...CALLS.map(k=>k[0]),'black duck'],n=i=>START[i]+(i<4?tally(i)%9:0);frame(b,3,INK,CREAM,'birds');down(mid,y,y+10,1,INK);arm(mid,y,[0,3,1,3],INK);arm(mid,y+10,[1,3,0,3],INK);
@@ -83,7 +91,7 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
      blocks are stretched by less than a pixel to reach both edges of it */
   const tiles=new Map(),tile=k=>{const key=k.join();let o=tiles.get(key);if(!o){const[ch,fg,bg,w]=k;o=document.createElement('canvas');o.width=u;o.height=2*u;const q=o.getContext('2d');q.fillStyle=bg;q.fillRect(0,0,u,2*u);q.fillStyle=fg;q.font=`${w} ${u/.61}px ${FONT}`;
       const up=u*.96/.61,b=Math.round(up);if(ch>='─'&&ch<='▟')q.setTransform(1,0,0,Math.max(b/up,(2*u-b)/(2*u-up))+.015,0,b);else q.translate(0,b);q.fillText(ch,0,0);if(tiles.size>4000)tiles.clear();tiles.set(key,o)}return[key,o]};
-  const draw=()=>{large=[];song();radar();tide();last();birds();
+  const draw=()=>{large=[];song();radar();tide();rings();birds();
       const cells=now.map(tile),fresh=large.filter(o=>{const[x,y,w,h]=o.at;let odd=wore[o.id]!==o.sig;for(let r=y;r<y+h&&!odd;r++)for(let q=x;q<x+w;q++)if(was[r*C+q]!==cells[r*C+q][0]){odd=true;break}
         if(odd){wore[o.id]=o.sig;for(let r=y;r<y+h;r++)for(let q=x;q<x+w;q++)was[r*C+q]=''}return odd});
       now.forEach((k,i)=>{const[key,o]=cells[i];if(was[i]===key)return;was[i]=key;const x=i%C,y=(i-x)/C;c.drawImage(o,left+x*u,y*2*u);c.fillStyle=k[2];if(!x)c.fillRect(0,y*2*u,left,2*u);if(x===C-1)c.fillRect(left+C*u,y*2*u,cv.width,2*u)});
