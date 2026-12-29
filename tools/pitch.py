@@ -6,13 +6,14 @@ letter below appears with the function that draws it. The programs are shown wit
 
     PYTHONPATH=. uv run python tools/pitch.py
 """
-import base64, inspect, json, os, re, sys, textwrap, unicodedata
+import base64, inspect, json, math, os, re, sys, textwrap
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from fontTools.ttLib import TTFont
+from pathops import Path
 from fieldtype import fieldmono as F
-from fieldtype.clean import Glyph, Stroke
+from fieldtype.clean import Glyph, Stroke, _cross
 
 OUT = os.path.join(ROOT, 'build', 'field-mono')
 BASIC = [chr(c) for c in range(33, 127)]
@@ -39,24 +40,94 @@ def path(cs, dx=0):
     return ''.join('M' + n(c[0]) + ''.join(('L' if s[0] == 'L' else 'C') + ' '.join(map(n, s[1:])) for s in c[1:]) + 'Z' for c in cs)
 
 
+mid = lambda p, q: ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+
+
+class Traced(Glyph):
+    """A glyph that also keeps the line down the middle of each shape it is given as an outline: runs of straight lines,
+    curves, and dots as (centre, half width, half height)."""
+    def __init__(self, *a):
+        super().__init__(*a); self.runs, self.curves, self.spots = [], [], []
+
+    def run(self, *pts): self.runs += [list(e) for e in zip(pts, pts[1:])]
+
+    def vee(self, xl, xr, y, xa, ya, wt=1.0):
+        n = len(self.runs); super().vee(xl, xr, y, xa, ya, wt); del self.runs[n:]
+        self.run((xl, y), (xa, ya), (xr, y))
+
+    def bent(self, pts, wt=1.0, flat=None):
+        n = len(self.runs); super().bent(pts, wt, flat); del self.runs[n:]
+        self.run(*pts)
+
+    def poly(self, *p):
+        super().poly(*p)
+        m = lambda i, j: mid(p[i], p[j])
+        if len(p) == 4:                                 # a bar or a diagonal: from the middle of one end to the other
+            a, b = max((m(0, 1), m(2, 3)), (m(1, 2), m(3, 0)), key=lambda e: math.dist(*e))
+            if math.dist(a, b) > 60: self.run(a, b)     # shorter ones only fill a corner
+        elif len(p) == 5:                               # the flag of the 1, run on into its stem
+            a, (dx, dy) = m(1, 2), (p[0][0] - p[1][0], p[0][1] - p[1][1])
+            self.run(a, (310, a[1] + (310 - a[0]) * dy / dx))
+        elif len(p) == 7: self.run(m(0, 1), m(5, 6), m(3, 4))                               # the V of the M
+        elif len(p) == 8: self.run(*(m(k, 7 - k) for k in range(4)))                        # the tilde
+        elif len(p) == 13: self.run(m(0, 1), m(11, 12), m(3, 4), m(8, 9), m(6, 7))          # w and W
+
+    def blob(self, x0, y0, x1, y1, k=0.86):
+        super().blob(x0, y0, x1, y1, k); self.spots.append((mid((x0, y0), (x1, y1)), (x1 - x0) / 2, (y1 - y0) / 2))
+
+    def outline(self, start, *segs):                    # the comma: out of the middle of its dot and down its tail
+        super().outline(start, *segs)
+        c, end = (segs[0][2][0], start[1]), mid(segs[3], segs[4])
+        x, d = start[0] - abs(segs[4][0] - segs[3][0]) / 2, end[1] - c[1]
+        self.curves.append((c, (x, c[1] + 0.12 * d), (x, c[1] + 0.6 * d), end))
+
+
+def corners(g, inside, strokes):
+    """The runs of g with their ends taken to where the lines meet: into the bar a diagonal stops at, then onto the line
+    that ends beside it."""
+    for r in g.runs:
+        (ax, ay), (bx, by) = r
+        if abs(ax - bx) < 1 or abs(ay - by) < 1: continue
+        dx, dy = (bx - ax) * F.HH / abs(by - ay), math.copysign(F.HH, by - ay)
+        for i, q in ((0, (ax - dx, ay - dy)), (1, (bx + dx, by + dy))):
+            if inside.contains(q): r[i] = q
+    straight = [[s.segs[0][1][0], s.segs[0][1][3]] for s in strokes if len(s.segs) == 1 and s.segs[0][0] == 'L']
+    for i, r in enumerate(g.runs):
+        for o in g.runs[:i] + straight:
+            at = _cross(r[0], (r[1][0] - r[0][0], r[1][1] - r[0][1]), o[0], (o[1][0] - o[0][0], o[1][1] - o[0][1]))
+            if not at: continue
+            m, n = (min((0, 1), key=lambda e: math.dist(v[e], at)) for v in (r, o))
+            if math.dist(r[m], at) < 62 and math.dist(o[n], at) < 62: r[m] = o[n] = at
+    return g.runs
+
+
 def spine(ch):
     """The centrelines a glyph is drawn from, in the same place as its outline, and the points the code names."""
     fn, wt, _, k = F.GLYPHS[ch]
-    outline = [q for c in F.contours(ch) for q in [c[0]] + [p for e in c[1:] for p in e[1:]]]
-    g = Glyph(F.P, wt, k or (F.P.KC if ch.isupper() or ch.isdigit() or ch in '$&?@' else F.P.K))
+    points = lambda cs: [q for c in cs for q in [c[0]] + [p for e in c[1:] for p in e[1:]]]
+    g = Traced(F.P, wt, k or (F.P.KC if ch.isupper() or ch.isdigit() or ch in '$&?@' else F.P.K))
     fn(g)
-    raw = [q for c in g.contours() for q in [c[0]] + [p for e in c[1:] for p in e[1:]]]
-    s = (max(q[0] for q in outline) - min(q[0] for q in outline)) / (max(q[0] for q in raw) - min(q[0] for q in raw))
-    at = lambda p: (300 + (p[0] - 300) * s + 5, p[1])
-    lines, dots = [], []
-    for sh in g.shapes:
-        if not isinstance(sh, Stroke): continue
-        pts = [at(sh.segs[0][1][0])] + [at(seg[3]) for _, seg in sh.segs]
-        lines.append('M%d %d' % (round(pts[0][0]), round(F.CAP - pts[0][1])) + ''.join(
-            ('L%d %d' % (round(at(c[3])[0]), round(F.CAP - c[3][1]))) if kind == 'L' else
-            'C' + ' '.join('%d %d' % (round(at(p)[0]), round(F.CAP - p[1])) for p in c[1:]) for kind, c in sh.segs))
-        dots += [(round(x), round(F.CAP - y)) for x, y in pts if -400 < y < 1200 and -200 < x < 800]
-    return ''.join(lines), sorted(set(dots))
+    inside = Path()
+    for c in (c for s in g.shapes for c in s.contours()):       # before the whole glyph is turned or mirrored, as the lines are
+        inside.moveTo(*c[0])
+        for e in c[1:]: (inside.lineTo if e[0] == 'L' else inside.cubicTo)(*(v for q in e[1:] for v in q))
+        inside.close()
+    strokes = [s for sh in g.shapes for s in getattr(sh, 'arms', [sh]) if isinstance(s, Stroke)]
+    width = lambda cs: max(q[0] for q in points(cs)) - min(q[0] for q in points(cs))
+    s = width(F.contours(ch)) / width(g.contours())
+
+    def at(p):
+        x, y = g._m(p) if g.matrix else p
+        return round(300 + (x - 300) * s + 5), round(F.CAP - y)
+
+    line = lambda a, b: ('L', (a, a, b, b))
+    drawn = [st.segs for st in strokes] + [[line(*r)] for r in corners(g, inside, strokes)] + [[('C', c)] for c in g.curves]
+    dots = {at(q) for segs in drawn for q in [segs[0][1][0]] + [c[3] for _, c in segs]} | {at(c) for c, _, _ in g.spots}
+    for (x, y), w, h in g.spots: drawn += [[line((x - w, y), (x + w, y))], [line((x, y - h), (x, y + h))]]
+    out = ''.join('M%d %d' % at(segs[0][1][0]) + ''.join(
+        'L%d %d' % at(c[3]) if kind == 'L' else 'C' + ' '.join('%d %d' % at(p) for p in c[1:]) for kind, c in segs) for segs in drawn)
+    assert out, 'no line for ' + ch
+    return out, sorted((x, y) for x, y in dots if -200 < x < 800 and -500 < y < 1100)
 
 
 F.set_weight(*F.REG)
