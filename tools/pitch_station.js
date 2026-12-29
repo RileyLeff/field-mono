@@ -61,7 +61,8 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
       for(let j=0;j<iw;j++)if((((T+j-nowAt)%12)+12)%12===0)arm(x+1+j,y+h-1,[2,1,0,1],INK);const X=x+1+nowAt;down(X,y+7,y+h-1,2,INK);arm(X,y+h-1,[2,1,0,1],INK);join();const top=base-Math.floor((level(T)*(chart-.6)*8+2)/8);for(let r=top;r<=base;r++)now[r*C+X][1]=CREAM;put(X,top,'◆',RED,undefined,700)};
 
   /* ---- a pine at the edge of the marsh, 2003 to 2026: its rings out to the bark, and under each ring how wide it is and
-     its carbon-13. Salt narrows the rings, and as the needles close against it the carbon turns heavier */
+     its carbon-13. Salt narrows the rings, and as the needles close against it the carbon turns heavier.
+     HEAVY is in parts per thousand below the standard, shown as a percentage */
   const WIDE=[4.4,2.2,1.9,2.6,2.3,2.7,2.9,2.1,1.8,2.2,1.7,1.9,2,1.5,1.7,1.6,1.3,1.4,1.2,1.1,1.1,1,.9,.8],
     HEAVY=[27.1,25.6,25.4,26,25.8,26.2,26.4,25.7,25.2,25.5,24.9,25.1,25.3,24.6,24.9,24.7,24.2,24.4,24,23.8,23.9,23.5,23.2,22.9];
   function rings(){const b=box.rings,[x,y,w,h]=b,iw=w-2,ih=h-2,N=WIDE.length,LATE='#b23a00',wood=ih>16?8:6,bars=ih>16?4:3,line=ih-wood-bars-1,k=(iw-2)/WIDE.reduce((a,v)=>a+v);
@@ -78,8 +79,8 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
       for(const[n,bits]of dots)put(x+1+n%iw,Y0+Math.floor(n/iw),String.fromCharCode(0x2800+bits),PINK,BLUE,700);
       const i=Math.floor(t/8+4)%N,X=x+1+Math.floor(mids[i]);const cap=[...Array(bars)].map((_,r)=>(foot-r)*C+X).find(n=>'▁▂▃▄▅▆▇'.includes(now[n][0])),edge=cap&&now[cap][0];down(X,y+1,y+h-1,2,CREAM);arm(X,y+h-1,[2,1,0,1],CREAM);join();now[(y+1)*C+X][0]='┃';for(let r=y+1;r<=foot;r++){const n=now[r*C+X];if(n[2]!==BLUE)n[1]=INK}if(cap){now[cap][0]=edge;now[cap][1]=YELLOW}
       put(X,Y0+Math.floor((at(i)[1]+1)/4),'◆',PINK,BLUE,700);
-      say(x+2,top,String(2003+i),CREAM,BLUE,700);const mm=WIDE[i].toFixed(1)+' mm',pm='−'+HEAVY[i].toFixed(1)+' ‰';say(x+Math.floor((w-mm.length)/2)-1,top,mm,YELLOW,BLUE,700);say(x+w-2-pm.length,top,pm,PINK,BLUE,700);
-      say(x+2,y+h-1,' δ¹³C ',PINK,BLUE,700)}
+      say(x+2,top,String(2003+i),CREAM,BLUE,700);const mm=WIDE[i].toFixed(1)+' mm',pm='−'+(HEAVY[i]/10).toFixed(2)+'%';say(x+Math.floor((w-mm.length)/2)-1,top,mm,YELLOW,BLUE,700);say(x+w-2-pm.length,top,pm,PINK,BLUE,700);
+      say(x+2,y+h-1,' δ13C ',PINK,BLUE,700)}
 
   /* ---- the count: double lines, and bars to the eighth of a cell. A bird is added when its call has gone by */
   const birds=()=>{const b=box.birds,[x,y,w]=b,mid=x+15,START=[23,4,41,31,17],names=[...CALLS.map(k=>k[0]),'black duck'],n=i=>START[i]+(i<4?tally(i)%9:0);frame(b,3,INK,CREAM,'birds');down(mid,y,y+10,1,INK);arm(mid,y,[0,3,1,3],INK);arm(mid,y+10,[1,3,0,3],INK);
