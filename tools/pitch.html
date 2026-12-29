@@ -45,10 +45,10 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 .keys button{aspect-ratio:.92;font-size:min(5vw,96px);line-height:1;outline-offset:-4px}.keys button:hover{font-weight:700}.keys button[aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
 
 /* signs */
-.signs{--c:calc(100vw/6);display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:var(--c);grid-template-areas:"a a b g g d" "a a b g g q" "t Q Q h e e" "z Q Q j e e";font-weight:var(--wt,500)}
+.signs{--c:calc(100vw/8);display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:var(--c);grid-template-areas:"a a b g g q N N" "a a b g g d N N" "C C C C p L L L" "C C C C w L L L" "z Q Q O O h e e" "t Q Q O O j e e";font-weight:var(--wt,500)}
 .signs div{grid-area:var(--at);display:grid;place-content:center;overflow:hidden;background:var(--bg);color:var(--fg);font-size:calc(var(--c)*var(--k,1));line-height:1}.signs span{transform:translateY(var(--y,0))}
 
-#more{grid-template-areas:"a a a a b b" "a a a a b b" "c c d d d e" "c c d d d f"}#more .set{--k:1.5}
+.signs .set{--k:1.5}
 
 /* the field station */
 #station{background:var(--ink)}#station canvas{display:block;width:100%}
@@ -72,21 +72,20 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 
 /* the way out */
 #download{display:grid;grid-template-columns:8fr 6fr}#download a{display:flex;flex-direction:column;justify-content:space-between;min-height:min(48vh,27vw);padding:clamp(24px,5vh,56px) var(--edge);background:var(--yellow);color:var(--ink);text-decoration:none;font-weight:500;outline-offset:-10px;transition:font-weight .2s}
-#download a+a{background:var(--ink);color:var(--cream)}#download a:hover{font-weight:700}#download span{font-size:7.4vw;line-height:1}#download small{font-size:clamp(18px,1.8vw,30px)}
+#download a+a{background:var(--blue);color:var(--cream)}#download a:hover{font-weight:700}#download span{font-size:7.4vw;line-height:1}#download small{font-size:clamp(18px,1.8vw,30px)}
 
 @media(max-width:900px) and (orientation:portrait),(max-width:620px){#stalk{display:block}
 .look{height:38vh;height:38svh;min-height:230px;z-index:1;padding:18px 0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:22px;align-items:center}#xray{height:100%}#src{font-size:clamp(12.5px,2vw,18px);height:auto;max-height:100%}
 .keys{grid-template-columns:repeat(6,1fr);padding-top:0}.keys button{font-size:9.6vw}
 #samples{display:flex;flex-direction:column}.bar{display:contents}.get{order:1;margin-top:28px;text-align:center}
 #langs{font-size:clamp(14px,3.75vw,22px);flex-wrap:nowrap}#langs button{padding:0 .62em}
-.signs{--c:calc(100vw/3);grid-template-columns:repeat(3,1fr);grid-template-areas:"a a b" "a a b" "d g g" "q g g" "Q Q t" "Q Q z" "h e e" "j e e"}
-#more{grid-template-areas:"a a a" "b b e" "b b f" "d d d" "c c c" "c c c"}#more .set{--k:var(--p,1.55)}
 #download{display:block}#download a{min-height:56vw}#download span{font-size:15.5vw}}
 /* a tall screen: the letter and its program side by side, and every character in one block below */
 @media(min-width:621px) and (max-aspect-ratio:4/5){#stalk{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:0;height:min(100vh,165vw);height:min(100svh,165vw);min-height:124vw}
 .look{position:static;align-self:stretch;height:auto;min-height:0;padding:clamp(24px,5vw,72px) 0 clamp(12px,2.5vw,36px);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:center}
 #xray{height:100%}#src{font-size:clamp(13px,1.75vw,34px);height:auto;max-height:100%}
 .keys{grid-template-columns:repeat(12,1fr);padding:0 0 clamp(20px,4vw,56px)}.keys button{aspect-ratio:.82;font-size:5.6vw}}
+@media(max-width:620px){.signs{--c:calc(100vw/3);grid-template-columns:repeat(3,1fr);grid-template-areas:"a a b" "a a b" "q g g" "d g g" "C C C" "N N p" "N N w" "Q Q t" "Q Q z" "L L L" "h e e" "j e e" "O O O" "O O O"}.signs .set{--k:var(--p,1.55)}}
 @media(max-width:480px){.long{display:none}.short{display:inline}}
 @media(max-width:700px){.stops{flex-wrap:nowrap;font-size:clamp(13px,3.55vw,18px)}.stops button{padding:0 .5em}.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}.swatches{width:100%;flex-wrap:wrap;gap:2px 14px}.swatches div{width:100%}.swatches button{flex:1;width:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -189,7 +188,10 @@ Charles Darwin, On the Origin of Species</pre></section>
 <div style="--at:q;--bg:var(--orange);--fg:var(--ink);--k:1.12;--y:0.002em"><span>?</span></div><div style="--at:t;--bg:var(--blue);--fg:var(--pink);--k:1.04;--y:-0.023em"><span>@</span></div>
 <div style="--at:Q;--bg:var(--yellow);--fg:var(--blue);--k:1.86;--y:-0.070em"><span>Q</span></div><div style="--at:h;--bg:var(--ink);--fg:var(--orange);--k:1.14;--y:0.000em"><span>#</span></div>
 <div style="--at:e;--bg:var(--green);--fg:var(--cream);--k:2.22;--y:0.000em"><span>8</span></div><div style="--at:z;--bg:var(--red);--fg:var(--cream);--k:1.65;--y:-0.040em"><span>~</span></div>
-<div style="--at:j;--bg:var(--cream);--fg:var(--red);--k:1.13;--y:-0.005em"><span>J</span></div></section>
+<div style="--at:j;--bg:var(--cream);--fg:var(--red);--k:1.13;--y:-0.005em"><span>J</span></div>
+<div class="set" style="--at:C;--p:1.16;--y:-.05em;--bg:var(--blue);--fg:var(--yellow)"><span>::&lt;&gt;</span></div><div class="set" style="--at:N;--bg:var(--red);--fg:var(--cream)"><span>69</span></div>
+<div class="set" style="--at:O;--p:2.3;--bg:var(--pink);--fg:var(--ink)"><span>0O</span></div><div class="set" style="--at:L;--p:1.02;--bg:var(--orange);--fg:var(--cream)"><span>1lI</span></div>
+<div style="--at:p;--bg:var(--green);--fg:var(--pink);--k:1.1"><span>%</span></div><div style="--at:w;--bg:var(--cream);--fg:var(--blue);--k:1.4;--y:-.04em"><span>≈</span></div></section>
 
 <section id="station"><canvas id="desk" role="img" aria-label="A live field station drawn in box, block, shade and braille characters: bird calls at dawn, a radar, the tide, the rings of a pine with their widths and carbon-13 and a count of birds"></canvas></section>
 
@@ -198,11 +200,6 @@ Charles Darwin, On the Origin of Species</pre></section>
 
 <section id="type"><textarea id="test" rows="1" spellcheck="false" placeholder="Type here" aria-label="Type here to try the font"></textarea>
 <div class="row"><div class="stops" id="w" role="group" aria-label="Weight"><button type="button" value="300" style="--w:300" aria-pressed="false">Light</button><button type="button" value="400" style="--w:400" aria-pressed="false">Regular</button><button type="button" value="500" style="--w:500" aria-pressed="false">Medium</button><button type="button" value="600" style="--w:600" aria-pressed="false">Semibold</button><button type="button" value="700" style="--w:700" aria-pressed="false">Bold</button></div><label><input id="it" type="checkbox">Italic</label><label>Size<input id="z" type="range" min="14" max="260" value="190"></label><div class="swatches" id="paper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="pen" role="group" aria-label="Letters colour">Letters<div></div></div></div></section>
-
-<section id="more" class="signs" aria-label="More signs and letters, large">
-<div class="set" style="--at:a;--p:1.16;--y:-.05em;--bg:var(--blue);--fg:var(--yellow)"><span>::&lt;&gt;</span></div><div class="set" style="--at:b;--bg:var(--red);--fg:var(--cream)"><span>69</span></div>
-<div class="set" style="--at:c;--p:2.3;--bg:var(--pink);--fg:var(--ink)"><span>0O</span></div><div class="set" style="--at:d;--p:1.02;--bg:var(--orange);--fg:var(--cream)"><span>1lI</span></div>
-<div style="--at:e;--bg:var(--green);--fg:var(--pink);--k:1.1"><span>%</span></div><div style="--at:f;--bg:var(--cream);--fg:var(--blue);--k:1.4;--y:-.04em"><span>≈</span></div></section>
 
 <!-- both links are placeholders until the font has a home -->
 <section id="download" aria-label="Download"><a href="#download"><span>Download</span><small>v0.1</small></a><a href="https://github.com/"><span>GitHub</span></a></section>
@@ -281,7 +278,7 @@ function work(at) { requestAnimationFrame(work); if (at - beat < 110 || calm.mat
 document.querySelectorAll('[href="#download"]').forEach(a => a.onclick = e => { e.preventDefault(); $('download').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) });
 
 /* ---- the signs put on weight as they go by */
-function heft() { for (const id of ['signs', 'more']) { const b = $(id).getBoundingClientRect(); if (calm.matches || b.bottom < 0 || b.top > innerHeight) continue; $(id).style.setProperty('--wt', Math.round(300 + 400 * clamp((innerHeight - b.top) / (innerHeight + b.height) * 1.5 - .25))) } }
+function heft() { const b = $('signs').getBoundingClientRect(); if (calm.matches || b.bottom < 0 || b.top > innerHeight) return; $('signs').style.setProperty('--wt', Math.round(300 + 400 * clamp((innerHeight - b.top) / (innerHeight + b.height) * 1.5 - .25))) }
 addEventListener('scroll', heft, { passive: true });
 
 /* ---- your turn */
