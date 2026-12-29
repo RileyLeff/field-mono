@@ -1,5 +1,5 @@
 """Write build/field-mono/pitch.html, the page that sells Field Mono, from tools/pitch.html, tools/pitch_scene.js,
-tools/pitch_station.js and the built web fonts.
+tools/pitch_station.js, the trading cards (tools/cards.js, tools/deck.js, tools/deck.css) and the built web fonts.
 
 Everything it shows comes from the font itself. The three landscapes at the top are typed on one character grid, and each
 letter below appears with the function that draws it. The programs are shown without their comments.
@@ -176,10 +176,10 @@ chars = [chr(c) for c in cmap if chr(c).isprintable() and not chr(c).isspace()]
 data = dict(glyphs=glyphs, count=len(cmap), chars=''.join(chars), names=[title(c) for c in chars])
 read = lambda name: open(os.path.join(ROOT, 'tools', name)).read()
 page = template = read('pitch.html')
-scene, station = read('pitch_scene.js'), read('pitch_station.js')
-page = page.replace('/*FACES*/', faces()).replace('/*SCENE*/', scene).replace('/*STATION*/', station).replace('/*DATA*/', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
+scene, station, cards = read('pitch_scene.js'), read('pitch_station.js'), read('cards.js') + read('deck.js')
+page = page.replace('/*FACES*/', faces()).replace('/*SCENE*/', scene).replace('/*STATION*/', station).replace('/*CARDS*/', cards).replace('/*DECK*/', read('deck.css')).replace('/*DATA*/', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
 have = set(map(chr, cmap))
-missing = {c for c in re.sub(r'<style>.*?</style>', '', template, flags=re.S) + scene + station if c > '~'} - have
+missing = {c for c in re.sub(r'<style>.*?</style>', '', template, flags=re.S) + scene + station + cards if c > '~'} - have
 if missing: sys.exit('not in the font: ' + ' '.join(sorted(missing)))
 open(os.path.join(OUT, 'pitch.html'), 'w').write(page)
 print('build/field-mono/pitch.html', len(page) // 1024, 'KB,', len(cmap), 'characters')

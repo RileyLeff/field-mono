@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Field Mono</title>
-<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a live field station drawn in box, block and braille characters, the five weights, a place to type, a swatch maker that saves a picture of any character and links to download it.">
+<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a swatch maker that saves a picture of any character, a live field station drawn in box, block and braille characters, the five weights, a place to type, three trading cards that turn over and links to download it.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*FACES*/
@@ -84,6 +84,14 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 /* upright, the swatch leaves room for the controls, so both are in view together */
 @media(max-aspect-ratio:1/1),(max-width:700px){#swatch{grid-template-columns:minmax(0,1fr)}#swatch canvas{margin:20px var(--edge);width:clamp(190px,(100vh - 480px)*.8,100% - 2*var(--edge));width:clamp(190px,(100svh - 480px)*.8,100% - 2*var(--edge))}
 #mix{gap:14px;padding:20px var(--edge) 24px}#mix .swatches{gap:4px}#mix .swatches button{height:44px}#chars{font-size:44px}#mix .stops{font-size:clamp(13px,3.55vw,20px)}}
+
+/* the trading cards */
+/*DECK*/
+#cards{--w:min(74vw,(100vh - 210px)*1.75);--w:min(74vw,(100svh - 210px)*1.75);background:var(--ground,var(--green));color:var(--cream);padding:clamp(28px,6vh,64px) 0 clamp(24px,4vh,40px);transition:background-color .35s}
+.picks{margin-top:clamp(20px,3.4vh,36px)}
+/* a turning card swings taller than it lies, so the strip has room above and below that it doesn't take from the page */
+@media(min-aspect-ratio:1001/1000){#cards .deck{padding-block:calc(var(--w)*.09);margin-block:calc(var(--w)*-.09);pointer-events:none}#cards .deck button{pointer-events:auto}#cards .picks{position:relative}}
+@media(max-aspect-ratio:1/1){#cards{--w:calc(100vw - 2*var(--edge));padding:var(--edge) 0}}
 
 /* the way out */
 #download{display:grid;grid-template-columns:8fr 6fr}#download a{display:flex;flex-direction:column;justify-content:space-between;min-height:min(48vh,27vw);padding:clamp(24px,5vh,56px) var(--edge);background:var(--yellow);color:var(--ink);text-decoration:none;font-weight:500;outline-offset:-10px;transition:font-weight .2s}
@@ -221,6 +229,8 @@ Charles Darwin, On the Origin of Species</pre></section>
 <section id="type"><textarea id="test" rows="1" spellcheck="false" placeholder="Type here" aria-label="Type here to try the font"></textarea>
 <div class="row"><div class="stops" id="w" role="group" aria-label="Weight"><button type="button" value="300" style="--w:300" aria-pressed="false">Light</button><button type="button" value="400" style="--w:400" aria-pressed="false">Regular</button><button type="button" value="500" style="--w:500" aria-pressed="false">Medium</button><button type="button" value="600" style="--w:600" aria-pressed="false">Semibold</button><button type="button" value="700" style="--w:700" aria-pressed="false">Bold</button></div><label><input id="it" type="checkbox">Italic</label><label>Size<input id="z" type="range" min="14" max="260" value="190"></label><div class="swatches" id="paper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="pen" role="group" aria-label="Letters colour">Letters<div></div></div></div></section>
 
+<section id="cards" aria-label="Trading cards"><div class="deck"></div><div class="picks" role="group" aria-label="Choose a card"></div></section>
+
 <!-- both links are placeholders until the font has a home -->
 <section id="download" aria-label="Download"><a href="#download"><span>Download</span><small>v0.1</small></a><a href="https://github.com/"><span>GitHub</span></a></section>
 </main>
@@ -228,6 +238,7 @@ Charles Darwin, On the Origin of Species</pre></section>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>/*SCENE*/</script>
 <script>/*STATION*/</script>
+<script>/*CARDS*/</script>
 <script>{
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -373,8 +384,16 @@ $('save').onclick = () => $('chip').toBlob(async data => {
   } catch {} // they changed their mind
 }, 'image/png');
 
+/* ---- the cards: the arrow keys, or a card's letter, while they hold the middle of the window */
+let deck = null;
+addEventListener('keydown', e => {
+  const b = $('cards').getBoundingClientRect(), mid = innerHeight / 2, step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!deck || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea') || b.top > mid || b.bottom < mid) return;
+  if (step || deck.find(e.key) >= 0) { e.preventDefault(); step ? deck.step(step) : deck.go(deck.find(e.key)) }
+});
+
 const seen = order.indexOf(recall()), asked = decodeURIComponent(location.hash.slice(1));
 go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); stamp(); heft();
-Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work) });
+Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); deck = makeDeck($('cards'), { Y: INK[6], T: INK[5], i: INK[2] }) });
 addEventListener('resize', () => { tune(); heft(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
 }</script></body></html>

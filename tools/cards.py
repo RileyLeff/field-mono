@@ -1,7 +1,7 @@
 """Write build/field-mono/cards.html, the trading cards in one file that works on its own, with no connection.
 
-The fronts are the three moving places from tools/pitch_scene.js, the backs are drawn by tools/cards.js, and the font inside
-holds only the characters they use. With --png, also save every face as a 2100 by 1200 picture in build/field-mono/cards.
+The fronts are the three moving places from tools/pitch_scene.js, the backs are drawn by tools/cards.js, tools/deck.js turns
+them over, and the font inside holds only the characters they use. With --png, also save every face as a 2100 by 1200 picture in build/field-mono/cards.
 
     PYTHONPATH=. uv run python tools/cards.py
     PYTHONPATH=. uv run --with playwright python tools/cards.py --png
@@ -27,10 +27,10 @@ def face(style, name, chars):
 
 
 read = lambda name: open(os.path.join(ROOT, 'tools', name)).read()
-page, scene, cards = read('cards.html'), read('pitch_scene.js'), read('cards.js')
+page, scene, cards = read('cards.html'), read('pitch_scene.js'), read('cards.js') + read('deck.js')
 used = {c for c in re.sub(r'/\*.*?\*/', '', scene + cards, flags=re.S) if c > '~'} | ASCII
 faces = face('normal', 'FieldMono[wght].ttf', used | {chr(0x2800 + i) for i in range(256)}) + face('italic', 'FieldMono-Italic[wght].ttf', {c for c in ASCII if c.isalpha()} | {' '})
-page = page.replace('/*FACES*/', faces).replace('/*SCENE*/', scene).replace('/*CARDS*/', cards)
+page = page.replace('/*FACES*/', faces).replace('/*SCENE*/', scene).replace('/*CARDS*/', cards).replace('/*DECK*/', read('deck.css'))
 path = os.path.join(OUT, 'cards.html')
 open(path, 'w').write(page)
 print('build/field-mono/cards.html', len(page.encode()) // 1024, 'KB, of which the font is', len(faces) // 1024, 'KB')

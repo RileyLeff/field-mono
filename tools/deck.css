@@ -1,0 +1,12 @@
+/* the trading cards, one at a time with the next showing at the edge. Set --w, the width of a card */
+.deck{display:flex;align-items:center;gap:5vw;padding:0 calc((100% - var(--w))/2);overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.deck button{position:relative;flex:none;width:var(--w);aspect-ratio:1.75;padding:0;border:0;background:none;color:inherit;cursor:pointer;scroll-snap-align:center;perspective:calc(var(--w)*2.4);outline-offset:6px;-webkit-tap-highlight-color:transparent}
+.deck span{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(var(--turn,0deg));transition:transform .7s cubic-bezier(.3,.05,.2,1)}
+.deck canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--w)*.016);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.deck canvas+canvas{transform:rotateY(180deg)}
+.deck .hint{animation:hint 1.3s .5s cubic-bezier(.4,0,.3,1)}@keyframes hint{45%{transform:rotateY(-32deg)}}
+.picks{display:flex;justify-content:center;font-size:26px;font-weight:700;line-height:1}
+.picks button{width:48px;height:48px;padding:0;border:0;background:#15110d;color:#fff1d6;cursor:pointer;outline-offset:-6px}.picks [aria-pressed=true]{background:#fff1d6;color:#15110d}
+/* held upright, a screen has room for all three */
+@media(max-aspect-ratio:1/1){.deck{flex-direction:column;justify-content:center;gap:16px;padding:0;overflow:visible}.picks{display:none}}

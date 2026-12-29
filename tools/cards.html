@@ -7,59 +7,26 @@
 /*FACES*/
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg,#2036e6);color:#fff1d6;font:700 26px/1 "Field Mono",ui-monospace,monospace;transition:background-color .35s;overflow:hidden}
+body{background:var(--ground,#00583f);color:#fff1d6;font:500 18px/1.5 "Field Mono",ui-monospace,monospace;transition:background-color .35s;overflow:hidden}
+button{font:inherit}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-:focus-visible{outline:4px solid currentColor;outline-offset:6px}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* one card at a time, its neighbours showing at the edges */
-#deck{--w:min(80vw,(100vh - 150px)*1.75);--w:min(80vw,(100svh - 150px)*1.75);position:absolute;inset:0 0 70px;display:flex;align-items:center;gap:5vw;padding:0 calc((100vw - var(--w))/2);overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
-#deck::-webkit-scrollbar{display:none}
-.card{flex:none;width:var(--w);aspect-ratio:1.75;scroll-snap-align:center;perspective:calc(var(--w)*2.4)}
-.turn{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(var(--turn,0deg));transition:transform .7s cubic-bezier(.3,.05,.2,1)}
-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--w)*.016);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-canvas+canvas{transform:rotateY(180deg)}
-.hint{animation:hint 1.3s .9s cubic-bezier(.4,0,.3,1)}@keyframes hint{45%{transform:rotateY(-32deg)}}
-#tabs{position:absolute;inset:auto 0 20px;display:flex;justify-content:center}
-#tabs button{width:48px;height:48px;background:#15110d;outline-offset:-6px}#tabs [aria-pressed=true]{background:#fff1d6;color:#15110d}
-/* held upright, a screen has room for all three */
-@media(max-aspect-ratio:1/1){#deck{--w:min(100vw - 28px,(100vh - 64px)/3*1.75);--w:min(100vw - 28px,(100svh - 64px)/3*1.75);inset:0;flex-direction:column;justify-content:center;gap:16px;padding:0;overflow:hidden}#tabs{display:none}}
+:focus-visible{outline:4px solid currentColor}
+/*DECK*/
+.deck{--w:min(80vw,(100vh - 150px)*1.75);--w:min(80vw,(100svh - 150px)*1.75);position:absolute;inset:0 0 70px}
+.picks{position:absolute;inset:auto 0 20px}
+@media(max-aspect-ratio:1/1){.deck{--w:min(100vw - 28px,(100vh - 64px)/3*1.75);--w:min(100vw - 28px,(100svh - 64px)/3*1.75);inset:0;overflow:hidden}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<main><h1>Field Mono cards</h1><div id="deck"></div><div id="tabs" role="group" aria-label="Choose a card"></div></main>
+<main><h1>Field Mono cards</h1><div class="deck"></div><div class="picks" role="group" aria-label="Choose a card"></div></main>
 <script>/*SCENE*/</script>
 <script>/*CARDS*/</script>
-<script>{
-const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)'), upright = matchMedia('(max-aspect-ratio: 1/1)');
-const GROUND = { Y: '#00583f', T: '#2036e6', i: '#ff6a13' };
-$('deck').innerHTML = Object.keys(START).map(k => `<button type="button" class="card" data-k="${k}"><span class="turn"><canvas></canvas><canvas></canvas></span></button>`).join('');
-$('tabs').innerHTML = Object.keys(START).map(k => `<button type="button" data-k="${k}" aria-label="${k}, ${WORLDS[k].says.split('.')[0]}">${k}</button>`).join('');
-const cards = [...$('deck').children].map(el => ({ el, k: el.dataset.k, turn: el.firstChild, face: el.querySelector('canvas'), back: el.querySelector('canvas+canvas'), t: START[el.dataset.k], turns: 0 }));
-let now = 0;
-const label = c => c.el.setAttribute('aria-label', c.turns % 2 ? `Back. “${SAID[c.k]}” Darwin, On the Origin of Species. Turn the card over` : `${WORLDS[c.k].says} Turn the card over`);
-function flip(c) { cards[0].turn.classList.remove('hint'); c.turns++; c.turn.style.setProperty('--turn', c.turns * 180 + 'deg'); label(c) }
-function mark(i) { now = i; document.body.style.setProperty('--bg', GROUND[cards[i].k]); [...$('tabs').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j)) }
-function go(i, jump) { i = Math.max(0, Math.min(cards.length - 1, i)); if (!upright.matches) $('deck').scrollTo({ left: cards[i].el.offsetLeft - (innerWidth - cards[i].el.offsetWidth) / 2, behavior: jump || calm.matches ? 'instant' : 'smooth' }); mark(i) }
-// a card at the edge comes to the middle first
-$('deck').onclick = e => { const i = cards.findIndex(c => c.el.contains(e.target)); if (i < 0) return; if (i !== now && !upright.matches && e.detail) go(i); else { mark(i); flip(cards[i]) } };
-$('deck').addEventListener('focusin', e => { const i = cards.findIndex(c => c.el === e.target); if (i >= 0 && i !== now && e.target.matches(':focus-visible')) go(i) });
-$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) go(cards.findIndex(c => c.k === b.dataset.k)) };
-$('deck').addEventListener('scrollend', () => { if (upright.matches) return; const x = c => Math.abs(c.el.offsetLeft + c.el.offsetWidth / 2 - $('deck').scrollLeft - innerWidth / 2); mark(cards.reduce((a, c, i) => x(c) < x(cards[a]) ? i : a, 0)) });
-addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return; const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], i = cards.findIndex(c => c.k === e.key);
-  if (step || i >= 0) { e.preventDefault(); const n = Math.max(0, Math.min(cards.length - 1, i >= 0 ? i : now + step)); go(n); if ($('deck').contains(document.activeElement)) cards[n].el.focus({ preventScroll: true }) }
-  else if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button')) { e.preventDefault(); flip(cards[now]) }
-});
-function fit() { for (const c of cards) { c.world.fit(); c.world.draw(c.t); c.back.width = c.face.width; c.back.height = c.face.height; drawBack(c.k, c.back) } }
-const seen = c => { const b = c.el.getBoundingClientRect(); return b.right > 0 && b.left < innerWidth };
-let last = 0;
-function frame(at) {
-  requestAnimationFrame(frame); const dt = at - last; if (dt < 30) return; last = at; if (calm.matches || document.hidden) return;
-  for (const c of cards) if (c.turns % 2 === 0 && seen(c)) { c.t += Math.min(dt, 120) / 260; c.world.draw(c.t) }
-}
+<script>
 Promise.all(['300', '400', '500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => {
-  // a cell is a whole number of pixels, so the picture is made as wide as the printed card's 77.78 cells and scaled to fit: the same crop at every size
-  for (const c of cards) { const wide = () => { const d = Math.min(devicePixelRatio || 1, 2); return Math.ceil(c.el.offsetWidth * d / 77.78) * 77.78 / d };
-    c.world = makeWorld({ querySelector: () => c.face, get clientWidth() { return wide() }, get clientHeight() { return wide() / 1.75 }, card: true }); c.world.show(WORLDS[c.k]); label(c) }
-  fit(); go(0, true); cards[0].turn.classList.add('hint'); addEventListener('resize', () => { fit(); go(now, true) }); requestAnimationFrame(frame)
+  const deck = makeDeck(document.body, { Y: '#00583f', T: '#2036e6', i: '#ff6a13' });
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return; const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], i = deck.find(e.key);
+    if (step || i >= 0) { e.preventDefault(); step ? deck.step(step) : deck.go(i) }
+    else if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button')) { e.preventDefault(); deck.flip() }
+  })
 });
-}</script></body></html>
+</script></body></html>
