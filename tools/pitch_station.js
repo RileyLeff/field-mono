@@ -1,7 +1,7 @@
 /* A field station that never stops, set in line, box, block, shade and braille characters. Every cell of it is one
    character of the font on one flat colour. Lines are laid down as arms (up, right, down, left: 1 light, 2 heavy,
    3 double) and the character that joins them all is looked up afterwards, so any two lines may cross.
-   The figures of the tide and the root are ordinary characters too, set large over the grid.
+   The figures of the tide are ordinary characters too, set large over the grid.
    The readings are invented. */
 const makeStation=(()=>{
 const JOINS=Object.fromEntries('0101─0202━1010│2020┃0110┌0210┍0120┎0220┏0011┐0012┑0021┒0022┓1100└1200┕2100┖2200┗1001┘1002┙2001┚2002┛1110├1210┝2110┞1120┟2120┠2210┡1220┢2220┣1011┤1012┥2011┦1021┧2021┨2012┩1022┪2022┫0111┬0112┭0211┮0212┯0121┰0122┱0221┲0222┳1101┴1102┵1201┶1202┷2101┸2102┹2201┺2202┻1111┼1112┽1211┾1212┿2111╀1121╁2121╂2112╃2211╄1122╅1221╆2212╇1222╈2122╉2221╊2222╋0303═3030║0310╒0130╓0330╔0013╕0031╖0033╗1300╘3100╙3300╚1003╛3001╜3003╝1310╞3130╟3330╠1013╡3031╢3033╣0313╤0131╥0333╦1303╧3101╨3303╩1313╪3131╫3333╬0001╴1000╵0100╶0010╷0002╸2000╹0200╺0020╻0201╼1020╽0102╾2010╿'.match(/\d{4}./g).map(s=>[s.slice(0,4),s[4]]));
@@ -11,8 +11,8 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
   const fit=()=>{const W=cv.parentNode.clientWidth;dpr=Math.min(devicePixelRatio||1,2);let w=Math.max(9.5,Math.min(W/104,innerHeight*.98/64));wide=W/w>=84;if(!wide)w=W<500?W/40:Math.max(11,W/60);
       const size=Math.floor(w*dpr);if(size===u&&cv.width===W*dpr)return;u=size;C=Math.floor(W*dpr/u);left=(W*dpr-C*u)>>1;
       const side=C<96?28:C<120?30:34,l=C-side,rad=Math.min(34,Math.floor(l*.44));
-      box=wide?{song:[0,0,l,16],radar:[0,16,rad,16],tide:[rad,16,l-rad,16],roots:[l,0,side,21],birds:[l,21,side,11]}:{song:[0,0,C,15],tide:[0,15,C,14],roots:[0,29,C,17],radar:[0,46,C,16],birds:[0,62,C,11]};R=wide?32:73;
-      cv.width=W*dpr;cv.height=R*2*u;cv.style.height=R*2*u/dpr+'px';was=[];wore={};tiles.clear();now=Array.from({length:C*R},()=>[' ',INK,INK,500]);roots.seed=-1},
+      box=wide?{song:[0,0,l,16],radar:[0,16,rad,16],tide:[rad,16,l-rad,16],last:[l,0,side,21],birds:[l,21,side,11]}:{song:[0,0,C,15],tide:[0,15,C,14],last:[0,29,C,17],radar:[0,46,C,16],birds:[0,62,C,11]};R=wide?32:73;
+      cv.width=W*dpr;cv.height=R*2*u;cv.style.height=R*2*u/dpr+'px';was=[];wore={};tiles.clear();now=Array.from({length:C*R},()=>[' ',INK,INK,500])},
     put=(x,y,ch,fg,bg,w=500)=>{if(x<0||y<0||x>=C||y>=R)return;const k=now[y*C+x];k[0]=ch;k[1]=fg;if(bg)k[2]=bg;k[3]=w},
     say=(x,y,s,fg,bg,w)=>[...s].forEach((ch,i)=>put(x+i,y,ch,fg,bg,w)),
     arm=(x,y,a,fg,round)=>{const i=y*C+x,k=arms.get(i)||[0,0,0,0,fg,round];a.forEach((v,j)=>k[j]=Math.max(k[j],v));k[4]=fg;k[5]=round;arms.set(i,k)},
@@ -60,20 +60,18 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
         const my=base-Math.round((chart-.6)*.5);if((T+j)%2&&now[my*C+X][0]===' ')put(X,my,'╌',now[my*C+X][2]===BLUE?PINK:INK)}
       for(let j=0;j<iw;j++)if((((T+j-nowAt)%12)+12)%12===0)arm(x+1+j,y+h-1,[2,1,0,1],INK);const X=x+1+nowAt;down(X,y+7,y+h-1,2,INK);arm(X,y+h-1,[2,1,0,1],INK);join();const top=base-Math.floor((level(T)*(chart-.6)*8+2)/8);for(let r=top;r<=base;r++)now[r*C+X][1]=CREAM;put(X,top,'◆',RED,undefined,700)};
 
-  /* ---- a root, seen through glass: a λ, and a smaller λ or Λ from each of its feet, down to the finest */
-  const FORK={'λ':[.172,.74,.088,.526],'Λ':[.305,.7,.082,.528]}; // where a stroke comes in at the top, how tall it is, where its two feet stand
-  function roots(){const b=box.roots,[x,y,w,h]=b,iw=w-2,Y=y+2,deep=(h-3)*2,GROW=230,HOLD=80,head=t-230+GROW,S=Math.floor(head/(GROW+HOLD)),age=head-S*(GROW+HOLD);
-      if(roots.seed!==S){roots.seed=S;let n=S*977+13;const rnd=()=>h1(n++),set=[],plants=iw>34?[.27,.72]:[.47];
-        for(const at of plants){const put1=(ch,px,py,size,born,k)=>{const[f,tall,l,r]=FORK[ch],X=px-f*size,end=py+tall*size,took=6+size*1.7;if(px<x+1.5||px>x+w-(iw>34?3:5)||end>Y*2+deep-.3)return;set.push({ch,x:X,y:end,size,top:py,born,took,w:k?500:600});
-            if(size<1.7)return;for(const foot of[l,r]){const s=size*(.47+.2*rnd());if(k>1&&rnd()<.1)continue;put1(rnd()<(foot===l?.3:.62)?'λ':'Λ',X+foot*size,end-.035*size,s,born+took+rnd()*8,k+1)}};
-          put1('Λ',x+1+iw*at,Y*2-.2,deep*(iw>34?.6:.62)*(.92+.16*rnd()),rnd()*8,0)}
-        const last=Math.max(...set.map(g=>g.born+g.took));for(const g of set){g.born*=GROW/last;g.took*=GROW/last}roots.set=set}
-      const soil='#b81f0d';frame(b,1,CREAM,RED,'roots');
-      for(let r=0;r<h-3;r++)for(let q=0;q<iw;q++){const k=r/(h-3)+.2*(h1(q*3.3+r*17.9)-.5);put(x+1+q,Y+r,k<.12?' ':k<.42?'░':k<.75?'▒':'▓',soil)}
+  /* ---- a core of the marsh, pushed down a row at a time: peat and mud, and the sand that each big storm left */
+  const BEDS=[[4,'peat'],[1,'sand','1962'],[1,'peat'],[1,'sand','1933'],[3,'peat'],[3,'mud'],[1,'sand','1821'],[2,'mud'],[3,'shell'],[9,'clay']],
+    LOOK={peat:['~-~ ~~ -',MOSS,INK],sand:['.:·.∙:',INK,YELLOW],mud:['= -= ',PINK,NAVY],shell:['()c(C) ',RED,CREAM],clay:['─ ─ ',NAVY,BLUE]};
+  function last(){const b=box.last,[x,y,w,h]=b,iw=w-2,rows=h-3,Y=y+2,DOWN=5,HOLD=130,ROUND_=rows*DOWN+HOLD,m=t-230+ROUND_-HOLD+20,age=((m%ROUND_)+ROUND_)%ROUND_,at=Math.min(rows,Math.floor(age/DOWN)),tw=iw>34?17:11,X=x+(iw>34?9:6);
+      frame(b,1,CREAM,RED,'core');for(let r=0;r<rows;r++)for(let q=0;q<iw;q++){const k=r/rows+.2*(h1(q*3.3+r*17.9)-.5);put(x+1+q,Y+r,k<.12?' ':k<.42?'░':k<.75?'▒':'▓','#b81f0d')}
       for(let q=0;q<iw;q++)put(x+1+q,y+1,'wlwfwlwwf'[Math.floor(h1(q*5.1)*9)],PINK,RED,600);
-      for(let r=4;r<h-3;r+=4){arm(x+w-1,Y+r,[1,0,1,1],CREAM)}join();for(let r=4;r<h-3;r+=4)say(x+w-1-String(r*10).length,Y+r,String(r*10),PINK,RED,700);
-      const up=roots.set.filter(g=>age>g.born).map(g=>({...g,part:Math.min(1,(age-g.born)/g.took)})),cm=(up.reduce((v,g)=>v+g.size*g.part,0)*.016).toFixed(2)+' m';say(x+w-cm.length-4,y,' '+cm+' ',CREAM,RED,700);
-      large.push({id:'roots',at:[x+1,Y,iw,h-3],sig:S+':'+Math.min(age,GROW+1),set:up.map(g=>({...g,fg:g.part<1?YELLOW:CREAM,clip:g.part<1?[g.top-1,g.top+(g.y-g.top)*g.part]:0}))})}
+      const beds=[];for(const[n,k,yr]of BEDS)for(let i=0;i<n;i++)beds.push([k,i?0:yr]);
+      for(let r=0;r<at;r++){const[k,yr]=beds[r],[set,fg,bg]=LOOK[k];for(let q=1;q<tw-1;q++)put(X+q,Y+r,set[Math.floor(h1(q*7.7+r*31.3)*set.length)],fg,bg,k==='sand'||k==='shell'?700:500);for(const q of[0,tw-1])put(X+q,Y+r,' ',CREAM,RED);
+        if(yr&&at===rows&&age>rows*DOWN+4+r*2){arm(X+tw-1,Y+r,[3,1,3,0],CREAM);for(let q=0;q<2;q++)arm(X+tw+q,Y+r,[0,1,0,1],CREAM);say(X+tw+2,Y+r,' '+yr+' ',INK,YELLOW,700)}}
+      across(X,y+1,X+tw-1,3,CREAM);if(at)for(const q of[X,X+tw-1]){down(q,y+1,Y+at-1,3,CREAM);arm(q,Y+at-1,[3,0,3,0],CREAM)}for(let r=3;r<rows;r+=4)arm(x,Y+r,[1,1,1,0],CREAM);
+      const mid=X+(tw>>1);arm(mid,y,[0,1,1,1],CREAM);arm(mid,y+1,[1,3,0,3],CREAM);for(const i of arms.keys()){const q=i%C,r=(i-q)/C;if(r===y+1||(r>=Y&&(q===X||q===X+tw-1)))now[i][2]=RED}join();
+      for(let r=3;r<rows;r+=4)say(x+1,Y+r,String((r+1)*5),CREAM,RED,700);const cm=(at*.05).toFixed(2)+' m';say(x+w-cm.length-4,y,' '+cm+' ',CREAM,RED,700)}
 
   /* ---- the count: double lines, and bars to the eighth of a cell. A bird is added when its call has gone by */
   const birds=()=>{const b=box.birds,[x,y,w]=b,mid=x+15,START=[23,4,41,31,17],names=[...CALLS.map(k=>k[0]),'black duck'],n=i=>START[i]+(i<4?tally(i)%9:0);frame(b,3,INK,CREAM,'birds');down(mid,y,y+10,1,INK);arm(mid,y,[0,3,1,3],INK);arm(mid,y+10,[1,3,0,3],INK);
@@ -85,11 +83,11 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
      blocks are stretched by less than a pixel to reach both edges of it */
   const tiles=new Map(),tile=k=>{const key=k.join();let o=tiles.get(key);if(!o){const[ch,fg,bg,w]=k;o=document.createElement('canvas');o.width=u;o.height=2*u;const q=o.getContext('2d');q.fillStyle=bg;q.fillRect(0,0,u,2*u);q.fillStyle=fg;q.font=`${w} ${u/.61}px ${FONT}`;
       const up=u*.96/.61,b=Math.round(up);if(ch>='─'&&ch<='▟')q.setTransform(1,0,0,Math.max(b/up,(2*u-b)/(2*u-up))+.015,0,b);else q.translate(0,b);q.fillText(ch,0,0);if(tiles.size>4000)tiles.clear();tiles.set(key,o)}return[key,o]};
-  const draw=()=>{large=[];song();radar();tide();roots();birds();
+  const draw=()=>{large=[];song();radar();tide();last();birds();
       const cells=now.map(tile),fresh=large.filter(o=>{const[x,y,w,h]=o.at;let odd=wore[o.id]!==o.sig;for(let r=y;r<y+h&&!odd;r++)for(let q=x;q<x+w;q++)if(was[r*C+q]!==cells[r*C+q][0]){odd=true;break}
         if(odd){wore[o.id]=o.sig;for(let r=y;r<y+h;r++)for(let q=x;q<x+w;q++)was[r*C+q]=''}return odd});
       now.forEach((k,i)=>{const[key,o]=cells[i];if(was[i]===key)return;was[i]=key;const x=i%C,y=(i-x)/C;c.drawImage(o,left+x*u,y*2*u);c.fillStyle=k[2];if(!x)c.fillRect(0,y*2*u,left,2*u);if(x===C-1)c.fillRect(left+C*u,y*2*u,cv.width,2*u)});
       for(const{at:[x,y,w,h],set}of fresh){c.save();c.beginPath();c.rect(left+x*u,y*2*u,w*u,h*2*u);c.clip();
-        for(const g of set){c.save();if(g.clip){c.beginPath();c.rect(0,g.clip[0]*u,cv.width,(g.clip[1]-g.clip[0])*u);c.clip()}c.fillStyle=g.fg;c.font=`${g.w} ${g.size*u}px ${FONT}`;c.fillText(g.ch,left+g.x*u,g.y*u);c.restore()}c.restore()}};
+        for(const g of set){c.fillStyle=g.fg;c.font=`${g.w} ${g.size*u}px ${FONT}`;c.fillText(g.ch,left+g.x*u,g.y*u)}c.restore()}};
   fit();t=230;return{fit,draw,step:()=>{t++;return draw()},get size(){return[C,R,u]},set t(v){t=v}}}
 })();
