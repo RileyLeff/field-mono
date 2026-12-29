@@ -51,14 +51,14 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
       const go=(s%2.8)-1.4;for(let i=0;i<7;i++){const a=Math.ceil(i/2),d=i%2?1:-1;bird(go-a*.17,.42-go*.3+d*a*.15)}const g2=1.4-((s*.7+1.1)%2.8);for(let i=0;i<3;i++)bird(g2+i*.2,-.52+g2*.25-i*.13);
       const mid=x+1+Math.floor(iw/2);say(mid-1,y,' N ',LEAF,GREEN,700);say(mid-1,y+h-1,' S ',LEAF,GREEN,700);if(w>32)say(x+w-7,y+h-1,' 6km ',LEAF,GREEN,500)};
 
-  /* ---- the tide: the reading in figures, the water in ~, and what is still to come in ~ alone */
+  /* ---- the tide: figures for the reading, eighths of a block for the water */
   const level=v=>.5+.36*Math.sin(v*.082)+.09*Math.sin(v*.164+1),tide=()=>{const b=box.tide,[x,y,w,h]=b,iw=w-2,ih=h-2,T=Math.floor(t/4),nowAt=Math.floor(iw*.68),chart=ih-6;frame(b,1,INK,PINK,'tide');
       const val=(level(T)-.5)*1.7,str=(val<0?'−':'+')+Math.abs(val).toFixed(2),n=Math.min(6.6,(w-8)/5),size=n/.61;
       large.push({id:'tide',at:[x+1,y+1,iw,5],sig:str,set:[...str].map((ch,i)=>({ch,x:x+1.6+i*n,y:(y+6)*2-.4,size,fg:INK,w:500}))});say(Math.ceil(x+2+5*n),y+5,level(T+1)>level(T)?'m ↑':'m ↓',INK,PINK,700);
-      const base=y+h-2;for(let j=0;j<iw;j++){const v=Math.max(9,level(T+j-nowAt)*(chart-.6)*8+2),full=Math.floor(v/8),part=Math.floor(v%8),X=x+1+j,late=j>nowAt,n=T+j;
-        for(let r=0;r<full;r++){const d=full-1-r,wave=h1(n*3.7+(base-r)*11.3);late?put(X,base-r,'~',BLUE,PINK,500):put(X,base-r,(n+(base-r)*2)%4||wave<.25?' ':'~',d<1?CREAM:d<3?PINK:'#6f8cff',BLUE,700)}
-        if(part&&!late)put(X,base-full,' ▁▂▃▄▅▆▇'[part],BLUE,PINK);if(late&&part>3)put(X,base-full,'~',BLUE,PINK,500)}
-      for(let j=0;j<iw;j++)if((((T+j-nowAt)%12)+12)%12===0)arm(x+1+j,y+h-1,[1,1,0,1],INK);join()};
+      const base=y+h-2,deep=[' ',' ','░','▒','▓','█','█','█','█','█','█'];
+      for(let j=0;j<iw;j++){const v=level(T+j-nowAt)*(chart-.6)*8+2,full=Math.floor(v/8),part=Math.floor(v%8),X=x+1+j,late=j>nowAt;for(let r=0;r<full;r++)late?put(X,base-r,'▒',BLUE,PINK):put(X,base-r,deep[full-r],NAVY,BLUE);if(part)put(X,base-full,' ▁▂▃▄▅▆▇'[part],late?'#8f6edb':BLUE,PINK);
+        const my=base-Math.round((chart-.6)*.5);if((T+j)%2&&now[my*C+X][0]===' ')put(X,my,'╌',now[my*C+X][2]===BLUE?PINK:INK)}
+      for(let j=0;j<iw;j++)if((((T+j-nowAt)%12)+12)%12===0)arm(x+1+j,y+h-1,[2,1,0,1],INK);const X=x+1+nowAt;down(X,y+7,y+h-1,2,INK);arm(X,y+h-1,[2,1,0,1],INK);join();const top=base-Math.floor((level(T)*(chart-.6)*8+2)/8);for(let r=top;r<=base;r++)now[r*C+X][1]=CREAM;put(X,top,'◆',RED,undefined,700)};
 
   /* ---- a root, seen through glass: a λ, and a smaller λ or Λ from each of its feet, down to the finest */
   const FORK={'λ':[.172,.74,.088,.526],'Λ':[.305,.7,.082,.528]}; // where a stroke comes in at the top, how tall it is, where its two feet stand
