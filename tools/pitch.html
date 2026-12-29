@@ -74,7 +74,7 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 /* make a swatch, folded away under its button until asked for: the wall takes the letter's colour, the controls take the label's */
 #make{display:block;width:100%;padding:clamp(22px,4vh,44px) var(--edge);border:0;background:var(--pink);color:var(--ink);font-size:clamp(26px,3.6vw,64px);line-height:1.1;text-align:left;cursor:pointer;outline-offset:-8px}#make:hover{font-weight:700}#swatch[hidden]{display:none}
 #swatch{display:grid;grid-template-columns:8fr 6fr;background:var(--pen);transition:background-color .25s}
-#swatch canvas{display:block;justify-self:center;align-self:center;margin:clamp(28px,7vh,80px) var(--edge);width:min(100% - 2*var(--edge),66vh);width:min(100% - 2*var(--edge),66svh)}
+#swatch canvas{display:block;aspect-ratio:4/5;justify-self:center;align-self:center;margin:clamp(28px,7vh,80px) var(--edge);width:min(100% - 2*var(--edge),66vh);width:min(100% - 2*var(--edge),66svh)}
 #mix{background:var(--bg);color:var(--fg);font-size:clamp(16px,1.28vw,26px);padding:clamp(28px,7vh,80px) var(--edge);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(14px,2.6vh,32px);transition:background-color .25s}
 #mix .one{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}#mix label{display:flex;gap:14px;align-items:center;min-height:48px}
 #mix .stops{flex-wrap:nowrap;margin-right:-.6em}#mix .stops [aria-pressed=true]{background:var(--fg);color:var(--bg)}
@@ -351,9 +351,10 @@ for (const i of ['z', 'it', 'test']) $(i).addEventListener('input', tune);
 const chip = { text: '&', wt: 500, paper: 7, pen: 5 }, HEFT = { 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold' };
 const PAIRS = [[7, 5], [4, 3], [5, 7], [6, 3], [2, 0], [3, 4], [0, 2], [1, 7], [4, 5], [6, 5], [7, 1], [1, 4], [5, 6], [3, 7], [6, 1], [0, 5], [3, 0], [5, 4]], DECK = [...'&{g?Q@#8~$%J2}ak', '≈', '69', '0O', '::<>', '=>'];
 $('cw').innerHTML = $('w').innerHTML; colours(chip, 'c', () => stamp());
-function stamp() {
-  const label = [1, 0, 3].find(i => i !== chip.paper && i !== chip.pen), ink = label === 0 ? 1 : 0, s = $('swatch').style, g = $('chip').getContext('2d'), it = $('cit').checked, one = [...chip.text].length === 1;
+function stamp(sheet = $('chip')) {
+  const label = [1, 0, 3].find(i => i !== chip.paper && i !== chip.pen), ink = label === 0 ? 1 : 0, s = $('swatch').style, g = sheet.getContext('2d'), it = $('cit').checked, one = [...chip.text].length === 1;
   const font = (z, w, i) => { g.font = `${i ? 'italic ' : ''}${w} ${z}px "Field Mono"` }, fill = (i, y, h) => { g.fillStyle = INK[i]; g.fillRect(0, y, 1080, h) };
+  g.setTransform(sheet.width / 1080, 0, 0, sheet.height / 1350, 0, 0);
   s.setProperty('--pen', INK[chip.pen]); s.setProperty('--bg', INK[label]); s.setProperty('--fg', INK[ink]);
   fill(chip.paper, 0, 1010); fill(label, 1010, 340);
   // as large as fits in three quarters of the colour, centred by its ink
@@ -364,8 +365,14 @@ function stamp() {
   $('chip').setAttribute('aria-label', `A swatch: ${chip.text} in ${NAMES[chip.pen]} on ${NAMES[chip.paper]}, ${HEFT[chip.wt]}${it ? ' italic' : ''}`);
   press($('cw'), b => +b.value === chip.wt); for (const k of ['paper', 'pen']) { press($('c' + k), b => +b.dataset.c === chip[k]); $('c' + k).querySelectorAll('button').forEach(b => b.toggleAttribute('data-same', +b.dataset.c === label)) }
 }
+// drawn at the screen's own pixels, so it is sharp on a big one, and never under the size it saves at
+function sharpen() {
+  const c = $('chip'), b = c.getBoundingClientRect(), d = devicePixelRatio, w = Math.max(1080, Math.round(b.right * d) - Math.round(b.left * d));
+  if (b.width && w !== c.width) { c.width = w; c.height = Math.round(w * 1.25); stamp() }
+}
+new ResizeObserver(sharpen).observe($('chip'));
 $('cw').onclick = e => { const b = e.target.closest('button'); if (b) { chip.wt = +b.value; stamp() } };
-$('cit').onchange = stamp; $('chars').onfocus = () => $('chars').select();
+$('cit').onchange = () => stamp(); $('chars').onfocus = () => $('chars').select();
 // only what the font has: anything else would be drawn in some other font
 $('chars').oninput = e => { if (e.isComposing) return; const t = [...$('chars').value].filter(c => D.chars.includes(c)).join('').trim(); if (t) { chip.text = t; stamp() } };
 $('make').onclick = () => {
@@ -382,13 +389,13 @@ $('chars').onblur = () => { $('chars').value = chip.text };
 $('shuffle').onclick = () => { const pick = l => l[Math.floor(Math.random() * l.length)], was = chip.text, on = chip.paper; do chip.text = pick(DECK); while (chip.text === was); do [chip.paper, chip.pen] = pick(PAIRS); while (chip.paper === on); chip.wt = pick([300, 500, 600, 700]); $('chars').value = chip.text; stamp() };
 // inside a Claude artifact a page can only save through the viewer, which may not offer it; a phone gets its share sheet, where Photos is
 let viewer = null; if (window.claude?.use) { $('save').hidden = true; claude.use('downloads').then(d => { viewer = d; $('save').hidden = !d }, () => {}) }
-$('save').onclick = () => $('chip').toBlob(async data => {
+$('save').onclick = () => { const sheet = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 }); stamp(sheet); sheet.toBlob(async data => {
   const one = [...chip.text].length === 1, slug = (one ? D.names[D.chars.indexOf(chip.text)].replace(/(?:small|capital) letter /i, m => m[0] === 'C' ? 'capital ' : '') : [...chip.text].every(c => /[a-z\d]/i.test(c)) ? chip.text : HEFT[chip.wt]).toLowerCase().replace(/[^a-z\d]+/g, '-') || 'swatch', filename = `field-mono-${slug}.png`, file = new File([data], filename, { type: 'image/png' });
   try {
     if (viewer) await viewer.save({ filename, data }); else if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000) }
   } catch {} // they changed their mind
-}, 'image/png');
+}, 'image/png') };
 
 /* ---- the cards: the arrow keys, or a card's letter, while they hold the middle of the window */
 let deck = null;
@@ -401,5 +408,5 @@ addEventListener('keydown', e => {
 const seen = order.indexOf(recall()), asked = decodeURIComponent(location.hash.slice(1));
 go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); stamp(); heft();
 Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); deck = makeDeck($('cards'), { Y: INK[6], T: INK[5], i: INK[2] }) });
-addEventListener('resize', () => { tune(); heft(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
+addEventListener('resize', () => { tune(); heft(); sharpen(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
 }</script></body></html>
