@@ -8,7 +8,7 @@ const FONT='"Field Mono"',ROWS=22.5;
 function makeWorld(root){const cv=root.querySelector('canvas'),c=cv.getContext('2d');let u,cols,rows,W,H,dpr,cut={},make,hits=[];
   const fit=()=>{cut={};dpr=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=root.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const n=W>H?Math.max(72,Math.ceil(ROWS*2*W/H)):30;u=Math.ceil(W*dpr/n);cols=n;rows=Math.ceil(H*dpr/(2*u))};
   const put=(ch,x,y,ink,w=500,s=1,dy=0)=>{c.fillStyle=ink;c.font=`${w} ${s*u/.61}px ${FONT}`;c.fillText(ch,x*u,(y*2+s*1.92/1.22*1)*u+dy)};           // top left cell x,y; s cells wide
-  const api={get cols(){return cols},get rows(){return rows},get wide(){return cols>40},
+  const api={get cols(){return cols},get rows(){return rows},get wide(){return cols>40},get card(){return root.card},
     sky:f=>{for(let y=0;y<rows;y++){const[a,b,k]=f(y);c.fillStyle=a;c.fillRect(0,y*2*u,W*dpr+u,2*u);const s=' ░▒▓'[k]||' ';if(k)for(let x=0;x<=cols;x++)put(s,x,y,b)}},
     put,
     /* a letter standing on a given row, centred on a column */
@@ -136,15 +136,15 @@ WORLDS.i=(g,t)=>{const{cols:C,rows:R,wide:B,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1
   g.rect(0,edge,C+1,R,BLUE);g.sea(edge,t,R-(B?1.6:1.9));
   /* a sail */
   const bx=(B?C*.145:C*.2)+Math.sin(sec*.34)*.6,by=edge+(B?1.5:1.8)+Math.sin(sec*1.1)*.08,z=B?4.6:4.2;g.letter('4',bx,by,z,CREAM);g.text('▜████▛',bx-3,by+.9,1,RED,700);
-  /* the turbofish: clears the water, then goes back under where it lands */
-  const fz=B?5:3.4,fx=B?C*.235:C*.05,fw=B?10:11,fy=edge+(B?2.7:1.9),fh=B?3.7:4.4,q=((sec+1.15)%11)/2.1,k=q*1.24-.12,put=(ch,x,y,ink)=>{c.fillStyle=ink;c.fillText(ch,(x-.305*fz)*u,y*u)};
+  /* the turbofish: clears the water, then goes back under where it lands. On a card it leaps in front of open sky */
+  const fz=g.card?6.2:B?5:3.4,fx=g.card?25.6:B?C*.235:C*.05,fw=B?10:11,fy=edge+(B?2.7:1.9),fh=B?3.7:4.4,q=((sec+1.15)%11)/2.1,k=q*1.24-.12,put=(ch,x,y,ink)=>{c.fillStyle=ink;c.fillText(ch,(x-.305*fz)*u,y*u)};
   if(q<1.25){c.save();c.beginPath();c.rect(0,0,(C+1)*u,fy*2*u);c.clip();c.translate((fx+fw*k)*u,(fy-4*fh*k*(1-k))*2*u);c.rotate(Math.atan2(-8*fh*(1-2*k),fw)*.62);c.font=`700 ${fz*u}px ${FONT}`;[...'::<>'].forEach((ch,i)=>put(ch,[-.86,-.52,-.02,.5][i]*fz,.31*fz,i<2?'#72daef':YELLOW));c.restore()}
   [0,1].forEach(i=>{const a=(k-i)*1.54;if(a>0&&a<1)for(const d of[-1,1]){c.globalAlpha=1-a;g.letter('~',fx+fw*i+d*(1+2.5*a),fy+.5,1.5,CREAM);c.globalAlpha=1}});
   /* the rock, cut into half blocks like all our ground */
   const m=em/430,at=o=>{o.translate(X,(foot-.12)*2);o.scale(m,m)};g.blocks('light',[[rock,o=>{at(o);o.fill(new Path2D(CLIFF))}],[RED,o=>{at(o);o.translate(38,14);o.fill(new Path2D(LIT.split('Z M')[0]+'Z M'+LIT.split('Z M')[2]))},'░'],[RED,o=>{at(o);o.fill(new Path2D(LIT))}],[rock,o=>o.fillRect(0,(R-(B?1.6:1.9))*2,C*(B?.5:1),9)]]);
   /* each i is drawn without its dot, then the dot alone in the colour of the light */
   g.letter('ı',X,foot,s,CREAM);const dot=(x,y,e,wt,ink)=>{c.save();c.beginPath();c.rect((x-e)*u,(y*2-e)*u,2*e*u,(e-.585*e)*u);c.clip();c.fillStyle=ink;c.font=`${wt} ${e*u}px ${FONT}`;c.fillText('i',(x-.305*e)*u,y*2*u);c.restore()};
-  dot(X,foot,em,700,f>.67?'#fffbe6':YELLOW);
+  dot(X,foot,em,700,f>.67&&!g.card?'#fffbe6':YELLOW);
   g.title(CREAM,'Fıeld Mono');const[tx,ts]=g.titleAt;dot(tx+ts*1.5,ts*.72,ts/.61,500,f>.67?YELLOW:RED);
   /* the readout: chart notation, and the light itself in eighth blocks */
   const W=23,px=B?Math.floor(g.w)-W-3:Math.floor((C-W-2)/2),py=B?Math.min(8,Math.floor(n0)+3):3.3,say=g.panel(px,py,W,7,'┏━┓┃┗┛','#8f9dff');
