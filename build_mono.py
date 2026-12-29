@@ -23,7 +23,7 @@ from fieldtype.clean import merge
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'build', 'field-mono')
-FAMILY, VERSION = 'Field Mono', '1.000'
+FAMILY, VERSION = 'Field Mono', '0.100'
 COPYRIGHT = 'Copyright 2026 RileyLeff'
 SCALE = 4                       # font units per drawing unit: a grid of 4000 to the em, so joins stay true when huge
 UPM = 1000 * SCALE
