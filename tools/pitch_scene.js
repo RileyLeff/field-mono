@@ -121,7 +121,7 @@ const HUT=[[0,2.1],[3,2.2],[4.5,1.7],[9.5,1.8],[13.4,.9],[15,.9],[19.7,.65],[23.
 const along=(l,x)=>{for(let i=1;i<l.length;i++)if(x<l[i][0]){const[a,b]=l[i-1],[p,q]=l[i];return b+(q-b)*(x-a)/(p-a)}return 0};
 const CLIFF='M-800 520L-720 370L-628 328L-439 286L-414 229L-350 222L-310 176L-244 173L-226 122L-173 114L-151 60L-125 48L-117 13L-95 0H120L150 27L202 38L221 66L288 45L305 41L357 7L420 -2L448 -35L480 -32L498 -75L3500 -200V1600H-3500Z',
   LIT='M-439 286L-414 229L-350 222L-310 176L-244 173L-226 122L-173 114L-151 60L-125 48L-117 13L-95 0H-22L-76 32L-103 95L-136 108L-184 171L-210 194L-258 194L-283 222L-317 231L-345 262Z M-127 170L-91 118L-59 100L-24 60L-40 120L-80 165Z M151 28L206 36L223 66L288 45L304 41L357 7L420 -2L448 -35L480 -32L498 -75L1500 -200L1500 -130L525 -50L483 -7L438 15L367 25L323 63L246 82Z';
-WORLDS.i=(g,t)=>{const{cols:C,rows:R,wide:B,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1a'],n0=.72*Math.floor(C/10),sec=t*.26,edge=Math.round((B?R-7.2:R*.76)*2)/2,foot=edge-.48,X=B?g.w-31:20.5,s=B?(foot-n0-1.7)/.622:14.5,em=s/.61,Lx=X+.002*em,Ly=foot-.692*em/2,w=Math.PI/3;
+WORLDS.i=(g,t)=>{const{cols:C,rows:R,wide:B,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1a'],n0=.72*Math.floor(C/10),sec=t*.26,edge=Math.round((B?R-7.2:R*.76)*2)/2,foot=edge-.48,s=B?(foot-n0-1.7)/.622:14.5,X=B?Math.min(g.w-31,Math.floor(g.w)-26.6-.36*s):20.5,em=s/.61,Lx=X+.002*em,Ly=foot-.692*em/2,w=Math.PI/3;
   g.sky(()=>[sky,sky,0]);
   /* stars, a few of them blinking */
   for(let i=0;i<(B?58:40);i++){const x=Math.floor(h1(i*3.1)*C),y=Math.floor(n0+1.2+h1(i*7.7)*(edge-n0-3));if((i*5+Math.floor(t/5))%11&&!(Math.abs(x+.5-X)<s*.62&&y>Ly-3))g.put(i%5?'·':'+',x,y,i%5?'#a9b2ff':CREAM)}
