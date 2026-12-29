@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Field Mono</title>
-<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, the five weights and a place to type.">
+<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a live field station drawn in box, block and braille characters, the five weights and a place to type.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*FACES*/
@@ -46,6 +46,9 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 /* signs */
 #signs{--c:calc(100vw/6);display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:var(--c);grid-template-areas:"a a b g g d" "a a b g g q" "t Q Q h e e" "z Q Q j e e";font-weight:var(--wt,500)}
 #signs div{grid-area:var(--at);display:grid;place-content:center;overflow:hidden;background:var(--bg);color:var(--fg);font-size:calc(var(--c)*var(--k,1));line-height:1}#signs span{transform:translateY(var(--y,0))}
+
+/* the field station */
+#station{background:var(--ink)}#station canvas{display:block;width:100%}
 
 /* weights */
 #weights p{font-size:min(8.75vw,12vh + 4vw);line-height:1;padding:.2em var(--edge) .24em;font-weight:var(--w);background:var(--bg);color:var(--fg,var(--ink));white-space:pre}
@@ -172,6 +175,8 @@ Charles Darwin, On the Origin of Species</pre></section>
 <div style="--at:e;--bg:var(--green);--fg:var(--cream);--k:2.22;--y:0.000em"><span>8</span></div><div style="--at:z;--bg:var(--red);--fg:var(--cream);--k:1.65;--y:-0.040em"><span>~</span></div>
 <div style="--at:j;--bg:var(--cream);--fg:var(--red);--k:1.13;--y:-0.005em"><span>J</span></div></section>
 
+<section id="station"><canvas id="desk" role="img" aria-label="A live field station drawn in box, block, shade and braille characters: bird calls at dawn, a radar, the tide, a growing root and a count of birds"></canvas></section>
+
 <section id="weights" aria-label="Five weights, upright and italic">
 <p style="--w:300;--bg:var(--cream)">Light    <i>Light</i></p><p style="--w:400;--bg:var(--pink)">Regular  <i>Regular</i></p><p style="--w:500;--bg:var(--yellow)">Medium   <i>Medium</i></p><p style="--w:600;--bg:var(--orange)">Semibold <i>Semibold</i></p><p style="--w:700;--bg:var(--red);--fg:var(--cream)">Bold     <i>Bold</i></p></section>
 
@@ -181,6 +186,7 @@ Charles Darwin, On the Origin of Species</pre></section>
 
 <script id="data" type="application/json">/*DATA*/</script>
 <script>/*SCENE*/</script>
+<script>/*STATION*/</script>
 <script>{
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -244,6 +250,10 @@ $('sky').onpointermove = e => $('field').classList.toggle('over', hit(e)); $('sk
 $('sky').onclick = e => { if (!hit(e)) return; xray(now, true); $('stalk').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) };
 function frame(at) { requestAnimationFrame(frame); const dt = at - last; if (dt < 30) return; last = at; if (calm.matches || document.hidden || scrollY > $('field').offsetHeight) return; ticks += Math.min(dt, 120) / 260; world.draw(ticks) }
 
+/* ---- the field station runs while it is on screen */
+let desk = null, beat = 0;
+function work(at) { requestAnimationFrame(work); if (at - beat < 110 || calm.matches || document.hidden) return; const b = $('desk').getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return; beat = at; desk.step() }
+
 /* ---- the signs put on weight as they go by */
 function heft() { const b = $('signs').getBoundingClientRect(); if (calm.matches || b.bottom < 0 || b.top > innerHeight) return; $('signs').style.setProperty('--wt', Math.round(300 + 400 * clamp((innerHeight - b.top) / (innerHeight + b.height) * 1.5 - .25))) }
 addEventListener('scroll', heft, { passive: true });
@@ -267,6 +277,6 @@ for (const i of ['z', 'it', 'test']) $(i).addEventListener('input', tune);
 
 const seen = order.indexOf(recall()), asked = decodeURIComponent(location.hash.slice(1));
 go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); heft();
-Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame) });
-addEventListener('resize', () => { tune(); heft(); if (world) { world.fit(); world.draw(ticks) } });
+Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work) });
+addEventListener('resize', () => { tune(); heft(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
 }</script></body></html>
