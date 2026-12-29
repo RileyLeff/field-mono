@@ -208,6 +208,11 @@ Charles Darwin, On the Origin of Species</pre></section>
 <div class="set" style="--at:O;--p:2.3;--bg:var(--pink);--fg:var(--ink)"><span>0O</span></div><div class="set" style="--at:L;--p:1.02;--bg:var(--orange);--fg:var(--cream)"><span>1lI</span></div>
 <div style="--at:p;--bg:var(--green);--fg:var(--pink);--k:1.1"><span>%</span></div><div style="--at:w;--bg:var(--cream);--fg:var(--blue);--k:1.4;--y:-.04em"><span>≈</span></div></section>
 
+<section id="swatch" aria-label="Make a swatch"><canvas id="chip" width="1080" height="1350" role="img"></canvas>
+<div id="mix"><div class="one"><input id="chars" maxlength="4" value="&amp;" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Up to four characters"><label><input id="cit" type="checkbox">Italic</label></div>
+<div class="stops" id="cw" role="group" aria-label="Weight"></div>
+<div class="swatches" id="cpaper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="cpen" role="group" aria-label="Letters colour">Letters<div></div></div>
+<div class="ends"><button type="button" id="save">Save</button><button type="button" id="shuffle">Shuffle</button></div></div></section>
 <section id="station"><canvas id="desk" role="img" aria-label="A live field station drawn in box, block, shade and braille characters: bird calls at dawn, a radar, the tide, the rings of a pine with their widths and carbon-13 and a count of birds"></canvas></section>
 
 <section id="weights" aria-label="Five weights, upright and italic">
@@ -215,12 +220,6 @@ Charles Darwin, On the Origin of Species</pre></section>
 
 <section id="type"><textarea id="test" rows="1" spellcheck="false" placeholder="Type here" aria-label="Type here to try the font"></textarea>
 <div class="row"><div class="stops" id="w" role="group" aria-label="Weight"><button type="button" value="300" style="--w:300" aria-pressed="false">Light</button><button type="button" value="400" style="--w:400" aria-pressed="false">Regular</button><button type="button" value="500" style="--w:500" aria-pressed="false">Medium</button><button type="button" value="600" style="--w:600" aria-pressed="false">Semibold</button><button type="button" value="700" style="--w:700" aria-pressed="false">Bold</button></div><label><input id="it" type="checkbox">Italic</label><label>Size<input id="z" type="range" min="14" max="260" value="190"></label><div class="swatches" id="paper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="pen" role="group" aria-label="Letters colour">Letters<div></div></div></div></section>
-
-<section id="swatch" aria-label="Make a swatch"><canvas id="chip" width="1080" height="1350" role="img"></canvas>
-<div id="mix"><div class="one"><input id="chars" maxlength="4" value="&amp;" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Up to four characters"><label><input id="cit" type="checkbox">Italic</label></div>
-<div class="stops" id="cw" role="group" aria-label="Weight"></div>
-<div class="swatches" id="cpaper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="cpen" role="group" aria-label="Letters colour">Letters<div></div></div>
-<div class="ends"><button type="button" id="save">Save</button><button type="button" id="shuffle">Shuffle</button></div></div></section>
 
 <!-- both links are placeholders until the font has a home -->
 <section id="download" aria-label="Download"><a href="#download"><span>Download</span><small>v0.1</small></a><a href="https://github.com/"><span>GitHub</span></a></section>
