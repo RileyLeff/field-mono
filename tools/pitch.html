@@ -215,13 +215,13 @@ const INK = ['#15110d', '#fff1d6', '#ff6a13', '#ffc21a', '#2036e6', '#ffa6cf', '
 
 /* ---- one letter and its program. Each letter brings its own colours: paper, letter, line, text, numbers */
 const LOOKS = [[3, 0, 2, 0, '#a81c00'], [5, 7, 1, 0, '#a3123f'], [4, 1, 2, 1, '#ffc21a'], [6, 5, 0, 1, '#ffc21a'], [1, 4, 3, 0, '#2036e6'], [7, 1, 0, 1, '#ffd45c']];
-let look = 0, shown = '', under = '';
+let look = 0, shown = '', under = '', dressed = 0;
 function dress() {
   while (INK[LOOKS[look % LOOKS.length][0]] === under) look++; // never the same paper as the sample above it
   const [bg, letter, line, text, hot] = LOOKS[look++ % LOOKS.length].map(i => INK[i] || i), s = $('stalk').style; for (const [k, v] of Object.entries({ bg, letter, line, text, hot })) s.setProperty('--' + k, v) }
 const tint = t => t.split(/('[^']*'|\b(?:def|for|in|if|else|return|lambda|not|and|or)\b|\b\d+\.?\d*\b|\.\d+)/).map((p, i) => i % 2 === 0 ? esc(p) : /^[a-z]/.test(p) ? `<b>${p}</b>` : `<i>${esc(p)}</i>`).join('');
-function xray(c, animate) {
-  const g = D.glyphs[c]; dress(); $('xray').innerHTML = `<clipPath id="cut"><path d="${g.d}"/></clipPath><path class="o" d="${g.d}"/>`; const NS = 'http://www.w3.org/2000/svg';
+function xray(c, animate, keep) {
+  const g = D.glyphs[c]; if (!keep) { dress(); dressed = performance.now() } $('xray').innerHTML = `<clipPath id="cut"><path d="${g.d}"/></clipPath><path class="o" d="${g.d}"/>`; const NS = 'http://www.w3.org/2000/svg';
   const o = $('xray').querySelector('.o'); if (g.spine) { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 's'); p.setAttribute('clip-path', 'url(#cut)'); p.setAttribute('d', g.spine); p.setAttribute('pathLength', 1); p.setAttribute('stroke-dasharray', '1 1'); $('xray').append(p) }
   g.dots.forEach(([cx, cy], i) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('r', 13); e.style.setProperty('--i', i); $('xray').append(e) });
   const b = o.getBBox(), top = Math.min(-20, b.y - 24), foot = Math.max(720, b.y + b.height + 24); $('xray').setAttribute('viewBox', `0 ${top} 610 ${foot - top}`);
@@ -231,6 +231,16 @@ function xray(c, animate) {
 }
 $('keys').innerHTML = Object.keys(D.glyphs).sort((a, b) => { const r = c => /[a-z]/.test(c) ? 0 : /[A-Z]/.test(c) ? 1 : /\d/.test(c) ? 2 : 3; return r(a) - r(b) || (a < b ? -1 : 1) }).map(c => `<button type="button" id="k${c.charCodeAt(0)}" aria-pressed="false">${esc(c)}</button>`).join('');
 $('keys').onclick = e => { const b = e.target.closest('button'); if (b) xray(b.textContent, true) };
+// typing a character draws it too, while this section holds the middle of the window. Fast typing keeps the colours, so the page never flashes,
+// and a space between words doesn't scroll away
+let typed = -1e9;
+addEventListener('keydown', e => {
+  const s = $('stalk').getBoundingClientRect(), mid = innerHeight / 2, alt = e.getModifierState('AltGraph');
+  if (e.isComposing || ((e.ctrlKey || e.metaKey) && !alt) || e.target.closest?.('input, textarea') || s.top > mid || s.bottom < mid) return;
+  if (e.key === ' ' && performance.now() - typed < 1500) { typed = performance.now(); return e.preventDefault() }
+  if (e.repeat || !Object.hasOwn(D.glyphs, e.key)) return;
+  e.preventDefault(); typed = performance.now(); xray(e.key, true, performance.now() - dressed < 600); if ($('keys').contains(document.activeElement)) $('k' + e.key.charCodeAt(0)).focus({ preventScroll: true })
+});
 
 /* ---- writing samples. Colours: paper, text, keywords, strings, numbers, comments */
 const SAMPLES = {
