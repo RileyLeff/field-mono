@@ -219,7 +219,7 @@ Charles Darwin, On the Origin of Species</pre>
 <pre id="s-c" aria-label="C" hidden>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
-/* Count what comes to the light. */
+/* lampward */
 int main(void)
 {
     int c, moths = 0;
@@ -258,8 +258,7 @@ _tallest:
         b       1b
 2:      mov     w0, w2
         ret</pre>
-<pre id="s-toml" aria-label="TOML" hidden># What the station listens to
-[station]
+<pre id="s-toml" aria-label="TOML" hidden>[station]
 site = "Brownsville"
 power = "solar"
 volts = 12.8
@@ -268,6 +267,7 @@ volts = 12.8
 kind = "tide gauge"
 every = "6m"
 
+# This one runs on LiFePO4s don't forget
 [[sensor]]
 kind = "microphone"
 rate = 48_000
