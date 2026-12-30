@@ -28,7 +28,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 /* writing samples: every one fits 41 columns and 14 lines, so nothing scrolls sideways or jumps */
 #samples{background:var(--bg);color:var(--text);padding:clamp(20px,3.4vh,40px) var(--edge) clamp(32px,6vh,64px);transition:background-color .25s}
 #langs{display:flex;flex-wrap:wrap;margin:0 0 clamp(22px,4.4vh,48px) -.8em;font-size:clamp(16px,1.5vw,24px)}
-.short{display:none}#langs button{min-height:48px;padding:0 .8em;outline-offset:-4px}#langs button:hover{font-weight:700}#langs [aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
+#langs button{min-height:48px;padding:0 .8em;outline-offset:-4px}#langs button:hover{font-weight:700}#langs [aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
 .bar{display:flex;justify-content:space-between;align-items:start;gap:24px}.get{font-size:clamp(16px,1.5vw,24px);line-height:42px;border:3px solid;padding:0 .8em;color:inherit;text-decoration:none}.get:hover{font-weight:700;background:var(--text);color:var(--bg)}
 #samples pre{font-size:clamp(12px,min(3.55vw,4vh),60px);line-height:1.42;min-height:19.9em}
 #samples b{font-weight:700;color:var(--word)}#samples i{color:var(--note)}#samples u{text-decoration:none;color:var(--string)}#samples s{text-decoration:none;color:var(--number)}
@@ -107,7 +107,7 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 #download a+a{background:var(--blue);color:var(--cream)}#download a:hover{font-weight:700}#download span{font-size:7.4vw;line-height:1}#download small{font-size:clamp(18px,1.8vw,30px)}
 
 @media(max-width:900px) and (orientation:portrait),(max-width:620px){#samples{display:flex;flex-direction:column}.bar{display:contents}.get{order:1;margin-top:28px;text-align:center}
-/* one row, sized so the names and their padding (28.2em, or 21.5em once TypeScript is TS) just fill the width */
+/* one row, sized so the names and their padding (28.2em) just fill the width */
 #langs{font-size:min(22px,(100vw - 2*var(--edge))/28.2);flex-wrap:nowrap;margin-left:-.62em}#langs button{flex:none;padding:0 .62em}
 #download a{min-height:36vw;padding-block:22px}}
 /* on a phone the three places are chosen from a strip under the picture, so nothing hides it */
@@ -123,7 +123,8 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 #xray{--h:min(50vw,220px);float:left;height:var(--h);min-height:0;width:calc(var(--h)*.65);margin:0 4ch 0 0}#src{font-size:inherit;line-height:1.4}
 .keys{grid-template-columns:repeat(10,1fr);padding:0 0 20px}.keys button{height:clamp(34px,5.2vh,46px);height:clamp(34px,5.2svh,46px);font-size:min(6.2vw,30px)}#type{min-height:78vh;min-height:78svh}}
 @media(max-width:620px) and (min-height:500px){.look{position:sticky;top:0;z-index:1}}
-@media(max-width:480px){.long{display:none}.short{display:inline}#langs{font-size:calc((100vw - 2*var(--edge))/21.5);margin-left:-.45em}#langs button{padding:0 .45em}}
+/* on a phone the names are two rows of three equal keys, sized so TypeScript fits one */
+@media(max-width:620px){#langs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 0 26px;border:3px solid;background:currentColor;font-size:min(18px,(100vw - 2*var(--edge) - 12px)/20.4)}#langs button{padding:0;min-height:44px;background:var(--bg);transition:background-color .25s}#langs [aria-pressed=true]{background:var(--text)}}
 @media(min-width:701px) and (max-width:1100px) and (min-aspect-ratio:1/1){#mix .stops{flex-wrap:wrap}}
 @media(max-width:700px){.stops{flex-wrap:nowrap;font-size:clamp(10px,3.55vw,18px)}.stops button{padding:0 .5em}.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}.swatches{width:100%;flex-wrap:wrap;gap:2px 14px}.swatches div{width:100%}.swatches button{flex:1;width:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -133,7 +134,7 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 <div id="tabs" class="picks" role="group" aria-label="Choose a place"><button type="button" data-world="Y" aria-label="Y, ghost forest" style="--n:0;--bg:var(--pink);--fg:var(--ink)"><span>Y</span></button><button type="button" data-world="T" aria-label="T, canopy crane" style="--n:1;--bg:var(--orange);--fg:var(--ink)"><span>T</span></button><button type="button" data-world="i" aria-label="i, lighthouse" style="--n:2;--bg:#1c1a52;--fg:var(--cream)"><span>i</span></button></div></section>
 
 <section id="samples" aria-label="Writing samples">
-<div class="bar"><div id="langs" role="group" aria-label="Choose a sample"><button type="button" data-sample="rust" aria-pressed="false">Rust</button><button type="button" data-sample="python" aria-pressed="false">Python</button><button type="button" data-sample="typescript" aria-pressed="false"><span class="long">TypeScript</span><span class="short">TS</span></button><button type="button" data-sample="shell" aria-pressed="false">Shell</button><button type="button" data-sample="notes" aria-pressed="false">Notes</button><button type="button" data-sample="prose" aria-pressed="false">Prose</button></div><a class="get" href="#download">Download <span aria-hidden="true">↓</span></a></div>
+<div class="bar"><div id="langs" role="group" aria-label="Choose a sample"><button type="button" data-sample="rust" aria-pressed="false">Rust</button><button type="button" data-sample="python" aria-pressed="false">Python</button><button type="button" data-sample="typescript" aria-pressed="false">TypeScript</button><button type="button" data-sample="shell" aria-pressed="false">Shell</button><button type="button" data-sample="notes" aria-pressed="false">Notes</button><button type="button" data-sample="prose" aria-pressed="false">Prose</button></div><a class="get" href="#download">Download <span aria-hidden="true">↓</span></a></div>
 <pre id="s-rust" aria-label="Rust" hidden>use std::{env, fs, io};
 
 const LOG: &amp;str = "~/field/tide.txt";
