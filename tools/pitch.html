@@ -135,49 +135,52 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 <section id="samples" aria-label="Writing samples">
 <div id="line"><button type="button" id="ls" aria-expanded="false" aria-controls="files"></button><button type="button" id="prev" aria-label="Previous file">&lt;</button><button type="button" id="next" aria-label="Next file">&gt;</button></div>
 <div id="files" role="group" aria-label="Choose a file"></div><div id="page">
-<pre id="s-rust" aria-label="Rust" hidden>use std::{env, fs, io};
+<pre id="s-rust" aria-label="Rust" hidden>// gauge dies below 5C,
+// ask me how I know
+pub fn top(s: &amp;str) -&gt; Option&lt;f64&gt; {
+    s.lines()
+        .flat_map(str::parse::&lt;f64&gt;)
+        .reduce(f64::max)
+}
 
-const LOG: &amp;str = "~/field/tide.txt";
-
-// gauge dies below 5C, ask me how I know
-fn main() -&gt; io::Result&lt;()&gt; {
-    let home = env::var("HOME").unwrap();
-    let path = LOG.replace('~', &amp;home);
-    let text = fs::read_to_string(path)?;
-
-    let m = text.trim().parse::&lt;f64&gt;();
-    println!("{:+.2} m", m.unwrap());
-    Ok(())
+#[test]
+fn skips_dead_gauge() {
+    let log = "1.2\nERR\n1.4\nERR";
+    assert_eq!(top(log), Some(1.4));
 }</pre>
-<pre id="s-python" aria-label="Python" hidden>from math import exp
+<pre id="s-python" aria-label="Python" hidden>import csv
+from math import exp
 from pathlib import Path
 
 LOG = Path("~/field/canopy.csv")
 
+
 def light(h, top=1750, k=0.07):
-    """PAR at h meters (Beer's law)."""
+    """PAR at h m (Beer's law)."""
     return top * exp(-k * (45 - h))
 
-rows = LOG.expanduser().read_text()
-for row in rows.splitlines()[1:]:
-    tree, h = row.split(",")
-    q = light(float(h))
-    print(f"{tree:&lt;22}{q:6.0f}")</pre>
-<pre id="s-typescript" aria-label="TypeScript" hidden>import { homedir } from "node:os";
-import { readFileSync } from "node:fs";
 
-type Bird = { name: string; n: number };
+with LOG.expanduser().open() as f:
+    for row in csv.DictReader(f):
+        q = light(float(row["h"]))
+        print(row["tree"], round(q))</pre>
+<pre id="s-typescript" aria-label="TypeScript" hidden>import birds from "./birds.json";
 
-const log = "~/field/birds.json";
-const path = log.replace("~", homedir());
-const text = readFileSync(path, "utf8");
-const birds: Bird[] = JSON.parse(text);
+interface Bird {
+  name: string;
+  count: number;
+}
+
+const isRail = ({ name }: Bird) =&gt;
+  /\brail$/i.test(name);
 
 const rails = birds
-  .filter((b) =&gt; /rail$/i.test(b.name))
-  .reduce((sum, b) =&gt; sum + b.n, 0);
+  .filter(isRail)
+  .map((b) =&gt; b.count)
+  .reduce((a, b) =&gt; a + b, 0);
+
 console.log(`${rails} rails today`);</pre>
-<pre id="s-bash" aria-label="Bash" hidden>~/field $ tree -L 2 birds
+<pre id="s-bash" aria-label="Bash" hidden>field $ tree --noreport birds
 birds
 ├── brownsville
 │   ├── oystercatchers.csv
@@ -185,84 +188,91 @@ birds
 └── san-lorenzo
     └── parrots.csv
 
-~/field $ cut -d, -f2 tide.csv | spark
+field $ cut -d, -f2 tide.csv | spark
 ▁▂▄▆▇█▇▅▃▂▁▁▂▄▆▇█▇▅▃▂▁
 
-~/field $ cp -r birds ~/backup/2026
-~/field $ █</pre>
+field $ cp -r birds ~/backup/2026
+field $ █</pre>
 <pre id="s-notes" aria-label="Notes" hidden># Brownsville, 28 December
 
-07:10  Low tide, 3 °C, wind NW 12 kt
-07:25  41 oystercatchers
-08:40  Well 3 at 24.1 ppt, up from 22.8
+- 07:10 Low tide, 3 °C, NW 12 kt
+- 07:25 41 oystercatchers
+- 08:40 Well 3 at 24.1 ppt, was 22.8
 
 - [x] Salinity, wells 1–6
 - [x] Photos of plots R3, H5, L6
 - [ ] Re-tag pines #112 and #118
-- [ ] Buy more flagging and bug spray!
+- [ ] Buy more flagging
+      and bug spray!
 
 &gt; Two more pines fallen since last
 &gt; census. Phragmites made it all the
 &gt; way up to plot H4 this season.</pre>
 <pre id="s-prose" aria-label="Prose" hidden>It is interesting to contemplate an
-entangled bank, clothed with many plants
-of many kinds, with birds singing on the
-bushes, with various insects flitting
-about, and with worms crawling through
-the damp earth, and to reflect that these
+entangled bank, clothed with many
+plants of many kinds, with birds
+singing on the bushes, with various
+insects flitting about, and with
+worms crawling through the damp
+earth, and to reflect that these
 elaborately constructed forms, so
-different from each other, and dependent
-on each other in so complex a manner,
-have all been produced by laws acting
-around us.
+different from each other, and
+dependent on each other in so
+complex a manner, have all been
+produced by laws acting around us.
 
-Charles Darwin, On the Origin of Species</pre>
+Charles Darwin
+On the Origin of Species</pre>
 <pre id="s-c" aria-label="C" hidden>#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
 
 /* lampward */
 int main(void)
 {
-    int c, moths = 0;
+    int c;
+    long moths = 0;
 
     while ((c = getchar()) != EOF)
-        moths += c == 'm';
+        if (c == 'm')
+            moths++;
 
-    printf("%d moths\n", moths);
-    return EXIT_SUCCESS;
+    printf("%ld moths\n", moths);
+    return 0;
 }</pre>
-<pre id="s-cuda" aria-label="CUDA" hidden>// edges are wrong, don't look at edges
-__global__ void spread(const float *s,
-    float *out, int w, int h, float k)
-{
+<pre id="s-cuda" aria-label="CUDA" hidden>// edges are wrong,
+// don't look at edges
+__global__ void spread(
+    const float *in, float *out,
+    int w, int h, float k) {
     int x = blockIdx.x * blockDim.x
           + threadIdx.x + 1;
     int y = blockIdx.y * blockDim.y
           + threadIdx.y + 1;
-    if (x &gt;= w - 1 || y &gt;= h - 1) return;
-
+    if (x &gt;= w - 1 || y &gt;= h - 1)
+        return;
     int i = y * w + x;
-    out[i] = s[i] + k * (s[i-1] + s[i+1]
-        + s[i-w] + s[i+w] - 4 * s[i]);
+    out[i] = in[i] + k * (in[i - 1]
+           + in[i + 1] + in[i - w]
+           + in[i + w] - 4 * in[i]);
 }</pre>
-<pre id="s-assembly" aria-label="Assembly" hidden>// mm!! not cm
+<pre id="s-assembly" aria-label="Assembly" hidden>// x0: heights, x1: how many
+// mm!! not cm
         .text
         .globl  _tallest
         .p2align 2
 _tallest:
         mov     w2, #0
-1:      cbz     x1, 2f
-        ldrh    w3, [x0], #2
+        cbz     x1, 2f
+1:      ldrh    w3, [x0], #2
         cmp     w3, w2
         csel    w2, w3, w2, hi
-        sub     x1, x1, #1
-        b       1b
+        subs    x1, x1, #1
+        b.ne    1b
 2:      mov     w0, w2
         ret</pre>
-<pre id="s-r" aria-label="R" hidden>trees &lt;- read.csv("~/field/pines.csv")
+<pre id="s-r" aria-label="R" hidden>trees &lt;- read.csv("~/pines.csv")
 p &lt;- function(f) {
-  a &lt;- anova(lm(f, trees))
-  round(a$"Pr(&gt;F)"[1], 3)
+  a &lt;- anova(lm(f, data = trees))
+  round(a["salt", "Pr(&gt;F)"], 3)
 }
 
 p(growth ~ salt)
@@ -274,7 +284,7 @@ p(log(growth) ~ salt + light)
 p(log(growth) ~ salt + light + moon)
 #&gt; [1] 0.049
 
-# As we predicted, salt slows growth.</pre>
+# As predicted, salt slows growth.</pre>
 <pre id="s-toml" aria-label="TOML" hidden>[station]
 site = "Brownsville"
 power = "solar"
@@ -284,7 +294,8 @@ volts = 12.8
 kind = "tide gauge"
 every = "6m"
 
-# This one runs on LiFePO4s don't forget
+# This one runs on LiFePO4s
+# don't forget
 [[sensor]]
 kind = "microphone"
 rate = 48_000
@@ -345,19 +356,19 @@ meow(meow); // meow?</pre>
 01100100 01111001 00100000 01101011
 01100101 01110010 01101110 01110011
 00100000 01101101 01100101 00101110</pre>
-<pre id="s-enwik" aria-label="The first lines of enwik9" hidden>&lt;mediawiki xmlns="http://www.mediawiki.or
-g/xml/export-0.3/" xmlns:xsi="http://www.
-w3.org/2001/XMLSchema-instance" xsi:schem
-aLocation="http://www.mediawiki.org/xml/e
-xport-0.3/ http://www.mediawiki.org/xml/e
-xport-0.3.xsd" version="0.3" xml:lang="en
-"&gt;
+<pre id="s-enwik" aria-label="The first lines of enwik9" hidden>&lt;mediawiki xmlns="http://www.mediawi
+ki.org/xml/export-0.3/" xmlns:xsi="h
+ttp://www.w3.org/2001/XMLSchema-inst
+ance" xsi:schemaLocation="http://www
+.mediawiki.org/xml/export-0.3/ http:
+//www.mediawiki.org/xml/export-0.3.x
+sd" version="0.3" xml:lang="en"&gt;
   &lt;siteinfo&gt;
     &lt;sitename&gt;Wikipedia&lt;/sitename&gt;
-    &lt;base&gt;http://en.wikipedia.org/wiki/Ma
-in_Page&lt;/base&gt;
-    &lt;generator&gt;MediaWiki 1.6alpha&lt;/genera
-tor&gt;
+    &lt;base&gt;http://en.wikipedia.org/wi
+ki/Main_Page&lt;/base&gt;
+    &lt;generator&gt;MediaWiki 1.6alpha&lt;/g
+enerator&gt;
     &lt;case&gt;first-letter&lt;/case&gt;
       &lt;namespaces&gt;</pre></div></section>
 
@@ -463,13 +474,13 @@ const SAMPLES = {
   enwik: [3, 0, 4, '#8a1200', 0, 0]
 };
 /* what each file is called, and what a terminal would be told to open it, if that isn't cat */
-const FILES = { rust: ['tide.rs'], python: ['canopy.py'], typescript: ['birds.ts'], c: ['moths.c'], cuda: ['salt.cu'], assembly: ['waves.s'], r: ['pines.R'], toml: ['site.toml'], bash: ['bash', ''], notes: ['notes.md'], prose: ['origin.txt'], git: ['git log', ''], vim: ['vim', ''], cat: ['cat'], binary: ['01', 'xxd -b '], enwik: ['enwik9', 'head -7 '] };
-const WORDS = { rust: 'use|const|fn|let|mut|for|in|if', python: 'from|import|def|return|for|in', typescript: 'import|from|type|const', c: '#include|int|void|while|return', cuda: '__global__|void|const|float|int|if|return', assembly: 'mov|cbz|ldrh|cmp|csel|sub|ret|b(?= )' };
+const FILES = { rust: ['tide.rs'], python: ['canopy.py'], typescript: ['birds.ts'], c: ['moths.c'], cuda: ['salt.cu'], assembly: ['waves.s'], r: ['pines.R'], toml: ['site.toml'], bash: ['bash', ''], notes: ['notes.md'], prose: ['origin.txt'], git: ['git log', ''], vim: ['vim', ''], cat: ['cat'], binary: ['01'], enwik: ['enwik9', 'head -7 '] };
+const WORDS = { rust: 'pub|fn|let', python: 'from|import|def|return|with|as|for|in', typescript: 'import|from|interface|const', c: '#include|int|long|void|while|if|return', cuda: '__global__|void|const|float|int|if|return', assembly: 'mov|cbz|ldrh|cmp|csel|subs|ret|b\\.ne' };
 const wrap = (tag, t) => `<${tag}>${esc(t)}</${tag}>`;
 function paint(k, t) {
-  if (k === 'bash') return t.split('\n').map(l => l.startsWith('~') ? l.replace(/^(\S+ \$)(.*)$/, (_, a, b) => wrap('b', a) + esc(b)) : /^[▁-█]+$/.test(l) ? wrap('s', l) : wrap('i', l)).join('\n');
-  if (k === 'notes') return t.split('\n').map(l => /^#/.test(l) ? wrap('b', l) : /^>/.test(l) ? wrap('i', l) : l.replace(/^(\d\d:\d\d|- \[.\])?(.*)$/, (_, a, b) => (a ? wrap('u', a) : '') + esc(b))).join('\n');
-  if (k === 'prose') return t.replace(/^.*Darwin.*$/m, l => wrap('i', l));
+  if (k === 'bash') return t.split('\n').map(l => l.startsWith('field $') ? l.replace(/^(\S+ \$)(.*)$/, (_, a, b) => wrap('b', a) + esc(b)) : /^[▁-█]+$/.test(l) ? wrap('s', l) : wrap('i', l)).join('\n');
+  if (k === 'notes') return t.split('\n').map(l => /^#/.test(l) ? wrap('b', l) : /^>/.test(l) ? wrap('i', l) : l.replace(/^(- (?:\d\d:\d\d|\[.\]))?(.*)$/, (_, a, b) => (a ? wrap('u', a) : '') + esc(b))).join('\n');
+  if (k === 'prose') return t.replace(/^Charles[^]*$/m, l => wrap('i', l));
   const each = f => t.split('\n').map(f).join('\n');
   if (k === 'r') return t.split(/(#.*|"[^"]*"|\bfunction\b|<-|~(?= )|\b[\d.]*\d\b)/).map((p, i) => i % 2 ? wrap(/^(#>|\d)/.test(p) ? 's' : p[0] === '#' ? 'i' : p[0] === '"' ? 'u' : 'b', p) : esc(p)).join('');
   if (k === 'enwik') return t.split(/("[^"]*"|(?<=<\/?)[a-z]+(?:\n[a-z]+)?)/).map((p, i) => i % 2 ? wrap(p[0] === '"' ? 'u' : 'b', p) : esc(p)).join('');
