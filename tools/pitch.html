@@ -697,17 +697,15 @@ $('shuffle').onclick = () => {
   for (let i = 0; i < many; i++) Object.assign(areas[i], { text: same ? signs[0] : wordy && i === place ? words : signs[i], wt: heft[i], it: !roll(5), paper: pairs[i][0], pen: pairs[i][1] });
   at = 0; lay(n)
 };
-// inside a Claude artifact a page can only save through the viewer, which may be slow to offer it or never do. Then the finished picture is put up to be saved by hand.
-// Anywhere else a phone gets its share sheet, where Photos is
-const boxed = self !== top || !!window.claude?.use; let viewer = null; window.claude?.use?.('downloads').then(d => { viewer = d }, () => {});
+// a phone gets its share sheet, where Photos is, and anything else a download. If that fails, the finished picture is put up to be saved by hand
 const byHand = sheet => { $('print').src = sheet.toDataURL('image/png'); $('how').textContent = (matchMedia('(pointer: coarse)').matches ? 'Hold' : 'Right-click') + ' the picture to save it'; $('keep').showModal() };
 $('keep').onclick = () => $('keep').close(); $('keep').onkeydown = e => e.stopPropagation();
 $('save').onclick = () => { const sheet = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 }); stamp(sheet); sheet.toBlob(async data => {
   const said = live().map(a => a.text).filter(Boolean).join(' '), slug = ([...said].length === 1 ? D.names[D.chars.indexOf(said)].replace(/(?:small|capital) letter /i, m => m[0] === 'C' ? 'capital ' : '') : /[a-z\d]{2}/i.test(said) ? said : HEFT[areas[0].wt]).toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '') || 'swatch', filename = `field-mono-${slug}.png`, file = new File([data], filename, { type: 'image/png' });
   try {
-    if (viewer) await viewer.save({ filename, data }); else if (boxed) byHand(sheet); else if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000) }
-  } catch (e) { if (e?.name !== 'AbortError' && !['declined', 'rate_limited'].includes(e?.code)) byHand(sheet) } // unless they changed their mind
+  } catch (e) { if (e?.name !== 'AbortError') byHand(sheet) } // unless they changed their mind
 }, 'image/png') };
 
 /* ---- the cards: the arrow keys, or a card's letter, while they hold the middle of the window */
