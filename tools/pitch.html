@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Field Mono</title>
-<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a live field station drawn in box, block and braille characters, the five weights, a place to type, links to download it, three trading cards that turn over, and a swatch maker that saves a picture of a character or a few words, whole or split into two or four colours.">
+<meta name="description" content="Field Mono, a monospace font for code.">
+<link rel="canonical" href="https://rileyleff.com/fonts/field/mono">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*FACES*/
@@ -74,8 +75,8 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;background:currentCo
 input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:34px;margin-top:-15px;background:var(--yellow);border:0}input[type=range]::-moz-range-thumb{width:22px;height:34px;background:var(--yellow);border:0;border-radius:0}
 input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid currentColor;margin:0;cursor:pointer}input[type=checkbox]:checked{background:var(--yellow)}
 
-/* the bands under the links: more to read, then the cards and the swatch maker, each folded away under its own button until asked for */
-.fold{display:block;width:100%;padding:clamp(22px,4vh,44px) var(--edge);background:var(--pink);color:var(--ink);font-size:clamp(26px,3.6vw,64px);line-height:1.1;text-align:left;outline-offset:-8px}.fold:hover{font-weight:700}#more{background:var(--orange);text-decoration:none}#deal{background:var(--green);color:var(--cream)}
+/* the bands under the links: more to read once its blog post is written, then the cards and the swatch maker, each folded away under its own button until asked for */
+.fold{display:block;width:100%;padding:clamp(22px,4vh,44px) var(--edge);background:var(--pink);color:var(--ink);font-size:clamp(26px,3.6vw,64px);line-height:1.1;text-align:left;outline-offset:-8px}button.fold:hover{font-weight:700}#more{background:var(--orange)}#more small{font-size:clamp(18px,1.8vw,30px);white-space:nowrap}#deal{background:var(--green);color:var(--cream)}
 
 /* make a swatch: the wall takes the letter's colour, the controls take the label's */
 #swatch{display:grid;grid-template-columns:8fr 6fr;background:var(--pen);transition:background-color .25s}
@@ -104,6 +105,8 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 /* a turning card swings taller than it lies, so the strip has room above and below that it doesn't take from the page */
 @media(min-aspect-ratio:1001/1000){#cards .deck{padding-block:calc(var(--w)*.09);margin-block:calc(var(--w)*-.09);pointer-events:none}#cards .deck button{pointer-events:auto}#cards .picks{position:relative}}
 @media(max-aspect-ratio:1/1){#cards{--w:calc(100vw - 2*var(--edge));padding:var(--edge) 0}}
+
+footer{background:var(--ink);color:var(--cream);padding:0 var(--edge);font-size:clamp(18px,1.8vw,30px)}footer a{display:inline-block;padding:1.1em 0;color:inherit;text-decoration:none}footer a:hover{font-weight:700}
 
 /* the way out */
 #download{display:grid;grid-template-columns:8fr 6fr}#download a{display:flex;flex-direction:column;justify-content:space-between;min-height:min(48vh,27vw);padding:clamp(24px,5vh,56px) var(--edge);background:var(--yellow);color:var(--ink);text-decoration:none;font-weight:500;outline-offset:-10px;transition:font-weight .2s}
@@ -394,9 +397,8 @@ enerator&gt;
 <section id="type"><textarea id="test" rows="1" spellcheck="false" placeholder="Type here" aria-label="Type here to try the font"></textarea>
 <div class="row"><div class="stops" id="w" role="group" aria-label="Weight"><button type="button" value="300" style="--w:300" aria-pressed="false">Light</button><button type="button" value="400" style="--w:400" aria-pressed="false">Regular</button><button type="button" value="500" style="--w:500" aria-pressed="false">Medium</button><button type="button" value="600" style="--w:600" aria-pressed="false">Semibold</button><button type="button" value="700" style="--w:700" aria-pressed="false">Bold</button></div><label><input id="it" type="checkbox">Italic</label><label>Size<input id="z" type="range" min="14" max="260" value="190"></label><div class="swatches" id="paper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="pen" role="group" aria-label="Letters colour">Letters<div></div></div></div></section>
 
-<!-- all three links are placeholders: two until the font has a home, and Read more until its blog post is written -->
-<section id="download" aria-label="Download"><a href="#download"><span>Download</span><small>v0.1</small></a><a href="https://github.com/"><span>GitHub</span></a></section>
-<a class="fold" id="more" href="#more">Read more</a>
+<section id="download" aria-label="Download"><a href="https://github.com/RileyLeff/field-mono/releases/download/v/*VERSION*//FieldMono-/*VERSION*/.zip"><span>Download</span><small>v/*VERSION*/</small></a><a href="https://github.com/RileyLeff/field-mono"><span>GitHub</span></a></section>
+<p class="fold" id="more">Read more <small>(blog post coming soon)</small></p>
 <button type="button" class="fold" id="deal" aria-expanded="false" aria-controls="cards">Trading cards</button>
 <section id="cards" hidden aria-label="Trading cards"><div class="deck"></div><div class="picks" role="group" aria-label="Choose a card"></div></section>
 <button type="button" class="fold" id="make" aria-expanded="false" aria-controls="swatch">Make a swatch</button>
@@ -405,6 +407,7 @@ enerator&gt;
 <div class="stops" id="cw" role="group" aria-label="Weight"></div>
 <div class="swatches" id="cpaper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="cpen" role="group" aria-label="Letters colour">Letters<div></div></div>
 <div class="ends"><button type="button" id="save">Save</button><button type="button" id="shuffle">Shuffle</button></div></div></section>
+<footer><a href="https://rileyleff.com/">rileyleff.com</a></footer>
 <dialog id="keep" aria-labelledby="how"><img id="print" alt="Your swatch"><p id="how"></p></dialog>
 </main>
 
@@ -543,7 +546,6 @@ function frame(at) { requestAnimationFrame(frame); const dt = at - last; if (dt 
 let desk = null, beat = 0;
 function work(at) { requestAnimationFrame(work); if (at - beat < 110 || calm.matches || document.hidden) return; const b = $('desk').getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return; beat = at; desk.step() }
 
-$('more').onclick = e => e.preventDefault(); // nowhere to go yet
 document.querySelectorAll('[href="#download"]').forEach(a => a.onclick = e => { e.preventDefault(); $('download').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) });
 
 /* ---- the signs put on weight as they go by */
