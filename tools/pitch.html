@@ -17,11 +17,12 @@ section{position:relative}
 /* the three places */
 #field{height:100vh;height:100svh;min-height:420px;background:var(--sky,var(--orange));overflow:hidden}
 #field canvas{position:absolute;inset:0;width:100%;height:100%}
-#field.over{cursor:pointer}
+#field.over{cursor:pointer}#sky{touch-action:pan-y pinch-zoom}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#tabs{position:absolute;right:var(--edge);bottom:20px;display:flex}
-#tabs button{width:48px;height:48px;background:var(--bg,var(--ink));color:var(--fg,var(--cream));font-size:26px;font-weight:700;line-height:1;outline-offset:-6px}
-#tabs [aria-pressed=true]{background:var(--cream);color:var(--ink)}
+/* chosen with the cards' own selector. Its letters hop once, to say they can be pressed */
+#tabs{position:absolute;left:50%;bottom:0;margin:0;transform:translateX(-50%);border-bottom:0}
+#tabs button{width:64px;height:50px}#tabs span{display:block;animation:hop .42s calc(1.4s + var(--n)*.14s) cubic-bezier(.3,0,.3,1)}@keyframes hop{45%{transform:translateY(-.34em)}}
+@media(hover:hover){#tabs button:not([aria-pressed=true]):hover{background:var(--bg);color:var(--fg)}}
 @media(max-aspect-ratio:1/1){#field{height:max(62.5vw,min(70vw,420px));min-height:0}}
 
 /* writing samples: every one fits 41 columns and 14 lines, so nothing scrolls sideways or jumps */
@@ -105,7 +106,7 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 #langs{font-size:min(22px,(100vw - 2*var(--edge))/28.2);flex-wrap:nowrap;margin-left:-.62em}#langs button{flex:none;padding:0 .62em}
 #download a{min-height:36vw;padding-block:22px}}
 /* on a phone the three places are chosen from a strip under the picture, so nothing hides it */
-@media(max-width:620px) and (max-aspect-ratio:1/1){#field{overflow:visible}#samples{margin-top:44px}#tabs{top:100%;bottom:auto;left:0;right:0}#tabs button{flex:1;height:44px;font-size:22px}}
+@media(max-width:620px) and (max-aspect-ratio:1/1){#field{overflow:visible}#samples{margin-top:48px}#tabs{top:100%;bottom:auto;left:0;right:0;transform:none;width:auto;border-inline:0}#tabs button{flex:1;height:44px}}
 /* the letters: fewer to a row as the window narrows. On a tall screen the letter and its program share the top; on a phone the
    program runs around the letter, in a space that fits the longest one, and both stay in sight above the keys */
 @media(max-width:1000px){.keys{grid-template-columns:repeat(13,1fr)}.keys button{height:max(40px,min(7.4vw,9vh));font-size:min(5vw,6.4vh)}}
@@ -124,7 +125,7 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 </style></head><body>
 <main>
 <section id="field"><h1>Field Mono</h1><canvas id="sky" role="img"></canvas>
-<div id="tabs" role="group" aria-label="Choose a place"><button type="button" data-world="Y" aria-label="Y, ghost forest" style="--bg:var(--pink);--fg:var(--ink)">Y</button><button type="button" data-world="T" aria-label="T, canopy crane" style="--bg:var(--orange);--fg:var(--ink)">T</button><button type="button" data-world="i" aria-label="i, lighthouse" style="--bg:#1c1a52">i</button></div></section>
+<div id="tabs" class="picks" role="group" aria-label="Choose a place"><button type="button" data-world="Y" aria-label="Y, ghost forest" style="--n:0;--bg:var(--pink);--fg:var(--ink)"><span>Y</span></button><button type="button" data-world="T" aria-label="T, canopy crane" style="--n:1;--bg:var(--orange);--fg:var(--ink)"><span>T</span></button><button type="button" data-world="i" aria-label="i, lighthouse" style="--n:2;--bg:#1c1a52;--fg:var(--cream)"><span>i</span></button></div></section>
 
 <section id="samples" aria-label="Writing samples">
 <div class="bar"><div id="langs" role="group" aria-label="Choose a sample"><button type="button" data-sample="rust" aria-pressed="false">Rust</button><button type="button" data-sample="python" aria-pressed="false">Python</button><button type="button" data-sample="typescript" aria-pressed="false"><span class="long">TypeScript</span><span class="short">TS</span></button><button type="button" data-sample="shell" aria-pressed="false">Shell</button><button type="button" data-sample="notes" aria-pressed="false">Notes</button><button type="button" data-sample="prose" aria-pressed="false">Prose</button></div><a class="get" href="#download">Download <span aria-hidden="true">↓</span></a></div>
@@ -319,10 +320,19 @@ function go(k) {
   tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.world === k)); if (!chosen) read(GOES[k]); if (!shown || shown === old) xray(k, false); if (world) { world.show(w); world.draw(0) }
 }
 $('tabs').onclick = e => { const b = e.target.closest('[data-world]'); if (b) go(b.dataset.world) };
+/* or, as with the cards, a swipe across the picture or an arrow key while it holds the middle of the window */
+const step = d => go(order[(order.indexOf(now) + d + order.length) % order.length]);
+let from = null, swiped = false;
+$('sky').addEventListener('pointerdown', e => { swiped = false; from = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY] });
+$('sky').addEventListener('pointerup', e => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; from = null; if (Math.abs(x) > 40 && Math.abs(x) > 1.5 * Math.abs(y)) { swiped = true; step(x < 0 ? 1 : -1) } });
+$('sky').addEventListener('pointercancel', () => { from = null });
+addEventListener('keydown', e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea') || $('field').getBoundingClientRect().bottom < Math.min(innerHeight, $('field').offsetHeight) / 2) return;
+  e.preventDefault(); step(d); if ($('tabs').contains(document.activeElement)) tabs[order.indexOf(now)].focus({ preventScroll: true }) });
 const hit = e => { const b = $('sky').getBoundingClientRect(); return !!world && world.over(e.clientX - b.left, e.clientY - b.top) };
 $('sky').onpointermove = e => $('field').classList.toggle('over', hit(e)); $('sky').onpointerleave = () => $('field').classList.remove('over');
 /* the big letter leads down to the program that draws it */
-$('sky').onclick = e => { if (!hit(e)) return; xray(now, true); $('stalk').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) };
+$('sky').onclick = e => { if (swiped || !hit(e)) return; xray(now, true); $('stalk').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) };
 function frame(at) { requestAnimationFrame(frame); const dt = at - last; if (dt < 30) return; last = at; if (calm.matches || document.hidden || scrollY > $('field').offsetHeight) return; ticks += Math.min(dt, 120) / 260; world.draw(ticks) }
 
 /* ---- the field station runs while it is on screen */

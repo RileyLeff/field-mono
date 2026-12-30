@@ -7,7 +7,8 @@
 .deck canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--w)*.016);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .deck canvas+canvas{transform:rotateY(180deg)}
 .deck .hint{animation:hint 1.3s .5s cubic-bezier(.4,0,.3,1)}@keyframes hint{45%{transform:rotateY(-32deg)}}
-.picks{display:flex;justify-content:center;font-size:26px;font-weight:700;line-height:1}
+/* one key to a letter, framed in cream; the one on show is cream all over */
+.picks{display:flex;gap:4px;width:max-content;margin-inline:auto;border:4px solid #fff1d6;background:#fff1d6;font-size:26px;font-weight:700;line-height:1}
 .picks button{width:48px;height:48px;padding:0;border:0;background:#15110d;color:#fff1d6;cursor:pointer;outline-offset:-6px}.picks [aria-pressed=true]{background:#fff1d6;color:#15110d}
 /* held upright, a screen has room for all three */
-@media(max-aspect-ratio:1/1){.deck{flex-direction:column;justify-content:center;gap:16px;padding:0;overflow:visible}.picks{display:none}}
+@media(max-aspect-ratio:1/1){.deck{flex-direction:column;justify-content:center;gap:16px;padding:0;overflow:visible}.deck~.picks{display:none}}
