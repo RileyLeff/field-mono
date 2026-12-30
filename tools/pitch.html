@@ -569,10 +569,10 @@ function fold(button, s, opened = () => {}) {
 /* ---- make a swatch: a character, or a few lines of words, on a colour, with a label below. The colour can be cut into two
    or four areas, each with its own words, weight and colours, and the controls work on the one chosen, which is what chip holds.
    The label, and the controls beside it, take the first of cream, ink and yellow that isn't already in use */
-const areas = [['&', 500, 7, 5], ['g', 700, 4, 3], ['{', 300, 6, 1], ['?', 600, 3, 0]].map(([text, wt, paper, pen]) => ({ text, wt, it: false, paper, pen })), HEFT = { 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold' };
+const areas = [['{~?&}', 500, 7, 5], ['Sphinx of black quartz, judge my vow', 500, 4, 3], ['B0OL1NG!', 500, 6, 1], ['#@$', 500, 3, 0]].map(([text, wt, paper, pen]) => ({ text, wt, it: false, paper, pen })), HEFT = { 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold' };
 // an area is x, y, width and height in halves of the whole, and for a diagonal the corner its words start from
 const CUTS = [['Whole', [0, 0, 2, 2]], ['Top and bottom', [0, 0, 2, 1], [0, 1, 2, 1]], ['Side by side', [0, 0, 1, 2], [1, 0, 1, 2]], ['Diagonal', [0, 0, 2, 2, 1], [0, 0, 2, 2, 2]], ['Quarters', [0, 0, 1, 1], [1, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1]]];
-let laid = 0, at = 0; const chip = {}, live = () => areas.slice(0, CUTS[laid].length - 1);
+let laid = CUTS.length - 1, at = 0; const chip = {}, live = () => areas.slice(0, CUTS[laid].length - 1);
 for (const k of ['text', 'wt', 'it', 'paper', 'pen']) Object.defineProperty(chip, k, { get: () => areas[at][k], set: v => { areas[at][k] = v; if (k === 'paper') areas[at].kept = true } });
 const PAIRS = [[7, 5], [4, 3], [5, 7], [6, 3], [2, 0], [3, 4], [0, 2], [1, 7], [4, 5], [6, 5], [7, 1], [1, 4], [5, 6], [3, 7], [6, 1], [0, 5], [3, 0], [5, 4]], SIGNS = [...'&{g?Q@#8~$%J2}ak', '≈', '69', '0O', '::<>', '=>'], WORDY = ['The quick brown fox jumps over the lazy dog.', 'Sphinx of black quartz, judge my vow.', 'Buy more flagging and bug spray!', 'git commit -m "fixed it"'];
 $('cw').innerHTML = $('w').innerHTML; colours(chip, 'c', () => stamp());
@@ -693,7 +693,7 @@ addEventListener('keydown', e => {
 });
 
 const seen = order.indexOf(recall()), asked = decodeURIComponent(location.hash.slice(1));
-go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); lay(0); heft();
+go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); lay(laid); heft();
 const looks = []; // what keeps them sharp when the page is pinched larger
 const ready = Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); snug(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); looks.push(makeLoupe($('sky'), world), makeLoupe($('desk'), desk)) });
 addEventListener('resize', () => { tune(); snug(); room(); heft(); sharpen(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } looks.forEach(f => f()) });
