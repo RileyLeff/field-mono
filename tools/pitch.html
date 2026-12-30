@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Field Mono</title>
-<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a live field station drawn in box, block and braille characters, the five weights, a place to type, links to download it, three trading cards that turn over, and a swatch maker that saves a picture of any character.">
+<meta name="claude:search" content="The showcase page for Field Mono, a typeface for code. Three moving landscapes typed in the font take turns at the top: a ghost forest, a canopy crane and a lighthouse. Then writing samples in code and prose, the letters and the programs that draw them, big signs in flat colour, a live field station drawn in box, block and braille characters, the five weights, a place to type, links to download it, three trading cards that turn over, and a swatch maker that saves a picture of a character or a few words.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*FACES*/
@@ -79,15 +79,15 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 #swatch{display:grid;grid-template-columns:8fr 6fr;background:var(--pen);transition:background-color .25s}
 #swatch canvas{display:block;aspect-ratio:4/5;justify-self:center;align-self:center;margin:clamp(28px,7vh,80px) var(--edge);width:min(100% - 2*var(--edge),66vh);width:min(100% - 2*var(--edge),66svh)}
 #mix{background:var(--bg);color:var(--fg);font-size:clamp(16px,1.28vw,26px);padding:clamp(28px,7vh,80px) var(--edge);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(14px,2.6vh,32px);transition:background-color .25s}
-#mix .one{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}#mix label{display:flex;gap:14px;align-items:center;min-height:48px}
+#mix .one{display:flex;align-items:center;gap:12px 28px}#mix label{display:flex;gap:14px;align-items:center;min-height:48px}
 #mix .stops{flex-wrap:nowrap;margin-right:-.6em}#mix .stops [aria-pressed=true]{background:var(--fg);color:var(--bg)}
-#chars{width:5.4ch;border:3px solid;background:none;padding:.08em .3em .12em;font-size:clamp(44px,9.5vh,110px);line-height:1.1;outline-offset:3px}
+#chars{flex:1;min-width:0;height:var(--tall);--tall:clamp(64px,13vh,150px);border:3px solid;background:none;padding:.1em 14px;line-height:1.15;resize:none;overflow:hidden;overflow-wrap:break-word;outline-offset:3px}
 #mix .swatches{flex-direction:column;align-items:stretch;gap:8px;min-height:0}#mix .swatches button{flex:1;width:auto;height:clamp(44px,6.4vh,72px);border:0}
 #mix .swatches [data-same]{box-shadow:inset 0 0 0 2px var(--fg)}#mix .swatches [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--bg),0 0 0 3px var(--fg)}
 #mix .ends{display:flex;gap:16px}#mix .ends button{font-size:clamp(18px,1.8vw,30px);line-height:1;padding:.7em 1em;border:3px solid}#mix .ends button:hover{font-weight:700}#save{background:var(--fg);color:var(--bg);border-color:var(--fg)!important}
 /* upright, the swatch leaves room for the controls, so both are in view together */
 @media(max-aspect-ratio:1/1),(max-width:700px){#swatch{grid-template-columns:minmax(0,1fr)}#swatch canvas{margin:20px var(--edge);width:clamp(190px,(100vh - 480px)*.8,100% - 2*var(--edge));width:clamp(190px,(100svh - 480px)*.8,100% - 2*var(--edge))}
-#mix{gap:14px;padding:20px var(--edge) 24px}#mix .swatches{gap:4px}#mix .swatches button{height:44px}#chars{font-size:44px}#mix .stops{font-size:clamp(10px,3.55vw,20px)}}
+#mix{gap:14px;padding:20px var(--edge) 24px}#mix .swatches{gap:4px}#mix .swatches button{height:44px}#chars{--tall:64px;padding-inline:10px}#mix .one{gap:14px}#mix .one label{flex-direction:column;gap:4px}#mix .stops{font-size:clamp(10px,3.55vw,20px)}}
 
 /* the trading cards */
 /*DECK*/
@@ -241,7 +241,7 @@ Charles Darwin, On the Origin of Species</pre></section>
 <section id="cards" hidden aria-label="Trading cards"><div class="deck"></div><div class="picks" role="group" aria-label="Choose a card"></div></section>
 <button type="button" class="fold" id="make" aria-expanded="false" aria-controls="swatch">Make a swatch</button>
 <section id="swatch" hidden aria-label="Make a swatch"><canvas id="chip" width="1080" height="1350" role="img"></canvas>
-<div id="mix"><div class="one"><input id="chars" maxlength="4" value="&amp;" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Up to four characters"><label><input id="cit" type="checkbox">Italic</label></div>
+<div id="mix"><div class="one"><textarea id="chars" rows="1" maxlength="120" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Words on the swatch">&amp;</textarea><label><input id="cit" type="checkbox">Italic</label></div>
 <div class="stops" id="cw" role="group" aria-label="Weight"></div>
 <div class="swatches" id="cpaper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="cpen" role="group" aria-label="Letters colour">Letters<div></div></div>
 <div class="ends"><button type="button" id="save">Save</button><button type="button" id="shuffle">Shuffle</button></div></div></section>
@@ -374,23 +374,42 @@ function fold(button, s, opened = () => {}) {
   opened(); s.scrollIntoView({ block: s.offsetHeight > innerHeight ? 'start' : 'end', behavior: calm.matches ? 'auto' : 'smooth' })
 }
 
-/* ---- make a swatch: up to four characters on a colour, with a label below. The label, and the controls beside it, take
+/* ---- make a swatch: a character, or a few lines of words, on a colour, with a label below. The label, and the controls beside it, take
    the first of cream, ink and yellow that isn't already in use */
 const chip = { text: '&', wt: 500, paper: 7, pen: 5 }, HEFT = { 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold' };
-const PAIRS = [[7, 5], [4, 3], [5, 7], [6, 3], [2, 0], [3, 4], [0, 2], [1, 7], [4, 5], [6, 5], [7, 1], [1, 4], [5, 6], [3, 7], [6, 1], [0, 5], [3, 0], [5, 4]], DECK = [...'&{g?Q@#8~$%J2}ak', '≈', '69', '0O', '::<>', '=>'];
+const PAIRS = [[7, 5], [4, 3], [5, 7], [6, 3], [2, 0], [3, 4], [0, 2], [1, 7], [4, 5], [6, 5], [7, 1], [1, 4], [5, 6], [3, 7], [6, 1], [0, 5], [3, 0], [5, 4]], DECK = [...'&{g?Q@#8~$%J2}ak', '≈', '69', '0O', '::<>', '=>', 'The quick brown fox jumps over the lazy dog.', 'Sphinx of black quartz, judge my vow.', 'Buy more flagging and bug spray!', 'git commit -m "fixed it"'];
 $('cw').innerHTML = $('w').innerHTML; colours(chip, 'c', () => stamp());
+// set as large as the space takes: on one line, or broken between words into however many lines come out largest
+const EM = .61, LEAD = 1.14, LONG = 22;
+function broken(text, cols) {
+  const lines = []; for (const para of text.split('\n')) { let line = '';
+    for (let word of para.split(' ')) {
+      if (word.length > cols && word.length <= LONG) return null; // only a very long word may be cut
+      if (line && line.length + 1 + word.length > cols) { lines.push(line); line = '' } else if (line) line += ' ';
+      while (word.length > cols) { lines.push(word.slice(0, cols)); word = word.slice(cols) } line += word }
+    lines.push(line) }
+  return lines
+}
+function set(g, text, font, w, h) {
+  font(1000); const m = g.measureText(text), l = m.actualBoundingBoxLeft, a = m.actualBoundingBoxAscent, iw = l + m.actualBoundingBoxRight, ih = a + m.actualBoundingBoxDescent;
+  let z = Math.min(w * .76 / iw, h * .76 / ih) * 1000; const one = { z, lines: [[text, w / 2 + (l - iw / 2) * z / 1000, h / 2 + (a - ih / 2) * z / 1000]] };
+  if (!/\s/.test(text) && text.length <= LONG) return one;
+  for (z = h; z > 8; z *= .985) { const lines = broken(text, Math.floor(w * .85 / (EM * z))); if (!lines || (lines.length - 1) * LEAD + .92 > h * .86 / z) continue;
+    if (lines.length === 1 && z <= one.z) return one;
+    font(z); const up = g.measureText(lines[0]).actualBoundingBoxAscent, down = g.measureText(lines.at(-1)).actualBoundingBoxDescent, x = (w - Math.max(...lines.map(t => t.length)) * EM * z) / 2, y = (h - up - down - (lines.length - 1) * LEAD * z) / 2 + up;
+    return { z, lines: lines.map((t, i) => [t, x, y + i * LEAD * z]) } }
+}
 function stamp(sheet = $('chip')) {
   const label = [1, 0, 3].find(i => i !== chip.paper && i !== chip.pen), ink = label === 0 ? 1 : 0, s = $('swatch').style, g = sheet.getContext('2d'), it = $('cit').checked, one = [...chip.text].length === 1;
   const font = (z, w, i) => { g.font = `${i ? 'italic ' : ''}${w} ${z}px "Field Mono"` }, fill = (i, y, h) => { g.fillStyle = INK[i]; g.fillRect(0, y, 1080, h) };
   g.setTransform(sheet.width / 1080, 0, 0, sheet.height / 1350, 0, 0);
   s.setProperty('--pen', INK[chip.pen]); s.setProperty('--bg', INK[label]); s.setProperty('--fg', INK[ink]);
   fill(chip.paper, 0, 1010); fill(label, 1010, 340);
-  // as large as fits in three quarters of the colour, centred by its ink
-  g.textAlign = 'left'; font(1000, chip.wt, it); const m = g.measureText(chip.text), l = m.actualBoundingBoxLeft, a = m.actualBoundingBoxAscent, w = l + m.actualBoundingBoxRight, h = a + m.actualBoundingBoxDescent, z = Math.min(821 / w, 768 / h);
-  font(1000 * z, chip.wt, it); g.fillStyle = INK[chip.pen]; g.fillText(chip.text, 540 + (l - w / 2) * z, 505 + (a - h / 2) * z);
+  g.textAlign = 'left'; const { z, lines } = set(g, chip.text, z => font(z, chip.wt, it), 1080, 1010);
+  font(z, chip.wt, it); g.fillStyle = INK[chip.pen]; for (const [t, x, y] of lines) g.fillText(t, x, y);
   const name = one ? D.names[D.chars.indexOf(chip.text)] : HEFT[chip.wt] + (it ? ' italic' : ''), code = one ? 'U+' + chip.text.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : String(chip.wt);
   g.fillStyle = INK[ink]; font(156.5, 700); g.fillText('Field Mono', 62, 1180); font(50, 500); g.fillText(name, 66, 1288); g.textAlign = 'right'; g.fillText(code, 1016, 1288);
-  $('chip').setAttribute('aria-label', `A swatch: ${chip.text} in ${NAMES[chip.pen]} on ${NAMES[chip.paper]}, ${HEFT[chip.wt]}${it ? ' italic' : ''}`);
+  $('chip').setAttribute('aria-label', `A swatch: ${chip.text.replace(/\n/g, ' ')} in ${NAMES[chip.pen]} on ${NAMES[chip.paper]}, ${HEFT[chip.wt]}${it ? ' italic' : ''}`);
   press($('cw'), b => +b.value === chip.wt); for (const k of ['paper', 'pen']) { press($('c' + k), b => +b.dataset.c === chip[k]); $('c' + k).querySelectorAll('button').forEach(b => b.toggleAttribute('data-same', +b.dataset.c === label)) }
 }
 // drawn at the screen's own pixels, so it is sharp on a big one, and never under the size it saves at
@@ -401,21 +420,24 @@ function sharpen() {
 new ResizeObserver(sharpen).observe($('chip'));
 $('cw').onclick = e => { const b = e.target.closest('button'); if (b) { chip.wt = +b.value; stamp() } };
 $('cit').onchange = () => stamp(); $('chars').onfocus = () => $('chars').select();
-// only what the font has: anything else would be drawn in some other font
-$('chars').oninput = e => { if (e.isComposing) return; const t = [...$('chars').value].filter(c => D.chars.includes(c)).join('').trim(); if (t) { chip.text = t; stamp() } };
-$('make').onclick = () => fold($('make'), $('swatch'));
+// only what the font has: anything else would be drawn in some other font. The box keeps its height and its type shrinks to suit, until that would be hard to read
+const known = t => [...t].filter(c => c === ' ' || c === '\n' || D.chars.includes(c)).join('').trim();
+function room() { const c = $('chars'); if (!c.offsetWidth) return; c.style.height = ''; for (let z = c.clientHeight * .74; ; z *= .93) { c.style.fontSize = Math.max(16, z) + 'px'; if (z <= 16 || c.scrollHeight <= c.clientHeight + 1) break } if (c.scrollHeight > c.clientHeight + 1) c.style.height = c.scrollHeight + 6 + 'px' }
+const say = t => { $('chars').value = chip.text = t; room(); stamp() };
+$('chars').oninput = e => { room(); if (e.isComposing) return; const t = known($('chars').value); if (t) { chip.text = t; stamp() } };
+$('make').onclick = () => fold($('make'), $('swatch'), room);
 // or just type, while the swatch holds the middle of the window
 addEventListener('keydown', e => {
   const b = $('swatch').getBoundingClientRect(), mid = innerHeight / 2, alt = e.getModifierState('AltGraph');
   if (e.repeat || e.isComposing || ((e.ctrlKey || e.metaKey) && !alt) || e.target.closest?.('input, textarea') || b.top > mid || b.bottom < mid || !Object.hasOwn(D.glyphs, e.key)) return;
-  e.preventDefault(); $('chars').value = chip.text = e.key; stamp()
+  $('chars').focus() // which picks out what is there, so the key takes its place
 });
-$('chars').onblur = () => { $('chars').value = chip.text };
-$('shuffle').onclick = () => { const pick = l => l[Math.floor(Math.random() * l.length)], was = chip.text, on = chip.paper; do chip.text = pick(DECK); while (chip.text === was); do [chip.paper, chip.pen] = pick(PAIRS); while (chip.paper === on); chip.wt = pick([300, 500, 600, 700]); $('chars').value = chip.text; stamp() };
+$('chars').onblur = () => { $('chars').value = chip.text; room() };
+$('shuffle').onclick = () => { const pick = l => l[Math.floor(Math.random() * l.length)], was = chip.text, on = chip.paper; do chip.text = pick(DECK); while (chip.text === was); do [chip.paper, chip.pen] = pick(PAIRS); while (chip.paper === on); chip.wt = pick([300, 500, 600, 700]); say(chip.text) };
 // inside a Claude artifact a page can only save through the viewer, which may not offer it; a phone gets its share sheet, where Photos is
 let viewer = null; if (window.claude?.use) { $('save').hidden = true; claude.use('downloads').then(d => { viewer = d; $('save').hidden = !d }, () => {}) }
 $('save').onclick = () => { const sheet = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 }); stamp(sheet); sheet.toBlob(async data => {
-  const one = [...chip.text].length === 1, slug = (one ? D.names[D.chars.indexOf(chip.text)].replace(/(?:small|capital) letter /i, m => m[0] === 'C' ? 'capital ' : '') : [...chip.text].every(c => /[a-z\d]/i.test(c)) ? chip.text : HEFT[chip.wt]).toLowerCase().replace(/[^a-z\d]+/g, '-') || 'swatch', filename = `field-mono-${slug}.png`, file = new File([data], filename, { type: 'image/png' });
+  const one = [...chip.text].length === 1, slug = (one ? D.names[D.chars.indexOf(chip.text)].replace(/(?:small|capital) letter /i, m => m[0] === 'C' ? 'capital ' : '') : /[a-z\d]{2}/i.test(chip.text) ? chip.text : HEFT[chip.wt]).toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '') || 'swatch', filename = `field-mono-${slug}.png`, file = new File([data], filename, { type: 'image/png' });
   try {
     if (viewer) await viewer.save({ filename, data }); else if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000) }
@@ -434,5 +456,5 @@ addEventListener('keydown', e => {
 const seen = order.indexOf(recall()), asked = decodeURIComponent(location.hash.slice(1));
 go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); stamp(); heft();
 const ready = Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); snug(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); });
-addEventListener('resize', () => { tune(); snug(); heft(); sharpen(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
+addEventListener('resize', () => { tune(); snug(); room(); heft(); sharpen(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
 }</script></body></html>
