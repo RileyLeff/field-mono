@@ -611,7 +611,8 @@ function corner(g, text, font, w, h, back) {
   return one
 }
 function set(g, text, font, w, h) {
-  font(1000); const m = g.measureText(text), l = m.actualBoundingBoxLeft, a = m.actualBoundingBoxAscent, iw = l + m.actualBoundingBoxRight, ih = a + m.actualBoundingBoxDescent;
+  // one character is centred on its ink. A word goes by its cells, since browsers don't agree on how wide its ink is
+  font(1000); const m = g.measureText(text), word = text.length > 1, l = word ? 0 : m.actualBoundingBoxLeft, a = m.actualBoundingBoxAscent, iw = word ? text.length * EM * 1000 : l + m.actualBoundingBoxRight, ih = a + m.actualBoundingBoxDescent;
   let z = Math.min(w * .76 / iw, h * .76 / ih) * 1000; const one = { z, lines: [[text, w / 2 + (l - iw / 2) * z / 1000, h / 2 + (a - ih / 2) * z / 1000]] };
   if (!/\s/.test(text) && text.length <= LONG) return one;
   for (z = h; z > 8; z *= .985) { const lines = broken(text, () => Math.floor(w * .85 / (EM * z))); if (!lines || (lines.length - 1) * LEAD + .92 > h * .86 / z) continue;
