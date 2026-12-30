@@ -41,7 +41,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 .draw .s{animation:draw .9s .1s both cubic-bezier(.4,0,.2,1)}.draw circle{animation:pop .25s calc(.2s + var(--i)*.06s) both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes pop{from{opacity:0}}
 #src{font-size:clamp(14px,min(1.5vw,2.6vh),30px);line-height:1.5;white-space:pre-wrap;overflow-wrap:break-word}
-#src div{padding-left:4ch;text-indent:-4ch;margin-left:var(--at)}#src b{font-weight:700}#src i{font-style:normal;color:var(--hot)}
+#src div{padding-left:4ch;text-indent:-4ch;margin-left:var(--at)}#src b{font-weight:700}#src i{font-style:normal;color:var(--hot)}#src u{text-decoration:none}#src u,#src .whole{white-space:nowrap}
 .keys{display:grid;grid-template-columns:repeat(26,1fr);padding:0 0 clamp(20px,5vh,56px)}
 .keys button{height:min(4.8vw,9vh);font-size:min(3.1vw,6vh);line-height:1;outline-offset:-4px}.keys button:hover{font-weight:700}.keys button[aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
 
@@ -114,7 +114,7 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
    program runs around the letter, in a space that fits the longest one, and both stay in sight above the keys */
 @media(max-width:1000px){.keys{grid-template-columns:repeat(13,1fr)}.keys button{height:max(40px,min(7.4vw,9vh));font-size:min(5vw,6.4vh)}}
 @media(min-width:621px) and (max-aspect-ratio:4/5){#stalk{min-height:min(100vh,165vw);min-height:min(100svh,165vw)}
-.look{padding:clamp(24px,5vw,72px) 0 clamp(12px,2.5vw,36px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#src{font-size:clamp(13px,1.75vw,34px)}
+.look{padding:clamp(24px,5vw,72px) 0 clamp(12px,2.5vw,36px);grid-template-columns:minmax(0,5fr) minmax(0,8fr)}#src{font-size:clamp(13px,1.75vw,34px)}
 .keys{grid-template-columns:repeat(12,1fr);padding:0 0 clamp(20px,4vw,56px)}.keys button{height:auto;aspect-ratio:.82;font-size:5.6vw}}
 @media(max-width:620px){#stalk{display:block;min-height:0}.look{display:block;height:clamp(290px,74vw,320px);padding:16px 0 0;font-size:clamp(10.5px,3.1vw,14px);background:var(--bg);transition:background-color .25s}
 /* lines start four characters back from where they carry on, and may not hang over the letter */
@@ -267,15 +267,34 @@ function dress() {
   while (INK[LOOKS[look % LOOKS.length][0]] === under) look++; // never the same paper as the sample above it
   const [bg, letter, line, text, hot] = LOOKS[look++ % LOOKS.length].map(i => INK[i] || i), s = $('stalk').style; for (const [k, v] of Object.entries({ bg, letter, line, text, hot })) s.setProperty('--' + k, v) }
 const tint = t => t.split(/('[^']*'|\b(?:def|for|in|if|else|return|lambda|not|and|or)\b|\b\d+\.?\d*\b|\.\d+)/).map((p, i) => i % 2 === 0 ? esc(p) : /^[a-z]/.test(p) ? `<b>${p}</b>` : `<i>${esc(p)}</i>`).join('');
-/* where the program runs around the letter it has a set space, so a very long one is typed a little smaller */
-function snug() { const s = $('src'), box = $('xray').parentNode; s.style.fontSize = ''; if (getComputedStyle($('xray')).float === 'left') for (let z = 1; z > .7 && s.lastElementChild.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom - 8; z -= .04) s.style.fontSize = z - .04 + 'em' }
+/* the program is set as large as its space takes, so a short one fills it. A chain of strokes breaks before a stroke, .L( or .A(,
+   and each stroke stays whole while a line can hold it. LEAST is the fewest characters to a line, so it never turns into a ribbon */
+const EACH = .61, HANG = 4, MOST = 2.2;
+function snug() {
+  const s = $('src'), x = $('xray'), beside = getComputedStyle(x).float === 'left', LEAST = beside ? 21 : 28; s.style.fontSize = x.style.marginRight = '';
+  const first = parseFloat(getComputedStyle(s).fontSize), foot = x.parentNode.getBoundingClientRect().bottom - 12, room = x.getBoundingClientRect().height, width = s.clientWidth - (beside ? x.getBoundingClientRect().width : 0), bits = [...s.querySelectorAll('span')].map(e => [e, e.textContent.length + (beside ? 0 : +e.parentNode.dataset.at)]);
+  const at = z => {
+    const size = first * z, cols = Math.floor((width - (beside ? size * .3 : 0)) / (EACH * size)); if (cols < LEAST && z > 1.03) return 0;
+    s.style.fontSize = size + 'px'; if (beside) x.style.marginRight = (HANG * EACH + .3) * size + 'px';
+    for (const [e, n] of bits) e.className = n <= cols - HANG ? 'whole' : '';
+    if (beside ? s.lastElementChild.getBoundingClientRect().bottom > foot : s.offsetHeight > room) return 0;
+    // a scrap left alone on a line, DOT) or OV), is worth going smaller to avoid, but not below the size a long program has
+    if (z < 1.2) return z;
+    const scraps = bits.filter(([e]) => {
+      if (e.className) return false; const b = [...e.getClientRects()].filter(q => q.width > 1), low = b.at(-1).top, end = b.filter(q => Math.abs(q.top - low) < size / 2), next = e.nextElementSibling?.nextElementSibling?.getClientRects()[0];
+      return end.length < b.length && b.at(-1).right - end[0].left < 8.5 * EACH * size && !(next && Math.abs(next.top - low) < size / 2) }).length;
+    return z * .8 ** scraps
+  };
+  let best = beside ? .7 : 1, score = 0; for (let z = MOST; z > (beside ? .7 : 1) && z > score; z -= .03) { const n = at(z); if (n > score) { score = n; best = z } }
+  at(best)
+}
 function xray(c, animate, keep) {
   const g = D.glyphs[c]; if (!keep) { dress(); dressed = performance.now() } $('xray').innerHTML = `<clipPath id="cut"><path d="${g.d}"/></clipPath><path class="o" d="${g.d}"/>`; const NS = 'http://www.w3.org/2000/svg';
   const o = $('xray').querySelector('.o'); if (g.spine) { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 's'); p.setAttribute('clip-path', 'url(#cut)'); p.setAttribute('d', g.spine); p.setAttribute('pathLength', 1); p.setAttribute('stroke-dasharray', '1 1'); $('xray').append(p) }
   g.dots.forEach(([cx, cy], i) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('r', 13); e.style.setProperty('--i', i); $('xray').append(e) });
   const b = o.getBBox(), top = Math.min(-20, b.y - 24), foot = Math.max(720, b.y + b.height + 24); $('xray').setAttribute('viewBox', `0 ${top} 610 ${foot - top}`);
   $('xray').setAttribute('aria-label', `The character ${c}` + (g.spine ? ' with the path it is drawn along' : '')); $('xray').classList.remove('draw'); if (animate && !calm.matches) { void $('xray').getBoundingClientRect(); $('xray').classList.add('draw') }
-  $('src').innerHTML = g.src.split('\n').map(l => { const at = l.match(/^ */)[0].length; return `<div style="--at:${at}ch">${tint(l.slice(at))}</div>` }).join('');
+  $('src').innerHTML = g.src.split('\n').map(l => { const at = l.match(/^ */)[0].length; return `<div data-at="${at}" style="--at:${at}ch">${l.slice(at).split(/(?<=\))(?=\.[A-Za-z])/).map(t => `<span>${tint(t).replace(/-(<i>[^<]*<\/i>|\w+)/g, '<u>-$1</u>')}</span>`).join('<wbr>')}</div>` }).join('');
   snug(); if (shown) $('k' + shown.charCodeAt(0)).setAttribute('aria-pressed', false); $('k' + c.charCodeAt(0)).setAttribute('aria-pressed', true); shown = c;
 }
 $('keys').innerHTML = Object.keys(D.glyphs).sort((a, b) => { const r = c => /[a-z]/.test(c) ? 0 : /[A-Z]/.test(c) ? 1 : /\d/.test(c) ? 2 : 3; return r(a) - r(b) || (a < b ? -1 : 1) }).map(c => `<button type="button" id="k${c.charCodeAt(0)}" aria-pressed="false">${esc(c)}</button>`).join('');
