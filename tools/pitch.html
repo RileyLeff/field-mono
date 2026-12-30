@@ -25,11 +25,11 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 @media(hover:hover){#tabs button:not([aria-pressed=true]):hover{background:var(--bg);color:var(--fg)}}
 @media(max-aspect-ratio:1/1){#field{height:max(62.5vw,min(70vw,420px));min-height:0}}
 
-/* writing samples, as files in a terminal: every one fits 41 columns and 14 lines, so nothing scrolls sideways or jumps. The 14
+/* writing samples, as files in a terminal: every one fits 41 columns and 16 lines, so nothing scrolls sideways or jumps. The 16
    names stand beside them, one to a line. A phone has no room for that, so there the command that opened the file is a line above
    it, with < and > for the next one, and pressing it lists the files where the text was */
-#samples{background:var(--bg);color:var(--text);padding:clamp(28px,5vh,56px) var(--edge) clamp(32px,6vh,64px);transition:background-color .25s;font-size:clamp(12px,min(4vh,(100vw - 2*var(--edge))/34),60px);line-height:1.42;display:grid;grid-template-columns:11ch 41ch;gap:0 3ch}
-#samples pre{min-height:19.9em}#line,#samples .get{display:none}
+#samples{background:var(--bg);color:var(--text);padding:clamp(28px,5vh,56px) var(--edge) clamp(32px,6vh,64px);transition:background-color .25s;font-size:clamp(12px,min(3.7vh,(100vw - 2*var(--edge))/34),60px);line-height:1.42;display:grid;grid-template-columns:11ch 41ch;gap:0 3ch}
+#samples pre{min-height:22.8em}#line,#samples .get{display:none}
 #files button{display:block;width:100%;text-align:left;padding:0 .5ch;margin-left:-.5ch;line-height:inherit;outline-offset:-3px}@media(hover:hover){#files button:hover{font-weight:700}}#files [aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
 .get{font-size:clamp(16px,1.5vw,24px);line-height:42px;border:3px solid;padding:0 .8em;color:inherit;text-decoration:none}#places .get{position:absolute;right:var(--edge);top:50%;transform:translateY(-50%)}#places .get:hover{font-weight:700}
 #samples b{font-weight:700;color:var(--word)}#samples i{color:var(--note)}#samples u{text-decoration:none;color:var(--string)}#samples s{text-decoration:none;color:var(--number)}
@@ -120,8 +120,8 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 .keys{grid-template-columns:repeat(10,1fr);padding:0 0 20px}.keys button{height:clamp(34px,5.2vh,46px);height:clamp(34px,5.2svh,46px);font-size:min(6.2vw,30px)}#type{min-height:78vh;min-height:78svh}}
 @media(max-width:620px) and (min-height:500px){.look{position:sticky;top:0;z-index:1}}
 @media(max-width:699px){#places .get{display:none}#samples{display:block;padding-top:0;font-size:clamp(10px,min(3.55vw,4vh),60px)}
-#samples pre,.listing #files{min-height:max(19.9em,294px)}#line{display:grid;grid-template-columns:1fr 52px 52px;gap:3px;margin:0 calc(-1*var(--edge)) 22px;font-size:clamp(16px,4.7vw,24px);background:var(--bg)}#line button{height:52px;background:var(--text);color:var(--bg);font-weight:500;outline-offset:-7px;transition:background-color .25s}#ls{text-align:left;padding-left:var(--edge);white-space:pre}
-#files{display:none}.listing #page{display:none}.listing #files{display:grid;grid-template:repeat(7,1fr)/1fr 1fr;grid-auto-flow:column;margin:0 -.5ch}.listing #files button{margin:0;font-size:clamp(16px,4.7vw,24px);min-height:42px}
+#samples pre,.listing #files{min-height:max(22.8em,336px)}#line{display:grid;grid-template-columns:1fr 52px 52px;gap:3px;margin:0 calc(-1*var(--edge)) 22px;font-size:clamp(16px,4.7vw,24px);background:var(--bg)}#line button{height:52px;background:var(--text);color:var(--bg);font-weight:500;outline-offset:-7px;transition:background-color .25s}#ls{text-align:left;padding-left:var(--edge);white-space:pre}
+#files{display:none}.listing #page{display:none}.listing #files{display:grid;grid-template:repeat(8,1fr)/1fr 1fr;grid-auto-flow:column;margin:0 -.5ch}.listing #files button{margin:0;font-size:clamp(16px,4.7vw,24px);min-height:42px}
 #samples .get{display:block;margin-top:28px;text-align:center}}
 @media(min-width:701px) and (max-width:1100px) and (min-aspect-ratio:1/1){#mix .stops{flex-wrap:wrap}}
 @media(max-width:700px){.stops{flex-wrap:nowrap;font-size:clamp(10px,3.55vw,18px)}.stops button{padding:0 .5em}.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}.swatches{width:100%;flex-wrap:wrap;gap:2px 14px}.swatches div{width:100%}.swatches button{flex:1;width:auto}}
@@ -258,6 +258,22 @@ _tallest:
         b       1b
 2:      mov     w0, w2
         ret</pre>
+<pre id="s-r" aria-label="R" hidden>trees &lt;- read.csv("~/field/pines.csv")
+p &lt;- function(f) {
+  a &lt;- anova(lm(f, trees))
+  round(a$"Pr(&gt;F)"[1], 3)
+}
+
+p(growth ~ salt)
+#&gt; [1] 0.071
+p(log(growth) ~ salt)
+#&gt; [1] 0.064
+p(log(growth) ~ salt + light)
+#&gt; [1] 0.058
+p(log(growth) ~ salt + light + moon)
+#&gt; [1] 0.049
+
+# As we predicted, salt slows growth.</pre>
 <pre id="s-toml" aria-label="TOML" hidden>[station]
 site = "Brownsville"
 power = "solar"
@@ -327,7 +343,22 @@ meow(meow); // meow?</pre>
 01001110 01101111 01100010 01101111
 01100100 01111001 00100000 01101011
 01100101 01110010 01101110 01110011
-00100000 01101101 01100101 00101110</pre></div>
+00100000 01101101 01100101 00101110</pre>
+<pre id="s-enwik" aria-label="The first lines of enwik9" hidden>&lt;mediawiki xmlns="http://www.mediawiki.or
+g/xml/export-0.3/" xmlns:xsi="http://www.
+w3.org/2001/XMLSchema-instance" xsi:schem
+aLocation="http://www.mediawiki.org/xml/e
+xport-0.3/ http://www.mediawiki.org/xml/e
+xport-0.3.xsd" version="0.3" xml:lang="en
+"&gt;
+  &lt;siteinfo&gt;
+    &lt;sitename&gt;Wikipedia&lt;/sitename&gt;
+    &lt;base&gt;http://en.wikipedia.org/wiki/Ma
+in_Page&lt;/base&gt;
+    &lt;generator&gt;MediaWiki 1.6alpha&lt;/genera
+tor&gt;
+    &lt;case&gt;first-letter&lt;/case&gt;
+      &lt;namespaces&gt;</pre></div>
 <a class="get" href="#download">Download <span aria-hidden="true">↓</span></a></section>
 
 <section id="stalk" aria-label="A letter and the program that draws it"><div class="look"><svg id="xray" viewBox="0 -20 610 960" role="img"></svg><pre id="src" aria-label="Its source code"></pre></div>
@@ -427,11 +458,12 @@ addEventListener('keydown', e => {
 /* ---- writing samples. Colours: paper, text, keywords, strings, numbers, comments */
 const SAMPLES = {
   rust: [4, 1, 5, 3, '#ffa873', '#aebcff'], python: [6, 1, 3, 5, '#ffa873', '#9fd6b8'], typescript: [1, 0, '#b01f00', 4, 6, '#7a6f5c'], c: ['#1c1a52', 1, 3, 5, '#ffa873', '#a9b2ff'],
-  cuda: ['#b9cf3a', 0, 6, 0, '#a3123f', '#3d5200'], assembly: [5, 0, 4, 0, '#8a1200', '#7a1f4d'], toml: [1, 0, 4, '#b01f00', 6, '#7a6f5c'], bash: [0, 1, 3, 2, 5, '#b3a995'],
-  notes: [3, 0, 4, '#8a1200', 0, '#6b3a00'], prose: [2, 0, 0, 0, 0, 0], git: [4, 1, 3, 3, 3, 3], vim: [0, 1, 1, 0, 0, '#72a2ff'], cat: [5, 0, '#a3123f', 4, '#8a1200', '#7a1f4d'], binary: [6, '#b9cf3a', 0, 0, 0, '#5f9a4a']
+  cuda: ['#b9cf3a', 0, 6, 0, '#a3123f', '#3d5200'], assembly: [5, 0, 4, 0, '#8a1200', '#7a1f4d'], r: ['#8a1200', 1, 3, 5, '#ffa873', '#eeb49c'], toml: [1, 0, 4, '#b01f00', 6, '#7a6f5c'], bash: [0, 1, 3, 2, 5, '#b3a995'],
+  notes: [3, 0, 4, '#8a1200', 0, '#6b3a00'], prose: [2, 0, 0, 0, 0, 0], git: [4, 1, 3, 3, 3, 3], vim: [0, 1, 1, 0, 0, '#72a2ff'], cat: [5, 0, '#a3123f', 4, '#8a1200', '#7a1f4d'], binary: [6, '#b9cf3a', 0, 0, 0, '#5f9a4a'],
+  enwik: [3, 0, 4, '#8a1200', 0, 0]
 };
 /* what each file is called, and what a terminal would be told to open it, if that isn't cat */
-const FILES = { rust: ['tide.rs'], python: ['canopy.py'], typescript: ['birds.ts'], c: ['moths.c'], cuda: ['salt.cu'], assembly: ['waves.s'], toml: ['site.toml'], bash: ['bash', ''], notes: ['notes.md'], prose: ['origin.txt'], git: ['git log', ''], vim: ['vim', ''], cat: ['cat'], binary: ['01', 'xxd -b '] };
+const FILES = { rust: ['tide.rs'], python: ['canopy.py'], typescript: ['birds.ts'], c: ['moths.c'], cuda: ['salt.cu'], assembly: ['waves.s'], r: ['pines.R'], toml: ['site.toml'], bash: ['bash', ''], notes: ['notes.md'], prose: ['origin.txt'], git: ['git log', ''], vim: ['vim', ''], cat: ['cat'], binary: ['01', 'xxd -b '], enwik: ['enwik9', 'head -7 '] };
 const WORDS = { rust: 'use|const|fn|let|mut|for|in|if', python: 'from|import|def|return|for|in', typescript: 'import|from|type|const', c: '#include|int|void|while|return', cuda: '__global__|void|const|float|int|if|return', assembly: 'mov|cbz|ldrh|cmp|csel|sub|ret|b(?= )' };
 const wrap = (tag, t) => `<${tag}>${esc(t)}</${tag}>`;
 function paint(k, t) {
@@ -439,6 +471,8 @@ function paint(k, t) {
   if (k === 'notes') return t.split('\n').map(l => /^#/.test(l) ? wrap('b', l) : /^>/.test(l) ? wrap('i', l) : l.replace(/^(\d\d:\d\d|- \[.\])?(.*)$/, (_, a, b) => (a ? wrap('u', a) : '') + esc(b))).join('\n');
   if (k === 'prose') return t.replace(/^.*Darwin.*$/m, l => wrap('i', l));
   const each = f => t.split('\n').map(f).join('\n');
+  if (k === 'r') return t.split(/(#.*|"[^"]*"|\bfunction\b|<-|~(?= )|\b[\d.]*\d\b)/).map((p, i) => i % 2 ? wrap(/^(#>|\d)/.test(p) ? 's' : p[0] === '#' ? 'i' : p[0] === '"' ? 'u' : 'b', p) : esc(p)).join('');
+  if (k === 'enwik') return t.split(/("[^"]*"|(?<=<\/?)[a-z]+(?:\n[a-z]+)?)/).map((p, i) => i % 2 ? wrap(p[0] === '"' ? 'u' : 'b', p) : esc(p)).join('');
   if (k === 'toml') return each(l => /^#/.test(l) ? wrap('i', l) : /^\[/.test(l) ? wrap('b', l) : l.replace(/^(\w+ = )(.*)$/, (_, a, b) => a + b.replace(/"[^"]*"|\b[\d._]+\b/g, m => wrap(m[0] === '"' ? 'u' : 's', m))));
   if (k === 'git') return each(l => wrap('u', l.slice(0, 7)) + esc(l.slice(7)));
   if (k === 'vim') return each(l => l === '~' ? wrap('i', l) : l[0] === '-' ? wrap('b', l) : esc(l));
