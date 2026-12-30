@@ -1,8 +1,7 @@
 """Clean outlines from strokes.
 
-engine.py samples the edge of a stroke and fits as many curves as it takes, which leaves joins that bend by a degree or
-two and scars where a stroke is cut with a box. Here every segment of a centreline becomes exactly one curve (or line)
-on each side, sharing the centreline's tangents at its ends, so:
+Every segment of a centreline becomes exactly one curve (or line) on each side, sharing the centreline's tangents at its
+ends, so:
 
   - joins are smooth by construction, and at the extremes the handles are exactly horizontal or vertical, which survives
     rounding to the font's grid;
@@ -12,9 +11,80 @@ on each side, sharing the centreline's tangents at its ends, so:
 A glyph is a list of overlapping closed contours. The static fonts merge them; the variable font keeps them.
 """
 import math
-from .engine import _bez, _dbez, _lerp, _split, _unit, _slant_seg, _path, blob_contours
+from pathops import Path
 
 FAR = 4000.0
+
+
+def _lerp(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+
+def _bez(s, t):
+    m = 1 - t
+    a, b, c, d = m * m * m, 3 * m * m * t, 3 * m * t * t, t * t * t
+    return (a * s[0][0] + b * s[1][0] + c * s[2][0] + d * s[3][0], a * s[0][1] + b * s[1][1] + c * s[2][1] + d * s[3][1])
+
+
+def _dbez(s, t):
+    m = 1 - t
+    a, b, c = 3 * m * m, 6 * m * t, 3 * t * t
+    return (a * (s[1][0] - s[0][0]) + b * (s[2][0] - s[1][0]) + c * (s[3][0] - s[2][0]),
+            a * (s[1][1] - s[0][1]) + b * (s[2][1] - s[1][1]) + c * (s[3][1] - s[2][1]))
+
+
+def _split(s, t):
+    p01, p12, p23 = _lerp(s[0], s[1], t), _lerp(s[1], s[2], t), _lerp(s[2], s[3], t)
+    a, b = _lerp(p01, p12, t), _lerp(p12, p23, t)
+    m = _lerp(a, b, t)
+    return (s[0], p01, a, m), (m, b, p23, s[3])
+
+
+def _unit(v):
+    d = math.hypot(v[0], v[1]) or 1.0
+    return (v[0] / d, v[1] / d)
+
+
+def _roundness(a):
+    """Handle length, as a share of the tangent leg, that makes a circular arc turning through angle a."""
+    return (4 / 3) * math.tan(a / 4) / math.tan(a / 2)
+
+
+def _slant_seg(seg, g):
+    """Slant a centreline segment. Slanting turns each quarter turn into a turn of more or less than 90 degrees;
+    left alone, the tighter ones (top right, bottom left) come out pinched and the others slack. Rescaling the
+    handles to the new angle keeps every corner as round as it was."""
+    q = [g.sh(p) for p in seg]
+    def turn(s):
+        a, b = (s[1][0] - s[0][0], s[1][1] - s[0][1]), (s[3][0] - s[2][0], s[3][1] - s[2][1])
+        la, lb = math.hypot(*a), math.hypot(*b)
+        if la < 1e-6 or lb < 1e-6:
+            return 0
+        return math.acos(max(-1.0, min(1.0, (a[0] * b[0] + a[1] * b[1]) / (la * lb))))
+    t0, t1 = turn(seg), turn(q)
+    if t0 < 0.3 or t1 < 0.3 or t0 > 2.6 or t1 > 2.6:
+        return tuple(q)
+    r = _roundness(t1) / _roundness(t0)
+    return (q[0], _lerp(q[0], q[1], r), _lerp(q[3], q[2], r), q[3])
+
+
+def _path(contours):
+    p = Path(); pen = p.getPen()
+    for c in contours:
+        pen.moveTo(c[0])
+        for s in c[1:]:
+            if s[0] == 'L': pen.lineTo(s[1])
+            else: pen.curveTo(s[1], s[2], s[3])
+        pen.closePath()
+    return p
+
+
+def blob_contours(x0, y0, x1, y1, k=0.86):
+    """A filled superellipse-like shape filling the box."""
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    a, b = (x1 - x0) / 2 * k, (y1 - y0) / 2 * k
+    return [[(cx, y1), ('C', (cx + a, y1), (x1, cy + b), (x1, cy)), ('C', (x1, cy - b), (cx + a, y0), (cx, y0)),
+             ('C', (cx - a, y0), (x0, cy - b), (x0, cy)), ('C', (x0, cy + b), (cx - a, y1), (cx, y1))]]
 
 
 def _cross(p, d, q, e):
@@ -132,8 +202,11 @@ class Stroke:
                 if not sl:
                     hw = 0.5 * (H + (V - H) * T[1] * T[1]) * sc
                     return (c[0] - T[1] * hw * sgn, c[1] + T[0] * hw * sgn)
-                U = _unit(g.lin(T, -1))         # see engine.py: offset along the slanted image of the upright normal,
-                hw = 0.5 * (H + (V - H) * U[1] * U[1]) * sc         # then rescale to the thickness the slope calls for
+                # Slanted: offset along the slanted image of the upright normal, so stems keep their width and flat
+                # ends, then rescale so the thickness depends only on how steep the stroke is, not on which way it
+                # leans. A plain slant fattens strokes leaning back and thins those leaning forward.
+                U = _unit(g.lin(T, -1))
+                hw = 0.5 * (H + (V - H) * U[1] * U[1]) * sc
                 o = g.lin((-U[1] * hw * sgn, U[0] * hw * sgn))
                 u = min(1.0, T[1] * T[1] / (cosa * cosa))
                 want = 0.5 * (H + (V * cosa - H) * u) * sc
@@ -349,7 +422,8 @@ class Glyph:
     def blob(self, x0, y0, x1, y1, k=0.86):
         self.shapes.append(Raw(self, blob_contours(x0, y0, x1, y1, k)))
 
-    # -- whole-glyph moves; see engine.py for how the slant is taken through them
+    # -- whole-glyph moves. Shapes are slanted before the glyph's own mirror or rotation is applied, so the slant is taken
+    #    through it (these matrices are their own inverses)
     def slant(self): return getattr(self.P, 'SL', 0)
 
     def rot180(self, cx=300, cy=None):

@@ -18,7 +18,7 @@ from fontTools.pens.basePen import decomposeQuadraticSegment
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 from fieldtype import fieldmono as F
-from fieldtype.engine import _bez
+from fieldtype.clean import _bez
 from build_mono import MASTERS
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build', 'field-mono')
