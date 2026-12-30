@@ -223,20 +223,21 @@ produced by laws acting around us.
 
 Charles Darwin
 On the Origin of Species</pre>
-<pre id="s-c" aria-label="C" hidden>#include &lt;stdio.h&gt;
+<pre id="s-c" aria-label="C" hidden>#include &lt;stdint.h&gt;
+#include &lt;string.h&gt;
 
-/* lampward */
-int main(void)
+float Q_rsqrt(float x)
 {
-    int c;
-    long moths = 0;
+    float y;
+    uint32_t i;
 
-    while ((c = getchar()) != EOF)
-        if (c == 'm')
-            moths++;
+    memcpy(&amp;i, &amp;x, sizeof i);
+    // what the fuck?
+    i = 0x5f3759df - (i &gt;&gt; 1);
+    memcpy(&amp;y, &amp;i, sizeof y);
 
-    printf("%ld moths\n", moths);
-    return 0;
+    y *= 1.5f - 0.5f * x * y * y;
+    return y;
 }</pre>
 <pre id="s-cuda" aria-label="CUDA" hidden>// edges are wrong,
 // don't look at edges
@@ -474,8 +475,8 @@ const SAMPLES = {
   enwik: [3, 0, 4, '#8a1200', 0, 0]
 };
 /* what each file is called, and what a terminal would be told to open it, if that isn't cat */
-const FILES = { rust: ['tide.rs'], python: ['canopy.py'], typescript: ['birds.ts'], c: ['moths.c'], cuda: ['salt.cu'], assembly: ['waves.s'], r: ['pines.R'], toml: ['site.toml'], bash: ['bash', ''], notes: ['notes.md'], prose: ['origin.txt'], git: ['git log', ''], vim: ['vim', ''], cat: ['cat'], binary: ['01'], enwik: ['enwik9', 'head -7 '] };
-const WORDS = { rust: 'pub|fn|let', python: 'from|import|def|return|with|as|for|in', typescript: 'import|from|interface|const', c: '#include|int|long|void|while|if|return', cuda: '__global__|void|const|float|int|if|return', assembly: 'mov|cbz|ldrh|cmp|csel|subs|ret|b\\.ne' };
+const FILES = { rust: ['tide.rs'], python: ['canopy.py'], typescript: ['birds.ts'], c: ['q_math.c'], cuda: ['salt.cu'], assembly: ['waves.s'], r: ['pines.R'], toml: ['site.toml'], bash: ['bash', ''], notes: ['notes.md'], prose: ['origin.txt'], git: ['git log', ''], vim: ['vim', ''], cat: ['cat'], binary: ['01'], enwik: ['enwik9', 'head -7 '] };
+const WORDS = { rust: 'pub|fn|let', python: 'from|import|def|return|with|as|for|in', typescript: 'import|from|interface|const', c: '#include|float|uint32_t|sizeof|return', cuda: '__global__|void|const|float|int|if|return', assembly: 'mov|cbz|ldrh|cmp|csel|subs|ret|b\\.ne' };
 const wrap = (tag, t) => `<${tag}>${esc(t)}</${tag}>`;
 function paint(k, t) {
   if (k === 'bash') return t.split('\n').map(l => l.startsWith('field $') ? l.replace(/^(\S+ \$)(.*)$/, (_, a, b) => wrap('b', a) + esc(b)) : /^[▁-█]+$/.test(l) ? wrap('s', l) : wrap('i', l)).join('\n');
@@ -489,7 +490,7 @@ function paint(k, t) {
   if (k === 'vim') return each(l => l === '~' ? wrap('i', l) : l[0] === '-' ? wrap('b', l) : esc(l));
   if (k === 'cat') return t.split(/(\/\/.*|"[^"]*"|`[^`]*`|\d|^ *meow(?= )|(?<=\} )meow)/m).map((p, i) => i % 2 ? wrap(p[0] === '/' ? 'i' : /["`]/.test(p[0]) ? 'u' : /\d/.test(p) ? 's' : 'b', p) : esc(p)).join('');
   if (k === 'binary') return t.replace(/00100000/g, m => wrap('i', m));
-  return t.split(new RegExp(`(\\/\\*.*\\*\\/|\\/\\/.*|"""[^"]*"""|"[^"]*"|'[^']*'|\`[^\`]*\`|(?<![\\w.])(?:${WORDS[k]})(?!\\w)|<[a-z]+\\.h>|\\b[\\d.]*\\d\\b)`)).map((p, i) => i % 2 === 0 ? esc(p) : /^(\/[\/*]|""")/.test(p) ? wrap('i', p) : /^["'`<]/.test(p) ? wrap('u', p) : /^\d/.test(p) ? wrap('s', p) : wrap('b', p)).join('');
+  return t.split(new RegExp(`(\\/\\*.*\\*\\/|\\/\\/.*|"""[^"]*"""|"[^"]*"|'[^']*'|\`[^\`]*\`|(?<![\\w.])(?:${WORDS[k]})(?!\\w)|<[a-z]+\\.h>|\\b(?:0x[\\da-f]+|\\d+\\.\\d+f|[\\d.]*\\d)\\b)`)).map((p, i) => i % 2 === 0 ? esc(p) : /^(\/[\/*]|""")/.test(p) ? wrap('i', p) : /^["'`<]/.test(p) ? wrap('u', p) : /^\d/.test(p) ? wrap('s', p) : wrap('b', p)).join('');
 }
 let reading = '', chosen = false, swiped = false;
 function read(k) {
