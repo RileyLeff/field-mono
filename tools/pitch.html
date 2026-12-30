@@ -215,7 +215,119 @@ on each other in so complex a manner,
 have all been produced by laws acting
 around us.
 
-Charles Darwin, On the Origin of Species</pre></div>
+Charles Darwin, On the Origin of Species</pre>
+<pre id="s-c" aria-label="C" hidden>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+/* Count what comes to the light. */
+int main(void)
+{
+    int c, moths = 0;
+
+    while ((c = getchar()) != EOF)
+        moths += c == 'm';
+
+    printf("%d moths\n", moths);
+    return EXIT_SUCCESS;
+}</pre>
+<pre id="s-cuda" aria-label="CUDA" hidden>// One step of salt spreading in a marsh
+__global__ void spread(const float *s,
+    float *out, int w, int h, float k)
+{
+    int x = blockIdx.x * blockDim.x
+          + threadIdx.x + 1;
+    int y = blockIdx.y * blockDim.y
+          + threadIdx.y + 1;
+    if (x &gt;= w - 1 || y &gt;= h - 1) return;
+
+    int i = y * w + x;
+    out[i] = s[i] + k * (s[i-1] + s[i+1]
+        + s[i-w] + s[i+w] - 4 * s[i]);
+}</pre>
+<pre id="s-assembly" aria-label="Assembly" hidden>// The tallest of n waves, in millimeters
+        .text
+        .globl  _tallest
+        .p2align 2
+_tallest:
+        mov     w2, #0
+1:      cbz     x1, 2f
+        ldrh    w3, [x0], #2
+        cmp     w3, w2
+        csel    w2, w3, w2, hi
+        sub     x1, x1, #1
+        b       1b
+2:      mov     w0, w2
+        ret</pre>
+<pre id="s-toml" aria-label="TOML" hidden># What the station listens to
+[station]
+site = "Brownsville"
+power = "solar"
+volts = 12.8
+
+[[sensor]]
+kind = "tide gauge"
+every = "6m"
+
+[[sensor]]
+kind = "microphone"
+rate = 48_000
+birds = ["rail", "owl", "dunlin"]</pre>
+<pre id="s-git" aria-label="A git log" hidden>7d3a9f1 it was a Greek question mark
+b20c4e8 Revert "Revert "fix test""
+91fe0d3 Revert "fix test"
+c8996fb fix test
+52b1a07 delete test
+41e46d9 why
+e07c2b4 works on my machine
+95d91b7 fix fix
+3fa8c60 fix
+d61e5a2 fix typo
+a4f07b9 small change, should be safe
+6c2d8e0 add test
+18b7f35 clean up
+0000001 first commit</pre>
+<pre id="s-vim" aria-label="Vim, and no way out" hidden>Dear diary, today I opened vim.
+:q
+:quit
+exit
+help
+:wq!!
+ok. I live here now
+~
+~
+~
+~
+~
+~
+-- INSERT --</pre>
+<pre id="s-cat" aria-label="A program written by a cat" hidden>meow { meow, Meow } meow "meow";
+
+// meow meow meow meow
+meow meow(meow: Meow): Purr {
+  meow meow = meow.meow("meow", 9);
+
+  meow (meow meow meow) {
+    meow (!meow) meow;
+    meow.meow(`meow ${meow}`);
+  }
+  meow purr;
+}
+
+meow(meow); // meow?</pre>
+<pre id="s-binary" aria-label="Binary" hidden>01001000 01100101 01101100 01110000
+00101100 00100000 01001001 00100000
+01100001 01101101 00100000 01110100
+01110010 01100001 01110000 01110000
+01100101 01100100 00100000 01101001
+01101110 00100000 01100001 00100000
+01101101 01101111 01101110 01101111
+01110011 01110000 01100001 01100011
+01100101 00100000 01100110 01101111
+01101110 01110100 00101110 00100000
+01001110 01101111 01100010 01101111
+01100100 01111001 00100000 01101011
+01100101 01110010 01101110 01110011
+00100000 01101101 01100101 00101110</pre></div>
 <a class="get" href="#download">Download <span aria-hidden="true">↓</span></a></section>
 
 <section id="stalk" aria-label="A letter and the program that draws it"><div class="look"><svg id="xray" viewBox="0 -20 610 960" role="img"></svg><pre id="src" aria-label="Its source code"></pre></div>
@@ -314,18 +426,24 @@ addEventListener('keydown', e => {
 
 /* ---- writing samples. Colours: paper, text, keywords, strings, numbers, comments */
 const SAMPLES = {
-  rust: [4, 1, 5, 3, '#ffa873', '#aebcff'], python: [6, 1, 3, 5, '#ffa873', '#9fd6b8'], typescript: [1, 0, '#b01f00', 4, 6, '#7a6f5c'], 
-  bash: [0, 1, 3, 2, 5, '#b3a995'],
-  notes: [3, 0, 4, '#8a1200', 0, '#6b3a00'], prose: [2, 0, 0, 0, 0, 0], 
+  rust: [4, 1, 5, 3, '#ffa873', '#aebcff'], python: [6, 1, 3, 5, '#ffa873', '#9fd6b8'], typescript: [1, 0, '#b01f00', 4, 6, '#7a6f5c'], c: ['#1c1a52', 1, 3, 5, '#ffa873', '#a9b2ff'],
+  cuda: ['#b9cf3a', 0, 6, 0, '#a3123f', '#3d5200'], assembly: [5, 0, 4, 0, '#8a1200', '#7a1f4d'], toml: [1, 0, 4, '#b01f00', 6, '#7a6f5c'], bash: [0, 1, 3, 2, 5, '#b3a995'],
+  notes: [3, 0, 4, '#8a1200', 0, '#6b3a00'], prose: [2, 0, 0, 0, 0, 0], git: [4, 1, 3, 3, 3, 3], vim: [0, 1, 1, 0, 0, '#72a2ff'], cat: [5, 0, '#a3123f', 4, '#8a1200', '#7a1f4d'], binary: [6, '#b9cf3a', 0, 0, 0, '#5f9a4a']
 };
 /* what each file is called, and what a terminal would be told to open it, if that isn't cat */
-const FILES = { rust: ['tide.rs'], python: ['canopy.py'], typescript: ['birds.ts'], bash: ['bash', ''], notes: ['notes.md'], prose: ['origin.txt'], };
-const WORDS = { rust: 'use|const|fn|let|mut|for|in|if', python: 'from|import|def|return|for|in', typescript: 'import|from|type|const' };
+const FILES = { rust: ['tide.rs'], python: ['canopy.py'], typescript: ['birds.ts'], c: ['moths.c'], cuda: ['salt.cu'], assembly: ['waves.s'], toml: ['site.toml'], bash: ['bash', ''], notes: ['notes.md'], prose: ['origin.txt'], git: ['git log', ''], vim: ['vim', ''], cat: ['cat'], binary: ['01', 'xxd -b '] };
+const WORDS = { rust: 'use|const|fn|let|mut|for|in|if', python: 'from|import|def|return|for|in', typescript: 'import|from|type|const', c: '#include|int|void|while|return', cuda: '__global__|void|const|float|int|if|return', assembly: 'mov|cbz|ldrh|cmp|csel|sub|ret|b(?= )' };
 const wrap = (tag, t) => `<${tag}>${esc(t)}</${tag}>`;
 function paint(k, t) {
   if (k === 'bash') return t.split('\n').map(l => l.startsWith('~') ? l.replace(/^(\S+ \$)(.*)$/, (_, a, b) => wrap('b', a) + esc(b)) : /^[▁-█]+$/.test(l) ? wrap('s', l) : wrap('i', l)).join('\n');
   if (k === 'notes') return t.split('\n').map(l => /^#/.test(l) ? wrap('b', l) : /^>/.test(l) ? wrap('i', l) : l.replace(/^(\d\d:\d\d|- \[.\])?(.*)$/, (_, a, b) => (a ? wrap('u', a) : '') + esc(b))).join('\n');
   if (k === 'prose') return t.replace(/^.*Darwin.*$/m, l => wrap('i', l));
+  const each = f => t.split('\n').map(f).join('\n');
+  if (k === 'toml') return each(l => /^#/.test(l) ? wrap('i', l) : /^\[/.test(l) ? wrap('b', l) : l.replace(/^(\w+ = )(.*)$/, (_, a, b) => a + b.replace(/"[^"]*"|\b[\d._]+\b/g, m => wrap(m[0] === '"' ? 'u' : 's', m))));
+  if (k === 'git') return each(l => wrap('u', l.slice(0, 7)) + esc(l.slice(7)));
+  if (k === 'vim') return each(l => l === '~' ? wrap('i', l) : l[0] === '-' ? wrap('b', l) : esc(l));
+  if (k === 'cat') return t.split(/(\/\/.*|"[^"]*"|`[^`]*`|\d|^ *meow(?= )|(?<=\} )meow)/m).map((p, i) => i % 2 ? wrap(p[0] === '/' ? 'i' : /["`]/.test(p[0]) ? 'u' : /\d/.test(p) ? 's' : 'b', p) : esc(p)).join('');
+  if (k === 'binary') return t.replace(/00100000/g, m => wrap('i', m));
   return t.split(new RegExp(`(\\/\\*.*\\*\\/|\\/\\/.*|"""[^"]*"""|"[^"]*"|'[^']*'|\`[^\`]*\`|(?<![\\w.])(?:${WORDS[k]})(?!\\w)|<[a-z]+\\.h>|\\b[\\d.]*\\d\\b)`)).map((p, i) => i % 2 === 0 ? esc(p) : /^(\/[\/*]|""")/.test(p) ? wrap('i', p) : /^["'`<]/.test(p) ? wrap('u', p) : /^\d/.test(p) ? wrap('s', p) : wrap('b', p)).join('');
 }
 let reading = '', chosen = false, swiped = false;
