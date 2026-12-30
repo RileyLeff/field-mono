@@ -19,8 +19,8 @@ section{position:relative}
 #field canvas{position:absolute;inset:0;width:100%;height:100%}
 #field.over{cursor:pointer}#sky{touch-action:pan-y pinch-zoom}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* chosen with the cards' own selector, on a strip of its own under the picture. Its letters hop once, to say they can be pressed */
-#places{background:var(--strand,var(--orange));padding:var(--gap) 0;transition:background-color .35s}#places .picks{margin-block:0}
+/* chosen with the cards' own selector, on a strip under the picture in the colour of its sky, so the picture sits on it like a card and keeps its lower edge. Its letters hop once, to say they can be pressed */
+#places{background:var(--sky,var(--orange));padding:var(--gap) 0;transition:background-color .35s}#places .picks{margin-block:0}
 #tabs span{display:block;animation:hop .42s calc(1.4s + var(--n)*.14s) cubic-bezier(.3,0,.3,1)}@keyframes hop{45%{transform:translateY(-.34em)}}
 @media(hover:hover){#tabs button:not([aria-pressed=true]):hover{background:var(--bg);color:var(--fg)}}
 @media(max-aspect-ratio:1/1){#field{height:max(62.5vw,min(70vw,420px));min-height:0}}
@@ -335,12 +335,11 @@ $('langs').onclick = e => { const b = e.target.closest('button'); if (!b) return
 
 /* ---- three places take turns: each visit opens on the next one, and the tabs go straight to any of them */
 let world = null, now = '', ticks = 0, last = 0;
-const STRAND = { Y: INK[3], T: INK[2], i: '#1c1a52' }; // and the strip its key is on
 const GOES = { Y: 'notes', T: 'python', i: 'rust' }; // the sample that belongs with each place
 const order = Object.keys(WORLDS), tabs = [...document.querySelectorAll('[data-world]')], KEY = 'field-mono-world';
 const recall = () => { try { return localStorage.getItem(KEY) } catch { return null } }, keep = k => { try { localStorage.setItem(KEY, k) } catch { } };
 function go(k) {
-  const w = WORLDS[k], old = now; now = k; ticks = 0; keep(k); document.documentElement.style.setProperty('--sky', w.sky); $('places').style.setProperty('--strand', STRAND[k]); $('sky').setAttribute('aria-label', w.says);
+  const w = WORLDS[k], old = now; now = k; ticks = 0; keep(k); document.documentElement.style.setProperty('--sky', w.sky); $('sky').setAttribute('aria-label', w.says);
   tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.world === k)); if (!chosen) read(GOES[k]); if (!shown || shown === old) xray(k, false); if (world) { world.show(w); world.draw(0) }
 }
 $('tabs').onclick = e => { const b = e.target.closest('[data-world]'); if (b) go(b.dataset.world) };
