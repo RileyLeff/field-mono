@@ -122,13 +122,15 @@ WORLDS.T=(g,t)=>{const{cols:C,rows:R}=g,n0=Math.floor(.72*g.size),px=1,py=n0+1,n
   const back=[[-15,-1.4,9,2.6],[-5.5,-2.3,8,2.6],[5,-1.6,9,2.4],[14,-2.4,8.5,2.8],[-25,-1.8,9,2.6],[-34,-1,9,2.4],[-44,-1.8,9,2.4],[-54,-1,9,2.4]];
   const near=[[-12,2,8,2.9]];
   const mid=[[-5,1.6,7.5,2.5],[7.5,1.2,8.5,2.5],[15.5,.8,8,2.4],[-21,1.2,9,2.6],[-32,1.2,9,2.6]];
-  const front=[[-6.6,3.9,9.4,2.4],[0,4.1,11,2.4],[10,3.7,9,2.2],[19,3.6,9.5,2.6],[-15.5,3.7,9,2.2],[-24.5,3.9,9,2.2]];
+  const front=[[-6.6,3.9,9.4,2.4],[0,4.1,11,2.4],[10,3.7,9,2.2],[19,3.6,9.5,2.6],[-15.5,3.7,9,2.2],[-24.5,3.9,9,2.2],[-33.6,3.6,9.5,2.4],[-43,4,9.4,2.4],[-52.2,3.7,9,2.2],[-61.5,3.9,9.6,2.4]];
+  /* on a phone the picture is a little deeper, and one more row of crowns runs off its lower edge */
+  const under=[[-58,6.3,9.4,2.3],[-48,6.1,9,2.3],[-38.5,6.4,9.5,2.4],[-29,6.1,9,2.2],[-20,6.3,9.4,2.4],[-10.8,6.1,9,2.2],[-1.5,6.4,9.5,2.4],[7.8,6.1,9,2.2],[16.6,6.3,9.2,2.4]];
   const lay=(l,ink,lit,floor)=>{const under=Math.round((F+floor)*2)/2;g.blocks(ink+floor,[[ink,(x,v)=>v>=under||l.some(([q,y,w,h])=>{const e=edges(X(q),F+y,w,h,x);return e&&v>=e[0]&&v<e[1]||v>=F+y&&Math.abs(x+.5-X(q))<.75})]]);l.forEach(([q,y,w,h])=>shade(X(q),F+y,w,h,lit))};
   g.letter('.',C-4,F-2.6,17,YELLOW);
   /* parrots go over in pairs, side by side, faster than anything else in the sky */
   const pz=2,py0=jib+2.6,W=C+34;[[0,0],[2.1,.35],[17,-.7],[19,-.35]].forEach(([q,y])=>g.letter('v',((C-4+q-t*.26*C/16)%W+W)%W-6,py0+y,pz,INK));
   lay(back,MOSS,LIME,-.5);
-  lay(mid,GREEN,MOSS,2.5);g.letter('T',x,foot,s,RED,600);box();lay(near,GREEN,MOSS,4);lay(front,'#003d2c',MOSS,5);
+  lay(mid,GREEN,MOSS,2.5);g.letter('T',x,foot,s,RED,600);box();lay(near,GREEN,MOSS,4);lay(front,'#003d2c',MOSS,5);if(R>23)lay(under,GREEN,MOSS,9);
   meter(g,Math.floor(t),Math.floor(T),px,py,n);g.title(INK)};
 Object.assign(WORLDS.T,{letter:'T',sky:ORANGE,says:'A canopy crane made of the letter T over a rainforest. Its gondola is an at sign, and a screen shows what a leaf is doing.'});
 /* i: Nobska Light, Woods Hole. A white tower flashing every six seconds; the dot of the i is the lamp */
@@ -149,7 +151,7 @@ WORLDS.i=(g,t)=>{const{cols:C,rows:R,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1a'],n0=
   /* gulls: loose, level, no two the same distance off */
   [[5,1.9,1.7],[9.5,1.5,2.1],[15,.7,2.6],[20.5,1.05,1.7],[24.5,1.3,1.3]].forEach(([x,y,z])=>{const W=C+40;g.letter('v',((x+sec*C/19+6)%W+W)%W-6,Ly+y+.3,z,rock)});
   const kx=C/72,hill=l=>(q,y)=>y<edge&&y>=edge-Math.round(along(l,(q+.5)/kx)*2)/2;g.blocks('shore',[[RED,hill(HUT)],[rock,hill(SKERRY)]]);
-  g.rect(0,edge,C+1,R,BLUE);g.sea(edge,t,R-1.6);
+  g.rect(0,edge,C+1,R,BLUE);g.sea(edge,t);
   /* a sail */
   const bx=C*.145+Math.sin(sec*.34)*.6,by=edge+1.5+Math.sin(sec*1.1)*.08,z=4.6;g.letter('4',bx,by,z,CREAM);g.text('▜████▛',bx-3,by+.9,1,RED,700);
   /* the turbofish: clears the water, then goes back under where it lands. On a card it leaps in front of open sky */
@@ -157,7 +159,7 @@ WORLDS.i=(g,t)=>{const{cols:C,rows:R,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1a'],n0=
   if(q<1.25){c.save();c.beginPath();c.rect(0,0,(C+1)*u,fy*2*u);c.clip();c.translate((fx+fw*k)*u,(fy-4*fh*k*(1-k))*2*u);c.rotate(Math.atan2(-8*fh*(1-2*k),fw)*.62);c.font=`700 ${fz*u}px ${FONT}`;[...'::<>'].forEach((ch,i)=>put(ch,[-.86,-.52,-.02,.5][i]*fz,.31*fz,i<2?'#72daef':YELLOW));c.restore()}
   [0,1].forEach(i=>{const a=(k-i)*1.54;if(a>0&&a<1)for(const d of[-1,1]){c.globalAlpha=1-a;g.letter('~',fx+fw*i+d*(1+2.5*a),fy+.5,1.5,CREAM);c.globalAlpha=1}});
   /* the rock, cut into half blocks like all our ground */
-  const m=em/430,at=o=>{o.translate(X,(foot-.12)*2);o.scale(m,m)};g.blocks('light',[[rock,o=>{at(o);o.fill(new Path2D(CLIFF))}],[RED,o=>{at(o);o.translate(38,14);o.fill(new Path2D(LIT.split('Z M')[0]+'Z M'+LIT.split('Z M')[2]))},'░'],[RED,o=>{at(o);o.fill(new Path2D(LIT))}],[rock,o=>o.fillRect(0,(R-1.6)*2,C*.5,9)]]);
+  const m=em/430,at=o=>{o.translate(X,(foot-.12)*2);o.scale(m,m)};g.blocks('light',[[rock,o=>{at(o);o.fill(new Path2D(CLIFF))}],[RED,o=>{at(o);o.translate(38,14);o.fill(new Path2D(LIT.split('Z M')[0]+'Z M'+LIT.split('Z M')[2]))},'░'],[RED,o=>{at(o);o.fill(new Path2D(LIT))}]]);
   /* each i is drawn without its dot, then the dot alone in the colour of the light */
   g.letter('ı',X,foot,s,CREAM);const dot=(x,y,e,wt,ink)=>{c.save();c.beginPath();c.rect((x-e)*u,(y*2-e)*u,2*e*u,(e-.585*e)*u);c.clip();c.fillStyle=ink;c.font=`${wt} ${e*u}px ${FONT}`;c.fillText('i',(x-.305*e)*u,y*2*u);c.restore()};
   dot(X,foot,em,700,f>.67&&!g.card?'#fffbe6':YELLOW);
