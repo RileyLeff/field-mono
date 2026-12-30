@@ -33,8 +33,6 @@ PYTHONPATH=. uv run python tools/check_mono.py
 - `tools/pitch.html`: the demo page. `tools/pitch.py` puts it together with the font.
 - `tools/cards.py`: the trading cards.
 
-Field Sans, Field Serif and a Gujarati are in here too. They're early drafts.
-
 ## Borrowed
 
 The demo page shows a few lines from other people: the fast inverse square root from Quake III Arena (id Software, GPL), the start of enwik9 (Wikipedia), and Darwin's *On the Origin of Species*.
