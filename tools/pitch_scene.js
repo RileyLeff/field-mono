@@ -7,8 +7,10 @@ const h1=n=>{n=Math.sin(n*91.7+3.1)*43758.5453;return n-Math.floor(n)};
 const FONT='"Field Mono"',ROWS=22.5;
 function makeWorld(root){const cv=root.querySelector('canvas'),c=cv.getContext('2d');let u,cols,rows,W,H,dpr,cut={},make,hits=[];
   const fit=()=>{cut={};dpr=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=root.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const n=Math.max(72,Math.ceil(ROWS*2*W/H));u=Math.ceil(W*dpr/n);cols=n;rows=Math.ceil(H*dpr/(2*u))};
+  /* the title spans the picture, unless that is so shallow that it would crowd out what is under it */
+  const size=()=>Math.min(Math.floor(cols/10),Math.max(6,Math.floor(rows*.43))),big=w=>Math.min(size(),w/10);
   const put=(ch,x,y,ink,w=500,s=1,dy=0)=>{c.fillStyle=ink;c.font=`${w} ${s*u/.61}px ${FONT}`;c.fillText(ch,x*u,(y*2+s*1.92/1.22*1)*u+dy)};           // top left cell x,y; s cells wide
-  const api={get cols(){return cols},get rows(){return rows},get card(){return root.card},
+  const api={get cols(){return cols},get rows(){return rows},get size(){return size()},get card(){return root.card},
     sky:f=>{for(let y=0;y<rows;y++){const[a,b,k]=f(y);c.fillStyle=a;c.fillRect(0,y*2*u,W*dpr+u,2*u);const s=' ░▒▓'[k]||' ';if(k)for(let x=0;x<=cols;x++)put(s,x,y,b)}},
     put,
     /* a letter standing on a given row, centred on a column */
@@ -25,8 +27,8 @@ function makeWorld(root){const cv=root.querySelector('canvas'),c=cv.getContext('
       layers.forEach(([ink,,ch],i)=>cut[key][i].forEach(([x,y,str])=>{put(str,x,y,ink);if(!ch)put(str,x,y,ink)}))},
     /* a small readout; returns a function that types into it */
     panel:(x,y,W,H,b,ink)=>{const say=(q,r,s,k,w=500,it)=>[...s].forEach((ch,i)=>{if(ch!==' ')it?api.text(ch,x+q+i,y+r+.76,1,k,w,true):put(ch,x+q+i,y+r,k,w)});api.rect(x,y+.25,W+2,H-.5,INK);for(let r=0;r<H;r++)say(0,r,r===0?b[0]+b[1].repeat(W)+b[2]:r===H-1?b[4]+b[1].repeat(W)+b[5]:b[3]+' '.repeat(W)+b[3],ink);return say},
-    get titleAt(){const w=W*dpr/u,s=Math.min(Math.floor(cols/10),w/10);return[(w-s*10)/2,s]},
-    title:(ink,str='Field Mono')=>{const w=W*dpr/u,s=Math.min(Math.floor(cols/10),w/10),x=(w-s*10)/2;api.letterRow(str,x,s,ink)},letterRow:(t,x,s,ink)=>{[...t].forEach((ch,i)=>{c.fillStyle=ink;c.font=`500 ${s*u/.61}px ${FONT}`;c.fillText(ch,(x+i*s)*u,(s*.72*2)*u)})}};
+    get titleAt(){const w=W*dpr/u,s=big(w);return[(w-s*10)/2,s]},
+    title:(ink,str='Field Mono')=>{const w=W*dpr/u,s=big(w),x=(w-s*10)/2;api.letterRow(str,x,s,ink)},letterRow:(t,x,s,ink)=>{[...t].forEach((ch,i)=>{c.fillStyle=ink;c.font=`500 ${s*u/.61}px ${FONT}`;c.fillText(ch,(x+i*s)*u,(s*.72*2)*u)})}};
   fit();return{fit,show:m=>{make=m},draw:t=>{hits=[];make(api,t)},
     /* is this point, in page pixels from the canvas's corner, on the big letter? */
     over:(px,py)=>{const x=px*dpr/u,y=py*dpr/u/2;return hits.some(([a,b,d,e])=>x>a&&x<d&&y>b&&y<e)}}}
@@ -35,7 +37,7 @@ const MOSS='#1f8a5b',SILVER='#dcdfe3',STRAW='#ffdf8a';
 /* Y: the ghost forest at Brownsville, from the pines looking out over the marsh to the water. Every letter stands flat and
    faces us; the bands of the marsh run off at a slant, half a cell down for every four across */
 const LIME='#b9cf3a',TAN='#c9772b';
-WORLDS.Y=(g,t)=>{const{cols:C,rows:R}=g,top=.72*Math.floor(C/10),Hy=Math.max(9.5,top+4),far=x=>Math.max(Hy,9.5+.125*x),k=.125,E=[11.5,13,16.5,18.5],line=(e,x)=>e+k*x;
+WORLDS.Y=(g,t)=>{const{cols:C,rows:R}=g,top=.72*g.size,Hy=Math.max(9.5,top+4),far=x=>Math.max(Hy,9.5+.125*x),k=.125,E=[11.5,13,16.5,18.5],line=(e,x)=>e+k*x;
   const hz=Math.floor(Hy);g.sky(y=>[PINK,'#ff8a5c',y>hz?0:Math.max(0,y-hz+3)]);const sx=C*.56;
   g.letter('.',sx,Hy+1.5,24,RED);
   g.rect(0,Hy,C+1,R,BLUE);
@@ -96,7 +98,7 @@ const meter=(g,t,T,x,y,n)=>{const s=ride(T),W=26,S=9,H=12+n,leafy=LEAF[ROUND.fin
   trace(r=>r.A/16,YELLOW,1);
   for(let r=0;r<5;r++)for(let i=0;i<9;i++)[0,1].forEach(k=>{const v=leafy[1][r*2+k][i];if(v!=='.')say(W+2+i,1+r,'▀▄'[k],leafy[0][v])});const q=W+2,rows=H-8,me=Math.round((1-s.h/45)*rows-.5);for(let r=0;r<rows;r++){const v=Math.round(lad((1-(r+.5)/rows)*45)/.42*4*8),here=r===me;say(q,7+r,'█'.repeat(v>>3)+(v&7?' ▏▎▍▌▋▊▉'[v&7]:''),here?LIME:MOSS);if(here){say(q+4,7+r,'@',CREAM,700);say(q+5,7+r,String(Math.round(s.h)).padStart(2)+'m',LIME,700)}}};
 /* T: the canopy crane at San Lorenzo. The arm holds still; the gondola, an @, runs along it and comes down behind some crowns and in front of others */
-WORLDS.T=(g,t)=>{const{cols:C,rows:R}=g,n0=Math.floor(.72*Math.floor(C/10)),px=1,py=n0+1,n=Math.max(2,Math.min(6,Math.floor(R-py-13.4)));
+WORLDS.T=(g,t)=>{const{cols:C,rows:R}=g,n0=Math.floor(.72*g.size),px=1,py=n0+1,n=Math.max(2,Math.min(6,Math.floor(R-py-13.4)));
   const s=33,x=C-18.5,top=py+.6,foot=top+.574*s,jib=top+.075*s,arm=.39*s,T=(t+30)%(ROUND.length*LAP),r=ride(T),e=v=>v;
   g.sky(()=>[ORANGE,ORANGE,0]);
   /* a crown: a dome of half blocks, lit from the right in shade characters, on a trunk */
@@ -121,7 +123,7 @@ const HUT=[[0,2.1],[3,2.2],[4.5,1.7],[9.5,1.8],[13.4,.9],[15,.9],[19.7,.65],[23.
 const along=(l,x)=>{for(let i=1;i<l.length;i++)if(x<l[i][0]){const[a,b]=l[i-1],[p,q]=l[i];return b+(q-b)*(x-a)/(p-a)}return 0};
 const CLIFF='M-800 520L-720 370L-628 328L-439 286L-414 229L-350 222L-310 176L-244 173L-226 122L-173 114L-151 60L-125 48L-117 13L-95 0H120L150 27L202 38L221 66L288 45L305 41L357 7L420 -2L448 -35L480 -32L498 -75L3500 -200V1600H-3500Z',
   LIT='M-439 286L-414 229L-350 222L-310 176L-244 173L-226 122L-173 114L-151 60L-125 48L-117 13L-95 0H-22L-76 32L-103 95L-136 108L-184 171L-210 194L-258 194L-283 222L-317 231L-345 262Z M-127 170L-91 118L-59 100L-24 60L-40 120L-80 165Z M151 28L206 36L223 66L288 45L304 41L357 7L420 -2L448 -35L480 -32L498 -75L1500 -200L1500 -130L525 -50L483 -7L438 15L367 25L323 63L246 82Z';
-WORLDS.i=(g,t)=>{const{cols:C,rows:R,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1a'],n0=.72*Math.floor(C/10),sec=t*.26,edge=Math.round((R-7.2)*2)/2,foot=edge-.48,s=(foot-n0-1.7)/.622,X=Math.min(g.w-31,Math.floor(g.w)-26.6-.36*s),em=s/.61,Lx=X+.002*em,Ly=foot-.692*em/2,w=Math.PI/3;
+WORLDS.i=(g,t)=>{const{cols:C,rows:R,ctx:c,u}=g,[sky,rock]=[NIGHT,'#0b0a1a'],n0=.72*g.size,sec=t*.26,edge=Math.round((R-7.2)*2)/2,foot=edge-.48,s=(foot-n0-1.7)/.622,X=Math.min(g.w-31,Math.floor(g.w)-26.6-.36*s),em=s/.61,Lx=X+.002*em,Ly=foot-.692*em/2,w=Math.PI/3;
   g.sky(()=>[sky,sky,0]);
   /* stars, a few of them blinking */
   for(let i=0;i<58;i++){const x=Math.floor(h1(i*3.1)*C),y=Math.floor(n0+1.2+h1(i*7.7)*(edge-n0-3));if((i*5+Math.floor(t/5))%11&&!(Math.abs(x+.5-X)<s*.62&&y>Ly-3))g.put(i%5?'·':'+',x,y,i%5?'#a9b2ff':CREAM)}

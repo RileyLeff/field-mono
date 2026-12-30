@@ -7,7 +7,7 @@
 /*FACES*/
 :root{color-scheme:light;--ink:#15110d;--cream:#fff1d6;--orange:#ff6a13;--yellow:#ffc21a;--blue:#2036e6;--pink:#ffa6cf;--green:#00583f;--red:#de2a14;--edge:max(4.5vw,18px)}
 [hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;background:var(--sky,var(--orange))}
+html{--gap:clamp(20px,3.4vh,36px);--strip:calc(56px + 2*var(--gap));-webkit-text-size-adjust:100%;background:var(--sky,var(--orange))}
 body{margin:0;color:var(--ink);font:400 18px/1.5 "Field Mono",ui-monospace,Menlo,monospace;font-variant-ligatures:none;font-synthesis:none;overflow-x:clip}
 h1,p,pre{margin:0}pre{font-family:inherit}
 button,input,textarea{font:inherit;color:inherit;border-radius:0}button{cursor:pointer;background:none;border:0;padding:0}
@@ -15,13 +15,13 @@ button,input,textarea{font:inherit;color:inherit;border-radius:0}button{cursor:p
 section{position:relative}
 
 /* the three places */
-#field{height:100vh;height:100svh;min-height:420px;background:var(--sky,var(--orange));overflow:hidden}
+#field{height:calc(100vh - var(--strip));height:calc(100svh - var(--strip));min-height:300px;background:var(--sky,var(--orange));overflow:hidden}
 #field canvas{position:absolute;inset:0;width:100%;height:100%}
 #field.over{cursor:pointer}#sky{touch-action:pan-y pinch-zoom}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* chosen with the cards' own selector. Its letters hop once, to say they can be pressed */
-#tabs{position:absolute;left:50%;bottom:0;margin:0;transform:translateX(-50%);border-bottom:0}
-#tabs button{width:64px;height:50px}#tabs span{display:block;animation:hop .42s calc(1.4s + var(--n)*.14s) cubic-bezier(.3,0,.3,1)}@keyframes hop{45%{transform:translateY(-.34em)}}
+/* chosen with the cards' own selector, on a strip of its own under the picture. Its letters hop once, to say they can be pressed */
+#places{background:var(--strand,var(--orange));padding:var(--gap) 0;transition:background-color .35s}#places .picks{margin-block:0}
+#tabs span{display:block;animation:hop .42s calc(1.4s + var(--n)*.14s) cubic-bezier(.3,0,.3,1)}@keyframes hop{45%{transform:translateY(-.34em)}}
 @media(hover:hover){#tabs button:not([aria-pressed=true]):hover{background:var(--bg);color:var(--fg)}}
 @media(max-aspect-ratio:1/1){#field{height:max(62.5vw,min(70vw,420px));min-height:0}}
 
@@ -110,8 +110,6 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 /* one row, sized so the names and their padding (28.2em) just fill the width */
 #langs{font-size:min(22px,(100vw - 2*var(--edge))/28.2);flex-wrap:nowrap;margin-left:-.62em}#langs button{flex:none;padding:0 .62em}
 #download a{min-height:36vw;padding-block:22px}}
-/* on a phone the three places are chosen from a strip under the picture, so nothing hides it */
-@media(max-width:620px) and (max-aspect-ratio:1/1){#field{overflow:visible}#samples{margin-top:48px}#tabs{top:100%;bottom:auto;left:0;right:0;transform:none;width:auto;border-inline:0}#tabs button{flex:1;height:44px}}
 /* the letters: fewer to a row as the window narrows. On a tall screen the letter and its program share the top; on a phone the
    program runs around the letter, in a space that fits the longest one, and both stay in sight above the keys */
 @media(max-width:1000px){.keys{grid-template-columns:repeat(13,1fr)}.keys button{height:max(40px,min(7.4vw,9vh));font-size:min(5vw,6.4vh)}}
@@ -130,8 +128,8 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main>
-<section id="field"><h1>Field Mono</h1><canvas id="sky" role="img"></canvas>
-<div id="tabs" class="picks" role="group" aria-label="Choose a place"><button type="button" data-world="Y" aria-label="Y, ghost forest" style="--n:0;--bg:var(--pink);--fg:var(--ink)"><span>Y</span></button><button type="button" data-world="T" aria-label="T, canopy crane" style="--n:1;--bg:var(--orange);--fg:var(--ink)"><span>T</span></button><button type="button" data-world="i" aria-label="i, lighthouse" style="--n:2;--bg:#1c1a52;--fg:var(--cream)"><span>i</span></button></div></section>
+<section id="field"><h1>Field Mono</h1><canvas id="sky" role="img"></canvas></section>
+<div id="places"><div id="tabs" class="picks" role="group" aria-label="Choose a place"><button type="button" data-world="Y" aria-label="Y, ghost forest" style="--n:0;--bg:var(--pink);--fg:var(--ink)"><span>Y</span></button><button type="button" data-world="T" aria-label="T, canopy crane" style="--n:1;--bg:var(--orange);--fg:var(--ink)"><span>T</span></button><button type="button" data-world="i" aria-label="i, lighthouse" style="--n:2;--bg:#1c1a52;--fg:var(--cream)"><span>i</span></button></div></div>
 
 <section id="samples" aria-label="Writing samples">
 <div class="bar"><div id="langs" role="group" aria-label="Choose a sample"><button type="button" data-sample="rust" aria-pressed="false">Rust</button><button type="button" data-sample="python" aria-pressed="false">Python</button><button type="button" data-sample="typescript" aria-pressed="false">TypeScript</button><button type="button" data-sample="shell" aria-pressed="false">Shell</button><button type="button" data-sample="notes" aria-pressed="false">Notes</button><button type="button" data-sample="prose" aria-pressed="false">Prose</button></div><a class="get" href="#download">Download <span aria-hidden="true">↓</span></a></div>
@@ -318,11 +316,12 @@ $('langs').onclick = e => { const b = e.target.closest('button'); if (!b) return
 
 /* ---- three places take turns: each visit opens on the next one, and the tabs go straight to any of them */
 let world = null, now = '', ticks = 0, last = 0;
+const STRAND = { Y: INK[3], T: INK[2], i: '#1c1a52' }; // and the strip its key is on
 const GOES = { Y: 'notes', T: 'python', i: 'rust' }; // the sample that belongs with each place
 const order = Object.keys(WORLDS), tabs = [...document.querySelectorAll('[data-world]')], KEY = 'field-mono-world';
 const recall = () => { try { return localStorage.getItem(KEY) } catch { return null } }, keep = k => { try { localStorage.setItem(KEY, k) } catch { } };
 function go(k) {
-  const w = WORLDS[k], old = now; now = k; ticks = 0; keep(k); document.documentElement.style.setProperty('--sky', w.sky); $('sky').setAttribute('aria-label', w.says);
+  const w = WORLDS[k], old = now; now = k; ticks = 0; keep(k); document.documentElement.style.setProperty('--sky', w.sky); $('places').style.setProperty('--strand', STRAND[k]); $('sky').setAttribute('aria-label', w.says);
   tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.world === k)); if (!chosen) read(GOES[k]); if (!shown || shown === old) xray(k, false); if (world) { world.show(w); world.draw(0) }
 }
 $('tabs').onclick = e => { const b = e.target.closest('[data-world]'); if (b) go(b.dataset.world) };
