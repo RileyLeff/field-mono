@@ -1,5 +1,4 @@
-"""Field Mono, drawn for clean outlines (clean.py). mono.py holds the earlier drawings, which the sans and serif drafts
-still build on.
+"""Field Mono, drawn for clean outlines (clean.py).
 
 Every glyph is drawn in a 600 cell centred on x=300 and set in a 610 advance. Letters and figures are widened a little
 about the centre (P.XS), with their stems kept at the full weight."""
