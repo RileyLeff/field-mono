@@ -44,7 +44,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 .draw .s{animation:draw .9s .1s both cubic-bezier(.4,0,.2,1)}.draw circle{animation:pop .25s calc(.2s + var(--i)*.06s) both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes pop{from{opacity:0}}
 #src{font-size:clamp(14px,min(1.5vw,2.6vh),30px);line-height:1.5;white-space:pre-wrap;overflow-wrap:break-word}
-#src div{padding-left:4ch;text-indent:-4ch;margin-left:var(--at)}#src b{font-weight:700}#src i{font-style:normal;color:var(--hot)}#src u{text-decoration:none}#src u,#src .whole{white-space:nowrap}
+#src div{padding-left:var(--hang,4ch);text-indent:calc(-1*var(--hang,4ch));margin-left:var(--at)}#src b{font-weight:700}#src i{font-style:normal;color:var(--hot)}#src u{text-decoration:none}#src u,#src .whole{white-space:nowrap}
 .keys{display:grid;grid-template-columns:repeat(26,1fr);padding:0 0 clamp(20px,5vh,56px)}
 .keys button{height:min(4.8vw,9vh);font-size:min(3.1vw,6vh);line-height:1;outline-offset:-4px}.keys button:hover{font-weight:700}.keys button[aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
 
@@ -111,16 +111,15 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 
 @media(max-width:900px) and (orientation:portrait),(max-width:620px){#download a{min-height:36vw;padding-block:22px}}
 /* the letters: fewer to a row as the window narrows. On a tall screen the letter and its program share the top; on a phone the
-   program runs around the letter, in a space that fits the longest one, and both stay in sight above the keys */
+   program runs around the letter, in a space that fits the longest one, and all of it with the keys is about one screen */
 @media(max-width:1000px){.keys{grid-template-columns:repeat(13,1fr)}.keys button{height:max(40px,min(7.4vw,9vh));font-size:min(5vw,6.4vh)}}
-@media(min-width:621px) and (max-aspect-ratio:4/5){#stalk{min-height:min(100vh,165vw);min-height:min(100svh,165vw)}
-.look{padding:clamp(24px,5vw,72px) 0 clamp(12px,2.5vw,36px);grid-template-columns:minmax(0,5fr) minmax(0,8fr)}#src{font-size:clamp(13px,1.75vw,34px)}
+@media(min-width:621px) and (max-aspect-ratio:4/5){#stalk{min-height:min(100vh,152vw);min-height:min(100svh,152vw)}
+.look{padding:clamp(24px,5vw,72px) 0 clamp(12px,2.5vw,36px);grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:4vw}#src{font-size:clamp(13px,1.75vw,34px)}
 .keys{grid-template-columns:repeat(12,1fr);padding:0 0 clamp(20px,4vw,56px)}.keys button{height:auto;aspect-ratio:.82;font-size:5.6vw}}
-@media(max-width:620px){#stalk{display:block;min-height:0}.look{display:block;height:clamp(290px,74vw,320px);padding:16px 0 0;font-size:clamp(10.5px,3.1vw,14px);background:var(--bg);transition:background-color .25s}
+@media(max-width:620px){#stalk{--key:clamp(34px,5.2vh,46px);--key:clamp(34px,5.2svh,46px);display:block;min-height:0}.look{display:block;height:clamp(290px,100vh - 8*var(--key) - 20px,92vw);height:clamp(290px,100svh - 8*var(--key) - 20px,92vw);padding:16px 0 0;font-size:clamp(10.5px,3.1vw,14px);background:var(--bg);transition:background-color .25s}
 /* lines start four characters back from where they carry on, and may not hang over the letter */
 #xray{--h:min(50vw,220px);float:left;height:var(--h);min-height:0;width:calc(var(--h)*.65);margin:0 4ch 0 0}#src{font-size:inherit;line-height:1.4}
-.keys{grid-template-columns:repeat(10,1fr);padding:0 0 20px}.keys button{height:clamp(34px,5.2vh,46px);height:clamp(34px,5.2svh,46px);font-size:min(6.2vw,30px)}#type{min-height:78vh;min-height:78svh}}
-@media(max-width:620px) and (min-height:500px){.look{position:sticky;top:0;z-index:1}}
+.keys{grid-template-columns:repeat(12,1fr);padding:0 0 20px}.keys button{height:var(--key);font-size:min(5.6vw,30px)}#type{min-height:78vh;min-height:78svh}}
 @media(max-width:699px),(max-aspect-ratio:1/1){#samples{display:block;padding-top:0;font-size:clamp(10px,min((100vw - 2*var(--edge))/22.1,4vh),60px)}
 #samples pre,.listing #files{min-height:max(22.8em,336px)}#line{display:grid;grid-template-columns:1fr repeat(2,max(52px,1.9em));gap:3px;margin:0 calc(-1*var(--edge)) max(22px,.8em);font-size:clamp(15px,4.7vw,38px);background:var(--bg)}#line button{height:max(52px,1.9em);background:var(--text);color:var(--bg);font-weight:500;outline-offset:-7px;transition:background-color .25s}#ls{text-align:left;padding-left:var(--edge);white-space:pre}
 #files{display:none}.listing #page{display:none}.listing #files{display:grid;grid-template:repeat(8,1fr)/1fr 1fr;grid-auto-flow:column;margin:0 -.5ch}.listing #files button{margin:0;font-size:clamp(16px,4.7vw,38px);min-height:42px}}
@@ -427,9 +426,9 @@ function dress() {
 const tint = t => t.split(/('[^']*'|\b(?:def|for|in|if|else|return|lambda|not|and|or)\b|\b\d+\.?\d*\b|\.\d+)/).map((p, i) => i % 2 === 0 ? esc(p) : /^[a-z]/.test(p) ? `<b>${p}</b>` : `<i>${esc(p)}</i>`).join('');
 /* the program is set as large as its space takes, so a short one fills it. A chain of strokes breaks before a stroke, .L( or .A(,
    and each stroke stays whole while a line can hold it. LEAST is the fewest characters to a line, so it never turns into a ribbon */
-const EACH = .61, HANG = 4, MOST = 2.2;
+const EACH = .61, MOST = 3.4;
 function snug() {
-  const s = $('src'), x = $('xray'), beside = getComputedStyle(x).float === 'left', LEAST = beside ? 21 : 28; s.style.fontSize = x.style.marginRight = '';
+  const s = $('src'), x = $('xray'), beside = getComputedStyle(x).float === 'left', HANG = beside && s.textContent.length < 60 ? 2 : 4, LEAST = Math.max(12, ...[...s.children].map(d => HANG + (beside ? 0 : +d.dataset.at) + Math.max(...d.textContent.replace('def ', 'def_').split(' ').map(t => t.length)))); s.style.fontSize = x.style.marginRight = x.parentNode.style.paddingTop = ''; s.style.setProperty('--hang', HANG + 'ch');
   const first = parseFloat(getComputedStyle(s).fontSize), foot = x.parentNode.getBoundingClientRect().bottom - 12, room = x.getBoundingClientRect().height, width = s.clientWidth - (beside ? x.getBoundingClientRect().width : 0), bits = [...s.querySelectorAll('span')].map(e => [e, e.textContent.length + (beside ? 0 : +e.parentNode.dataset.at)]);
   const at = z => {
     const size = first * z, cols = Math.floor((width - (beside ? size * .3 : 0)) / (EACH * size)); if (cols < LEAST && z > 1.03) return 0;
@@ -441,10 +440,10 @@ function snug() {
     const scraps = bits.filter(([e]) => {
       if (e.className) return false; const b = [...e.getClientRects()].filter(q => q.width > 1), low = b.at(-1).top, end = b.filter(q => Math.abs(q.top - low) < size / 2), next = e.nextElementSibling?.nextElementSibling?.getClientRects()[0];
       return end.length < b.length && b.at(-1).right - end[0].left < 8.5 * EACH * size && !(next && Math.abs(next.top - low) < size / 2) }).length;
-    return z * .8 ** scraps
+    return z * .88 ** scraps
   };
-  let best = beside ? .7 : 1, score = 0; for (let z = MOST; z > (beside ? .7 : 1) && z > score; z -= .03) { const n = at(z); if (n > score) { score = n; best = z } }
-  at(best)
+  let best = beside ? .7 : 1, score = 0; for (let z = MOST; z > (beside ? .7 : 1) && z > score; z *= .975) { const n = at(z); if (n > score) { score = n; best = z } }
+  at(best); if (beside) { const spare = foot - Math.max(s.lastElementChild.getBoundingClientRect().bottom, x.getBoundingClientRect().bottom); if (spare > 0) x.parentNode.style.paddingTop = 16 + spare / 2 + 'px' }
 }
 function xray(c, animate, keep) {
   const g = D.glyphs[c]; if (!keep) { dress(); dressed = performance.now() } $('xray').innerHTML = `<clipPath id="cut"><path d="${g.d}"/></clipPath><path class="o" d="${g.d}"/>`; const NS = 'http://www.w3.org/2000/svg';
@@ -452,11 +451,11 @@ function xray(c, animate, keep) {
   g.dots.forEach(([cx, cy], i) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('r', 13); e.style.setProperty('--i', i); $('xray').append(e) });
   const b = o.getBBox(), top = Math.min(-20, b.y - 24), foot = Math.max(720, b.y + b.height + 24); $('xray').setAttribute('viewBox', `0 ${top} 610 ${foot - top}`);
   $('xray').setAttribute('aria-label', `The character ${c}` + (g.spine ? ' with the path it is drawn along' : '')); $('xray').classList.remove('draw'); if (animate && !calm.matches) { void $('xray').getBoundingClientRect(); $('xray').classList.add('draw') }
-  $('src').innerHTML = g.src.split('\n').map(l => { const at = l.match(/^ */)[0].length; return `<div data-at="${at}" style="--at:${at}ch">${l.slice(at).split(/(?<=\))(?=\.[A-Za-z])/).map(t => `<span>${tint(t).replace(/-(<i>[^<]*<\/i>|\w+)/g, '<u>-$1</u>')}</span>`).join('<wbr>')}</div>` }).join('');
+  $('src').innerHTML = g.src.replace('def ', 'def\u00a0').split('\n').map(l => { const at = l.match(/^ */)[0].length; return `<div data-at="${at}" style="--at:${at}ch">${l.slice(at).split(/(?<=\))(?=\.[A-Za-z])/).map(t => `<span>${tint(t).replace(/-(<i>[^<]*<\/i>|\w+)/g, '<u>-$1</u>')}</span>`).join('<wbr>')}</div>` }).join('');
   snug(); if (shown) $('k' + shown.charCodeAt(0)).setAttribute('aria-pressed', false); $('k' + c.charCodeAt(0)).setAttribute('aria-pressed', true); shown = c;
 }
 $('keys').innerHTML = Object.keys(D.glyphs).sort((a, b) => { const r = c => /[a-z]/.test(c) ? 0 : /[A-Z]/.test(c) ? 1 : /\d/.test(c) ? 2 : 3; return r(a) - r(b) || (a < b ? -1 : 1) }).map(c => `<button type="button" id="k${c.charCodeAt(0)}" aria-pressed="false">${esc(c)}</button>`).join('');
-$('keys').onclick = e => { const b = e.target.closest('button'); if (b) xray(b.textContent, true) };
+$('keys').onclick = e => { const b = e.target.closest('button'); if (!b) return; xray(b.textContent, true); const s = $('stalk'), at = s.getBoundingClientRect(); if (at.top < -40 && at.height <= innerHeight + 60) s.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) };
 // typing a character draws it too, while this section holds the middle of the window. Fast typing keeps the colours, so the page never flashes,
 // and a space between words doesn't scroll away
 let typed = -1e9;
