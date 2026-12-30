@@ -107,13 +107,16 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 /* on a phone the three places are chosen from a strip under the picture, so nothing hides it */
 @media(max-width:620px) and (max-aspect-ratio:1/1){#field{overflow:visible}#samples{margin-top:44px}#tabs{top:100%;bottom:auto;left:0;right:0}#tabs button{flex:1;height:44px;font-size:22px}}
 /* the letters: fewer to a row as the window narrows. On a tall screen the letter and its program share the top; on a phone the
-   letter stays in sight above the keys and its program comes last, at full width */
+   program runs around the letter, in a space that fits the longest one, and both stay in sight above the keys */
 @media(max-width:1000px){.keys{grid-template-columns:repeat(13,1fr)}.keys button{height:max(40px,min(7.4vw,9vh));font-size:min(5vw,6.4vh)}}
 @media(min-width:621px) and (max-aspect-ratio:4/5){#stalk{min-height:min(100vh,165vw);min-height:min(100svh,165vw)}
 .look{padding:clamp(24px,5vw,72px) 0 clamp(12px,2.5vw,36px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#src{font-size:clamp(13px,1.75vw,34px)}
 .keys{grid-template-columns:repeat(12,1fr);padding:0 0 clamp(20px,4vw,56px)}.keys button{height:auto;aspect-ratio:.82;font-size:5.6vw}}
-@media(max-width:620px){#stalk{display:flex;flex-direction:column}.look{display:contents}#xray{position:sticky;top:0;z-index:1;height:30vh;height:30svh;min-height:180px;padding:18px 0;background:var(--bg);transition:background-color .25s}
-.keys{order:1;grid-template-columns:repeat(8,1fr);padding:0}.keys button{height:auto;aspect-ratio:.9;font-size:7.6vw}#src{order:2;font-size:12.5px;min-height:7.5em;margin:18px 0 28px}#type{min-height:78vh;min-height:78svh}}
+@media(max-width:620px){#stalk{display:block;min-height:0}.look{display:block;height:clamp(290px,74vw,320px);padding:16px 0 0;font-size:clamp(10.5px,3.1vw,14px);background:var(--bg);transition:background-color .25s}
+/* lines start four characters back from where they carry on, and may not hang over the letter */
+#xray{--h:min(50vw,220px);float:left;height:var(--h);min-height:0;width:calc(var(--h)*.65);margin:0 4ch 0 0}#src{font-size:inherit;line-height:1.4}
+.keys{grid-template-columns:repeat(10,1fr);padding:0 0 20px}.keys button{height:clamp(34px,5.2vh,46px);height:clamp(34px,5.2svh,46px);font-size:min(6.2vw,30px)}#type{min-height:78vh;min-height:78svh}}
+@media(max-width:620px) and (min-height:500px){.look{position:sticky;top:0;z-index:1}}
 @media(max-width:480px){.long{display:none}.short{display:inline}#langs{font-size:calc((100vw - 2*var(--edge))/21.5);margin-left:-.45em}#langs button{padding:0 .45em}}
 @media(min-width:701px) and (max-width:1100px) and (min-aspect-ratio:1/1){#mix .stops{flex-wrap:wrap}}
 @media(max-width:700px){.stops{flex-wrap:nowrap;font-size:clamp(10px,3.55vw,18px)}.stops button{padding:0 .5em}.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}.swatches{width:100%;flex-wrap:wrap;gap:2px 14px}.swatches div{width:100%}.swatches button{flex:1;width:auto}}
@@ -259,6 +262,8 @@ function dress() {
   while (INK[LOOKS[look % LOOKS.length][0]] === under) look++; // never the same paper as the sample above it
   const [bg, letter, line, text, hot] = LOOKS[look++ % LOOKS.length].map(i => INK[i] || i), s = $('stalk').style; for (const [k, v] of Object.entries({ bg, letter, line, text, hot })) s.setProperty('--' + k, v) }
 const tint = t => t.split(/('[^']*'|\b(?:def|for|in|if|else|return|lambda|not|and|or)\b|\b\d+\.?\d*\b|\.\d+)/).map((p, i) => i % 2 === 0 ? esc(p) : /^[a-z]/.test(p) ? `<b>${p}</b>` : `<i>${esc(p)}</i>`).join('');
+/* where the program runs around the letter it has a set space, so a very long one is typed a little smaller */
+function snug() { const s = $('src'), box = $('xray').parentNode; s.style.fontSize = ''; if (getComputedStyle($('xray')).float === 'left') for (let z = 1; z > .7 && s.lastElementChild.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom - 8; z -= .04) s.style.fontSize = z - .04 + 'em' }
 function xray(c, animate, keep) {
   const g = D.glyphs[c]; if (!keep) { dress(); dressed = performance.now() } $('xray').innerHTML = `<clipPath id="cut"><path d="${g.d}"/></clipPath><path class="o" d="${g.d}"/>`; const NS = 'http://www.w3.org/2000/svg';
   const o = $('xray').querySelector('.o'); if (g.spine) { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 's'); p.setAttribute('clip-path', 'url(#cut)'); p.setAttribute('d', g.spine); p.setAttribute('pathLength', 1); p.setAttribute('stroke-dasharray', '1 1'); $('xray').append(p) }
@@ -266,7 +271,7 @@ function xray(c, animate, keep) {
   const b = o.getBBox(), top = Math.min(-20, b.y - 24), foot = Math.max(720, b.y + b.height + 24); $('xray').setAttribute('viewBox', `0 ${top} 610 ${foot - top}`);
   $('xray').setAttribute('aria-label', `The character ${c}` + (g.spine ? ' with the path it is drawn along' : '')); $('xray').classList.remove('draw'); if (animate && !calm.matches) { void $('xray').getBoundingClientRect(); $('xray').classList.add('draw') }
   $('src').innerHTML = g.src.split('\n').map(l => { const at = l.match(/^ */)[0].length; return `<div style="--at:${at}ch">${tint(l.slice(at))}</div>` }).join('');
-  if (shown) $('k' + shown.charCodeAt(0)).setAttribute('aria-pressed', false); $('k' + c.charCodeAt(0)).setAttribute('aria-pressed', true); shown = c;
+  snug(); if (shown) $('k' + shown.charCodeAt(0)).setAttribute('aria-pressed', false); $('k' + c.charCodeAt(0)).setAttribute('aria-pressed', true); shown = c;
 }
 $('keys').innerHTML = Object.keys(D.glyphs).sort((a, b) => { const r = c => /[a-z]/.test(c) ? 0 : /[A-Z]/.test(c) ? 1 : /\d/.test(c) ? 2 : 3; return r(a) - r(b) || (a < b ? -1 : 1) }).map(c => `<button type="button" id="k${c.charCodeAt(0)}" aria-pressed="false">${esc(c)}</button>`).join('');
 $('keys').onclick = e => { const b = e.target.closest('button'); if (b) xray(b.textContent, true) };
@@ -418,6 +423,6 @@ addEventListener('keydown', e => {
 
 const seen = order.indexOf(recall()), asked = decodeURIComponent(location.hash.slice(1));
 go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); stamp(); heft();
-const ready = Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); });
-addEventListener('resize', () => { tune(); heft(); sharpen(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
+const ready = Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); snug(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); });
+addEventListener('resize', () => { tune(); snug(); heft(); sharpen(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
 }</script></body></html>
