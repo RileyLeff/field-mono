@@ -8,10 +8,10 @@ const JOINS=Object.fromEntries('0101─0202━1010│2020┃0110┌0210┍0120�
 const ROUND={'┌':'╭','┐':'╮','┘':'╯','└':'╰'},NAVY='#1c1a52',HEAT=[INK,NAVY,BLUE,RED,ORANGE,YELLOW,CREAM];
 return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,now,was,arms,box={},t=0,large=[],wore={};
   /* ---- the grid */
-  const fit=()=>{const W=cv.parentNode.clientWidth;dpr=Math.min(devicePixelRatio||1,2);let w=Math.max(9.5,Math.min(W/104,innerHeight*.98/64));wide=W/w>=84;if(!wide)w=W<500?W/40:Math.max(11,W/60);
+  const fit=()=>{const W=cv.parentNode.clientWidth;dpr=Math.min(devicePixelRatio||1,2);let w=Math.max(9.5,Math.min(W/104,innerHeight*.98/64));wide=W/w>=84;if(!wide)w=W/56;
       const size=Math.floor(w*dpr);if(size===u&&cv.width===W*dpr)return;u=size;C=Math.floor(W*dpr/u);left=(W*dpr-C*u)>>1;
-      const side=C<96?28:C<120?30:34,l=C-side,rad=Math.min(34,Math.floor(l*.44));
-      box=wide?{song:[0,0,l,16],radar:[0,16,rad,16],tide:[rad,16,l-rad,16],rings:[l,0,side,21],birds:[l,21,side,11]}:{song:[0,0,C,15],tide:[0,15,C,14],rings:[0,29,C,17],radar:[0,46,C,16],birds:[0,62,C,11]};R=wide?32:73;
+      const side=!wide?C>>1:C<96?28:C<120?30:34,l=C-side,rad=Math.min(34,Math.floor(l*.44));
+      box=wide?{song:[0,0,l,16],radar:[0,16,rad,16],tide:[rad,16,l-rad,16],rings:[l,0,side,21],birds:[l,21,side,11]}:{song:[0,0,C,14],tide:[0,14,l,16],radar:[0,30,l,16],rings:[l,14,side,21],birds:[l,35,side,11]};R=wide?32:46;
       cv.width=W*dpr;cv.height=R*2*u;cv.style.height=R*2*u/dpr+'px';was=[];wore={};tiles.clear();now=Array.from({length:C*R},()=>[' ',INK,INK,500])},
     put=(x,y,ch,fg,bg,w=500)=>{if(x<0||y<0||x>=C||y>=R)return;const k=now[y*C+x];k[0]=ch;k[1]=fg;if(bg)k[2]=bg;k[3]=w},
     say=(x,y,s,fg,bg,w)=>[...s].forEach((ch,i)=>put(x+i,y,ch,fg,bg,w)),
