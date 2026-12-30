@@ -28,18 +28,18 @@ OUT = os.path.join(ROOT, 'build', 'field-mono')
 
 
 def release():
-    """The version, as in '0.1.1': the one named in RELEASE, or else the newest release's tag in this checkout. 0.0 means neither."""
+    """The version, as in '0.1.1': from the tag in RELEASE, or else the newest mono-v tag in this checkout. 0.0 means neither."""
     tag = os.environ.get('RELEASE')
     if not tag:
-        found = subprocess.run(['git', 'describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'], cwd=ROOT, capture_output=True, text=True)
-        tag = found.stdout.strip() or 'v0.0'
-    return tag.removeprefix('v')
+        found = subprocess.run(['git', 'describe', '--tags', '--abbrev=0', '--match', 'mono-v[0-9]*'], cwd=ROOT, capture_output=True, text=True)
+        tag = found.stdout.strip() or 'mono-v0.0'
+    return tag.removeprefix('mono-v')
 
 
 def in_font(name):
     """A font's version is one number with three decimals, so 0.1.1 is 0.101 and 0.2 is 0.200."""
     parts = re.fullmatch(r'(\d+)\.(\d)(?:\.(\d\d?))?', name)
-    if not parts: sys.exit(f'{name} cannot be a font version: use 0.2 or 0.1.1, with one digit in the middle and up to two at the end')
+    if not parts: sys.exit(f'{name} cannot be a Field Mono version: tag it like mono-v0.2 or mono-v0.1.1, with one digit in the middle and up to two at the end')
     return '%s.%s%02d' % (parts[1], parts[2], int(parts[3] or 0))
 
 

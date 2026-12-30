@@ -1,12 +1,14 @@
-name: Release
+name: Release Field Mono
 
-# To put out a version, make a release on GitHub with a new tag like v0.2 or
-# v0.1.1. This builds the font with that version and adds the zip to it.
+# To put out a version, make a release on GitHub with a new tag like mono-v0.2
+# or mono-v0.1.1. This builds the font with that version and adds the zip to
+# it. The mono- is there because other kinds of Field will have releases here
+# too, so nothing may assume that the repo's latest release is the mono.
 #
 # A push to main only rebuilds the demo page, which keeps the version and the
-# download of the latest release. The page goes on that release too, where
-# rileyleff.com picks it up. Zips are never replaced, so everyone with v0.1
-# has the same v0.1.
+# download of the latest mono release. The page goes on that release too, where
+# rileyleff.com picks it up. Zips are never replaced, so everyone with 0.1 has
+# the same 0.1.
 
 on:
   release:
@@ -36,7 +38,13 @@ jobs:
 
       - name: Find the version
         run: |
-          tag="${NEW:-$(gh release view --json tagName --jq .tagName)}"
+          latest='[.[] | select(.tagName | startswith("mono-v"))] | max_by(.publishedAt).tagName // empty'
+          tag="${NEW:-$(gh release list --limit 1000 --exclude-drafts --exclude-pre-releases --json tagName,publishedAt --jq "$latest")}"
+          case "$tag" in
+            mono-v*) ;;
+            '') echo "::error::There is no mono-v release yet"; exit 1 ;;
+            *) echo "::error::$tag does not say which font it is. Tag Field Mono like mono-v0.2"; exit 1 ;;
+          esac
           echo "RELEASE=$tag" >> "$GITHUB_ENV"
         env:
           NEW: ${{ github.event.release.tag_name }}
@@ -59,7 +67,7 @@ jobs:
       - name: Add the zip to a new release
         if: github.event_name == 'release'
         run: |
-          name="FieldMono-${RELEASE#v}"
+          name="FieldMono-${RELEASE#mono-v}"
           mkdir "$name"
           cp -r build/field-mono/ttf build/field-mono/variable build/field-mono/web OFL.txt "$name"
           zip -qr "$name.zip" "$name"
