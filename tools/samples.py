@@ -1,4 +1,4 @@
-"""Code samples and the small syntax highlighter shared by the proof and specimen pages."""
+"""Code samples and the small syntax highlighter for the specimen page."""
 
 RUST = """impl<'a, T: Deref<Target = [u8]> + ?Sized> Probe<'a, T> {
     pub fn sap_flux(&self, dt: f64, k: f64) -> Result<f64, Error> {
