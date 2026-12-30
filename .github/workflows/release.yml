@@ -1,20 +1,24 @@
 name: Release
 
-# Builds the font and the demo page, puts both on the release for the version
-# in build_mono.py, and tells rileyleff.com to pick up the new page.
+# To put out a version, make a release on GitHub with a new tag like v0.2 or
+# v0.1.1. This builds the font with that version and adds the zip to it.
 #
-# A version's zip is made once and never replaced, so everyone with v0.1 has
-# the same v0.1. To put out a changed font, raise VERSION in build_mono.py.
-# The demo page is replaced on every push.
+# A push to main only rebuilds the demo page, which keeps the version and the
+# download of the latest release. The page goes on that release too, where
+# rileyleff.com picks it up. Zips are never replaced, so everyone with v0.1
+# has the same v0.1.
 
 on:
+  release:
+    types: [released]
   push:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
+# Only one run can wait in a group, so releases and pushes each get their own
 concurrency:
-  group: release
+  group: ${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -30,6 +34,14 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+      - name: Find the version
+        run: |
+          tag="${NEW:-$(gh release view --json tagName --jq .tagName)}"
+          echo "RELEASE=$tag" >> "$GITHUB_ENV"
+        env:
+          NEW: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+
       # Fonts carry the time they were made. Using the time the drawings last
       # changed means the same drawings always give the same files.
       - name: Date the fonts by their drawings
@@ -44,30 +56,30 @@ jobs:
       - name: Build the demo page
         run: PYTHONPATH=. uv run --locked python tools/pitch.py
 
-      - name: Release
+      - name: Add the zip to a new release
+        if: github.event_name == 'release'
         run: |
-          version=$(sed -nE "s/^FAMILY, VERSION = 'Field Mono', '([0-9.]+)'.*/\1/p" build_mono.py)
-          test -n "$version"
-          version=$(printf '%g' "$version")
-          tag="v$version" name="FieldMono-$version"
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            mkdir "$name"
-            cp -r build/field-mono/ttf build/field-mono/variable build/field-mono/web OFL.txt "$name"
-            zip -qr "$name.zip" "$name"
-            gh release create "$tag" "$name.zip" --target "$GITHUB_SHA" \
-              --title "Field Mono $version" --notes "Install the files in \`ttf\`."
-          fi
-          cp build/field-mono/pitch.html demo-page.html
-          gh release upload "$tag" demo-page.html --clobber
+          name="FieldMono-${RELEASE#v}"
+          mkdir "$name"
+          cp -r build/field-mono/ttf build/field-mono/variable build/field-mono/web OFL.txt "$name"
+          zip -qr "$name.zip" "$name"
+          gh release upload "$RELEASE" "$name.zip"
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Add the demo page to the release
+        run: |
+          cp build/field-mono/pitch.html demo-page.html
+          gh release upload "$RELEASE" demo-page.html --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # Optional. The site looks for a new page every few hours anyway; with
+      # this secret it hears straight away.
       - name: Tell rileyleff.com
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::warning::WEBSITE_DISPATCH_TOKEN is not set, so rileyleff.com was not told. Run its Sync Field Mono workflow by hand."
-            exit 0
+          if [ -n "$GH_TOKEN" ]; then
+            gh api repos/RileyLeff/website/dispatches -f event_type=field-mono-update
           fi
-          gh api repos/RileyLeff/website/dispatches -f event_type=field-mono-update
         env:
           GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}

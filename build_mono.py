@@ -6,6 +6,8 @@
 import io
 import math
 import os
+import re
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from fontTools.agl import UV2AGL
@@ -23,7 +25,26 @@ from fieldtype.clean import merge
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'build', 'field-mono')
-FAMILY, VERSION = 'Field Mono', '0.100'
+
+
+def release():
+    """The version, as in '0.1.1': the one named in RELEASE, or else the newest release's tag in this checkout. 0.0 means neither."""
+    tag = os.environ.get('RELEASE')
+    if not tag:
+        found = subprocess.run(['git', 'describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'], cwd=ROOT, capture_output=True, text=True)
+        tag = found.stdout.strip() or 'v0.0'
+    return tag.removeprefix('v')
+
+
+def in_font(name):
+    """A font's version is one number with three decimals, so 0.1.1 is 0.101 and 0.2 is 0.200."""
+    parts = re.fullmatch(r'(\d+)\.(\d)(?:\.(\d\d?))?', name)
+    if not parts: sys.exit(f'{name} cannot be a font version: use 0.2 or 0.1.1, with one digit in the middle and up to two at the end')
+    return '%s.%s%02d' % (parts[1], parts[2], int(parts[3] or 0))
+
+
+FAMILY, RELEASE = 'Field Mono', release()
+VERSION = in_font(RELEASE)
 COPYRIGHT = 'Copyright 2026 RileyLeff'
 LICENCE = 'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org'
 SCALE = 4                       # font units per drawing unit: a grid of 4000 to the em, so joins stay true when huge

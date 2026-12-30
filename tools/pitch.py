@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from fontTools.ttLib import TTFont
 from pathops import Path
+from build_mono import RELEASE
 from fieldtype import fieldmono as F
 from fieldtype.clean import Glyph, Stroke, _bez, _cross, _free, _unit
 
@@ -177,8 +178,7 @@ data = dict(glyphs=glyphs, count=len(cmap), chars=''.join(chars), names=[title(c
 read = lambda name: open(os.path.join(ROOT, 'tools', name)).read()
 page = template = read('pitch.html')
 scene, station, cards = read('pitch_scene.js'), read('pitch_station.js'), read('cards.js') + read('deck.js')
-version = '%g' % round(TTFont(os.path.join(OUT, 'variable', 'FieldMono[wght].ttf'))['head'].fontRevision, 3)
-page = page.replace('/*VERSION*/', version).replace('/*FACES*/', faces()).replace('/*SCENE*/', scene).replace('/*STATION*/', station).replace('/*CARDS*/', cards).replace('/*DECK*/', read('deck.css')).replace('/*DATA*/', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
+page = page.replace('/*VERSION*/', RELEASE).replace('/*FACES*/', faces()).replace('/*SCENE*/', scene).replace('/*STATION*/', station).replace('/*CARDS*/', cards).replace('/*DECK*/', read('deck.css')).replace('/*DATA*/', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
 have = set(map(chr, cmap))
 missing = {c for c in re.sub(r'<style>.*?</style>', '', template, flags=re.S) + scene + station + cards if c > '~'} - have
 if missing: sys.exit('not in the font: ' + ' '.join(sorted(missing)))
