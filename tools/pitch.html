@@ -28,10 +28,10 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 .get{font-size:clamp(18px,min(5.1vw,14px + .9vw),32px);line-height:56px;color:inherit;text-decoration:none}@media(hover:hover){#tabs button:hover,.get:hover{font-weight:700}}
 @media(max-aspect-ratio:1/1){#field{height:max(62.5vw,min(70vw,420px));min-height:0}}
 
-/* writing samples, as files in a terminal: every one fits 41 columns and 16 lines, so nothing scrolls sideways or jumps. The 16
-   names stand beside them, one to a line. A phone has no room for that, so there the command that opened the file is a line above
-   it, with < and > for the next one, and pressing it lists the files where the text was */
-#samples{background:var(--bg);color:var(--text);padding:clamp(28px,5vh,56px) var(--edge) clamp(32px,6vh,64px);transition:background-color .25s;font-size:clamp(12px,min(3.7vh,(100vw - 2*var(--edge))/34),60px);line-height:1.42;display:grid;grid-template-columns:11ch 41ch;gap:0 3ch}
+/* writing samples, as files in a terminal: every one fits 36 columns and 16 lines, so nothing scrolls sideways or jumps. The 16
+   names stand beside them, one to a line. On a phone or an upright window they would only make the text smaller, so there the command
+   that opened the file is a line above it, with < and > for the next one, and pressing it lists the files where the text was */
+#samples{background:var(--bg);color:var(--text);padding:clamp(28px,5vh,56px) var(--edge) clamp(32px,6vh,64px);transition:background-color .25s;font-size:clamp(12px,min(3.7vh,(100vw - 2*var(--edge))/31),60px);line-height:1.42;display:grid;grid-template-columns:11ch 36ch;gap:0 3ch}
 #samples pre{min-height:22.8em}#line{display:none}
 #files button{display:block;width:100%;text-align:left;padding:0 .5ch;margin-left:-.5ch;line-height:inherit;outline-offset:-3px}@media(hover:hover){#files button:hover{font-weight:700}}#files [aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700}
 #samples b{font-weight:700;color:var(--word)}#samples i{color:var(--note)}#samples u{text-decoration:none;color:var(--string)}#samples s{text-decoration:none;color:var(--number)}
@@ -121,9 +121,9 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 #xray{--h:min(50vw,220px);float:left;height:var(--h);min-height:0;width:calc(var(--h)*.65);margin:0 4ch 0 0}#src{font-size:inherit;line-height:1.4}
 .keys{grid-template-columns:repeat(10,1fr);padding:0 0 20px}.keys button{height:clamp(34px,5.2vh,46px);height:clamp(34px,5.2svh,46px);font-size:min(6.2vw,30px)}#type{min-height:78vh;min-height:78svh}}
 @media(max-width:620px) and (min-height:500px){.look{position:sticky;top:0;z-index:1}}
-@media(max-width:699px){#samples{display:block;padding-top:0;font-size:clamp(10px,min(3.55vw,4vh),60px)}
-#samples pre,.listing #files{min-height:max(22.8em,336px)}#line{display:grid;grid-template-columns:1fr 52px 52px;gap:3px;margin:0 calc(-1*var(--edge)) 22px;font-size:clamp(16px,4.7vw,24px);background:var(--bg)}#line button{height:52px;background:var(--text);color:var(--bg);font-weight:500;outline-offset:-7px;transition:background-color .25s}#ls{text-align:left;padding-left:var(--edge);white-space:pre}
-#files{display:none}.listing #page{display:none}.listing #files{display:grid;grid-template:repeat(8,1fr)/1fr 1fr;grid-auto-flow:column;margin:0 -.5ch}.listing #files button{margin:0;font-size:clamp(16px,4.7vw,24px);min-height:42px}}
+@media(max-width:699px),(max-aspect-ratio:1/1){#samples{display:block;padding-top:0;font-size:clamp(10px,min((100vw - 2*var(--edge))/22.1,4vh),60px)}
+#samples pre,.listing #files{min-height:max(22.8em,336px)}#line{display:grid;grid-template-columns:1fr repeat(2,max(52px,1.9em));gap:3px;margin:0 calc(-1*var(--edge)) max(22px,.8em);font-size:clamp(15px,4.7vw,38px);background:var(--bg)}#line button{height:max(52px,1.9em);background:var(--text);color:var(--bg);font-weight:500;outline-offset:-7px;transition:background-color .25s}#ls{text-align:left;padding-left:var(--edge);white-space:pre}
+#files{display:none}.listing #page{display:none}.listing #files{display:grid;grid-template:repeat(8,1fr)/1fr 1fr;grid-auto-flow:column;margin:0 -.5ch}.listing #files button{margin:0;font-size:clamp(16px,4.7vw,38px);min-height:42px}}
 @media(min-width:701px) and (max-width:1100px) and (min-aspect-ratio:1/1){#mix .stops{flex-wrap:wrap}}
 @media(max-width:700px){.stops{flex-wrap:nowrap;font-size:clamp(10px,3.55vw,18px)}.stops button{padding:0 .5em}.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}.swatches{width:100%;flex-wrap:wrap;gap:2px 14px}.swatches div{width:100%}.swatches button{flex:1;width:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
