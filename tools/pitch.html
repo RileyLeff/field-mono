@@ -60,12 +60,11 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 /* weights */
 #weights p{font-size:min(8.75vw,12vh + 4vw);line-height:1;padding:.2em var(--edge) .24em;font-weight:var(--w);background:var(--bg);color:var(--fg,var(--ink));white-space:pre}
 
-/* your turn: the text sits right on top of its controls, so one is never on screen without the other. They only stick to the
-   bottom of the window once there is more text than fits */
+/* your turn: the text sits right on top of its controls, and shrinks as it grows, so one is not on screen without the other */
 #type{cursor:text;background:var(--paper);color:var(--pen);min-height:min(70vh,56vw);min-height:min(70svh,56vw);display:flex;flex-direction:column;justify-content:flex-end}
 #test{display:block;width:100%;border:0;background:none;padding:clamp(28px,6vh,70px) var(--edge);resize:none;overflow:hidden;line-height:1.08;font-weight:var(--wt,500);font-style:var(--st,normal);font-size:var(--z,150px);outline:0;field-sizing:content;overflow-wrap:anywhere;caret-color:currentColor}
 #test::placeholder{color:inherit;opacity:1}
-.long .row{position:sticky;bottom:0}.row{cursor:auto;background:var(--ink);color:var(--cream);padding:18px var(--edge);display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center}
+.row{cursor:auto;background:var(--ink);color:var(--cream);padding:18px var(--edge);display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center}
 .row label,.swatches{display:flex;gap:14px;align-items:center;min-height:48px}
 .stops{display:flex;flex-wrap:wrap;margin-left:-.6em}.stops button{min-height:48px;padding:0 .6em;font-weight:var(--w)}.stops [aria-pressed=true]{background:var(--cream);color:var(--ink)}
 .swatches button{width:36px;height:44px;background:var(--c);outline-offset:3px}.swatches div{display:flex}.swatches [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--ink),0 0 0 3px var(--cream);z-index:1}
@@ -553,7 +552,7 @@ function heft() { const b = $('signs').getBoundingClientRect(); if (calm.matches
 addEventListener('scroll', heft, { passive: true });
 
 /* ---- your turn */
-const type = { wt: 500, paper: 6, pen: 5 }, NAMES = ['Ink', 'Cream', 'Orange', 'Yellow', 'Blue', 'Pink', 'Green', 'Red'];
+const type = { size: 190, wt: 500, paper: 6, pen: 5 }, NAMES = ['Ink', 'Cream', 'Orange', 'Yellow', 'Blue', 'Pink', 'Green', 'Red'];
 function colours(state, prefix, done) {
   for (const k of ['paper', 'pen']) {
     const el = $(prefix + k); el.lastChild.innerHTML = INK.map((c, i) => `<button type="button" data-c="${i}" style="--c:${c}" aria-label="${NAMES[i]}"></button>`).join('');
@@ -563,16 +562,27 @@ function colours(state, prefix, done) {
 const press = (el, on) => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', on(b)));
 colours(type, '', () => tune());
 $('w').onclick = e => { const b = e.target.closest('button'); if (b) { type.wt = +b.value; tune() } };
+const full = document.body.appendChild(Object.assign(document.createElement('div'), { style: 'position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden' }));
 function tune() {
-  const s = $('type').style, size = Math.round(Math.max(14, $('z').value * Math.min(1, Math.max(innerWidth / 1440, .3)))), t = $('test');
-  s.setProperty('--wt', type.wt); s.setProperty('--z', size + 'px'); s.setProperty('--st', $('it').checked ? 'italic' : 'normal');
+  const s = $('type').style, scale = Math.min(1, Math.max(innerWidth / 1440, .3)), t = $('test');
+  s.setProperty('--wt', type.wt); s.setProperty('--st', $('it').checked ? 'italic' : 'normal');
   press($('w'), b => +b.value === type.wt);
   for (const id of ['paper', 'pen']) { s.setProperty('--' + id, INK[type[id]]); press($(id), b => +b.dataset.c === type[id]) }
-  if (!CSS.supports('field-sizing:content')) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px' }
-  $('type').classList.toggle('long', t.offsetHeight + $('w').parentNode.offsetHeight > innerHeight)
+  // as large as asked, until it would push its controls off the window. Then it shrinks to fit, down to a size that is still a pleasure to read
+  const room = full.offsetHeight - $('w').parentNode.offsetHeight, asked = Math.max(14, type.size * scale), least = Math.min(asked, Math.max(24, 44 * scale));
+  const tall = z => { s.setProperty('--z', z + 'px'); if (!CSS.supports('field-sizing:content')) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px' } return t.offsetHeight };
+  let z = Math.round(asked); if (tall(z) > room) { let lo = Math.floor(least), hi = z; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tall(m) > room) hi = m; else lo = m } tall(z = lo) }
+  $('z').value = z / scale
+}
+// after typing: bring the text and its controls into the window together. With more than a windowful, or a phone's keyboard up, just stay with the end of the text
+function follow() {
+  const t = $('test'), b = $('type').getBoundingClientRect(), view = window.visualViewport?.height ?? innerHeight, whole = b.height <= innerHeight + 1 && view > innerHeight * .8;
+  const end = t.getBoundingClientRect().bottom - parseFloat(getComputedStyle(t).paddingBottom), by = whole ? (b.top < 0 ? b.top : Math.max(0, b.bottom - innerHeight)) : t.selectionEnd === t.value.length && end < view * .3 ? end - view * .8 : 0;
+  if (by) scrollBy({ top: by, behavior: 'instant' })
 }
 $('type').onclick = e => { if (e.target === $('type')) $('test').focus() };
-for (const i of ['z', 'it', 'test']) $(i).addEventListener('input', tune);
+$('z').addEventListener('input', () => { type.size = +$('z').value; tune() }); $('it').addEventListener('input', tune);
+$('test').addEventListener('input', () => { tune(); follow() });
 
 /* ---- open or close what a button folds away, and bring it into view */
 function fold(button, s, opened = () => {}) {
