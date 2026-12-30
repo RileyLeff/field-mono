@@ -5,8 +5,21 @@
 const INK='#15110d',CREAM='#fff1d6',ORANGE='#ff6a13',YELLOW='#ffc21a',BLUE='#2036e6',PINK='#ffa6cf',GREEN='#00583f',RED='#de2a14';
 const h1=n=>{n=Math.sin(n*91.7+3.1)*43758.5453;return n-Math.floor(n)};
 const FONT='"Field Mono"',ROWS=22.5;
-function makeWorld(root){const cv=root.querySelector('canvas'),c=cv.getContext('2d');let u,cols,rows,W,H,dpr,cut={},make,hits=[];
-  const fit=()=>{cut={};dpr=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=root.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const n=Math.max(72,Math.ceil(ROWS*2*W/H));u=Math.ceil(W*dpr/n);cols=n;rows=Math.ceil(H*dpr/(2*u))};
+const density=()=>Math.min(devicePixelRatio||1,4);
+/* pinching only enlarges a picture that is already made. So while the page is zoomed in, the part of a canvas that is on the
+   glass, and a little around it, is drawn again on a second canvas laid over it, at the screen's own pixels. of is what draws
+   the picture: of.u is the width of its cell, and of.loupe is given the second canvas and how it is enlarged and moved */
+const makeLoupe=(cv,of)=>{const el=document.createElement('canvas'),vv=window.visualViewport;let wait=0;el.style.cssText='position:absolute;inset:auto;pointer-events:none;display:none';el.setAttribute('aria-hidden','true');cv.after(el);
+  const look=()=>{const z=vv?vv.scale:1,b=cv.getBoundingClientRect(),d=cv.width/b.width,part=(at,span,from,all)=>{const m=span*.2;return[Math.max(0,at-from-m),Math.min(all,at-from+span+m)]};
+    const[x,x1]=z>1.05?part(vv.offsetLeft,vv.width,b.left,b.width):[0,0],[y,y1]=z>1.05?part(vv.offsetTop,vv.height,b.top,b.height):[0,0];
+    if(!(x1>x&&y1>y)){if(el.width>1){el.style.display='none';el.width=el.height=1;of.loupe(null)}return}
+    /* whole pixels to a cell, as in the picture under it, so the two line up and no seams show */
+    const want=Math.min((devicePixelRatio||1)*z/d,Math.sqrt(12e6/((x1-x)*(y1-y)))/d),k=Math.max(of.u,Math.ceil(want*of.u))/of.u,X=Math.floor(x*d*k),Y=Math.floor(y*d*k);
+    el.width=Math.ceil(x1*d*k)-X;el.height=Math.ceil(y1*d*k)-Y;Object.assign(el.style,{display:'block',left:X/k/d+'px',top:Y/k/d+'px',width:el.width/k/d+'px',height:el.height/k/d+'px'});of.loupe({c:el.getContext('2d'),k,X,Y,w:el.width,h:el.height})};
+  const soon=()=>{clearTimeout(wait);wait=setTimeout(look,140)};if(vv){vv.addEventListener('resize',soon);vv.addEventListener('scroll',soon);addEventListener('scroll',soon,{passive:true})}
+  return look};
+function makeWorld(root){const cv=root.querySelector('canvas'),own=cv.getContext('2d');let c=own,near=null,t0=0,u,cols,rows,W,H,dpr,cut={},make,hits=[];
+  const fit=()=>{cut={};dpr=root.density||density();W=root.clientWidth;H=root.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const n=Math.max(72,Math.ceil(ROWS*2*W/H));u=Math.ceil(W*dpr/n);cols=n;rows=Math.ceil(H*dpr/(2*u))};
   /* the title spans the picture, unless that is so shallow that it would crowd out what is under it */
   const size=()=>Math.min(Math.floor(cols/10),Math.max(6,Math.floor(rows*.43))),big=w=>Math.min(size(),w/10);
   const put=(ch,x,y,ink,w=500,s=1,dy=0)=>{c.fillStyle=ink;c.font=`${w} ${s*u/.61}px ${FONT}`;c.fillText(ch,x*u,(y*2+s*1.92/1.22*1)*u+dy)};           // top left cell x,y; s cells wide
@@ -29,7 +42,8 @@ function makeWorld(root){const cv=root.querySelector('canvas'),c=cv.getContext('
     panel:(x,y,W,H,b,ink)=>{const say=(q,r,s,k,w=500,it)=>[...s].forEach((ch,i)=>{if(ch!==' ')it?api.text(ch,x+q+i,y+r+.76,1,k,w,true):put(ch,x+q+i,y+r,k,w)});api.rect(x,y+.25,W+2,H-.5,INK);for(let r=0;r<H;r++)say(0,r,r===0?b[0]+b[1].repeat(W)+b[2]:r===H-1?b[4]+b[1].repeat(W)+b[5]:b[3]+' '.repeat(W)+b[3],ink);return say},
     get titleAt(){const w=W*dpr/u,s=big(w);return[(w-s*10)/2,s]},
     title:(ink,str='Field Mono')=>{const w=W*dpr/u,s=big(w),x=(w-s*10)/2;api.letterRow(str,x,s,ink)},letterRow:(t,x,s,ink)=>{[...t].forEach((ch,i)=>{c.fillStyle=ink;c.font=`500 ${s*u/.61}px ${FONT}`;c.fillText(ch,(x+i*s)*u,(s*.72*2)*u)})}};
-  fit();return{fit,show:m=>{make=m},draw:t=>{hits=[];make(api,t)},
+  const draw=t=>{t0=t;hits=[];make(api,t);if(near){c=near.c;c.setTransform(near.k,0,0,near.k,-near.X,-near.Y);make(api,t);c=own}};
+  fit();return{fit,show:m=>{make=m},draw,get u(){return u},get near(){return !!near},loupe:n=>{near=n;if(n)draw(t0)},
     /* is this point, in page pixels from the canvas's corner, on the big letter? */
     over:(px,py)=>{const x=px*dpr/u,y=py*dpr/u/2;return hits.some(([a,b,d,e])=>x>a&&x<d&&y>b&&y<e)}}}
 const WORLDS={};

@@ -357,7 +357,7 @@ const hit = e => { const b = $('sky').getBoundingClientRect(); return !!world &&
 $('sky').onpointermove = e => $('field').classList.toggle('over', hit(e)); $('sky').onpointerleave = () => $('field').classList.remove('over');
 /* the big letter leads down to the program that draws it */
 $('sky').onclick = e => { if (swiped || !hit(e)) return; xray(now, true); $('stalk').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) };
-function frame(at) { requestAnimationFrame(frame); const dt = at - last; if (dt < 30) return; last = at; if (calm.matches || document.hidden || scrollY > $('field').offsetHeight) return; ticks += Math.min(dt, 120) / 260; world.draw(ticks) }
+function frame(at) { requestAnimationFrame(frame); const dt = at - last; if (dt < (world.near ? 60 : 30)) return; last = at; if (calm.matches || document.hidden || scrollY > $('field').offsetHeight) return; ticks += Math.min(dt, 120) / 260; world.draw(ticks) }
 
 /* ---- the field station runs while it is on screen */
 let desk = null, beat = 0;
@@ -477,10 +477,10 @@ $('cuts').onclick = e => { const i = [...$('cuts').children].indexOf(e.target.cl
 $('areas').onclick = e => { const i = [...$('areas').children].indexOf(e.target.closest('button')); if (i < 0) return; hold(i); if (matchMedia('(pointer: fine)').matches) $('chars').focus({ preventScroll: true }) };
 // drawn at the screen's own pixels, so it is sharp on a big one, and never under the size it saves at
 function sharpen() {
-  const c = $('chip'), b = c.getBoundingClientRect(), d = devicePixelRatio, w = Math.max(1080, Math.round(b.right * d) - Math.round(b.left * d));
+  const c = $('chip'), b = c.getBoundingClientRect(), d = devicePixelRatio, z = window.visualViewport?.scale || 1, w = Math.max(1080, z > 1.05 ? Math.min(3240, Math.round(b.width * d * z)) : Math.round(b.right * d) - Math.round(b.left * d));
   if (b.width && w !== c.width) { c.width = w; c.height = Math.round(w * 1.25); stamp() }
 }
-new ResizeObserver(sharpen).observe($('chip'));
+new ResizeObserver(sharpen).observe($('chip')); { let wait = 0; window.visualViewport?.addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(sharpen, 140) }) } // or pinched larger
 $('cw').onclick = e => { const b = e.target.closest('button'); if (b) { chip.wt = +b.value; stamp() } };
 $('cit').onchange = () => { chip.it = $('cit').checked; stamp() }; $('chars').onfocus = () => $('chars').select();
 // only what the font has: anything else would be drawn in some other font. The box keeps its height and its type shrinks to suit, until that would be hard to read
@@ -526,6 +526,7 @@ addEventListener('keydown', e => {
 
 const seen = order.indexOf(recall()), asked = decodeURIComponent(location.hash.slice(1));
 go(order.includes(asked) ? asked : order[seen < 0 ? Math.floor(Math.random() * order.length) : (seen + 1) % order.length]); tune(); lay(0); heft();
-const ready = Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); snug(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); });
-addEventListener('resize', () => { tune(); snug(); room(); heft(); sharpen(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } });
+const looks = []; // what keeps them sharp when the page is pinched larger
+const ready = Promise.all(['500', '600', '700', 'italic 500'].map(w => document.fonts.load(w + ' 40px "Field Mono"'))).then(() => { tune(); snug(); stamp(); world = makeWorld($('field')); world.show(WORLDS[now]); world.draw(0); requestAnimationFrame(frame); desk = makeStation($('desk')); desk.draw(); requestAnimationFrame(work); looks.push(makeLoupe($('sky'), world), makeLoupe($('desk'), desk)) });
+addEventListener('resize', () => { tune(); snug(); room(); heft(); sharpen(); if (world) { world.fit(); world.draw(ticks) } if (desk) { desk.fit(); desk.draw() } looks.forEach(f => f()) });
 }</script></body></html>

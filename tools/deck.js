@@ -18,12 +18,16 @@ const makeDeck=(root,ground)=>{
   for(const c of cards){const lean=(x,y)=>{c.el.style.setProperty('--lean',x+'deg');c.el.style.setProperty('--nod',y+'deg')};
     c.el.onpointermove=e=>{if(e.pointerType==='touch'||calm.matches)return;const b=c.el.getBoundingClientRect();lean(((.5-(e.clientX-b.left)/b.width)*24).toFixed(2),(((e.clientY-b.top)/b.height-.5)*10).toFixed(2))};c.el.onpointerleave=c.el.onpointercancel=()=>lean(0,0)}
   /* a cell is a whole number of pixels, so the picture is made as wide as the printed card's 77.78 cells and scaled to fit: the same crop at every size */
-  for(const c of cards){const wide=()=>{const d=Math.min(devicePixelRatio||1,2);return Math.ceil(c.el.offsetWidth*d/77.78)*77.78/d};
-    c.world=makeWorld({querySelector:()=>c.face,get clientWidth(){return wide()},get clientHeight(){return wide()/1.75},card:true});c.world.show(WORLDS[c.k]);label(c)}
-  const fit=()=>{if(!deck.offsetWidth)return;for(const c of cards){c.world.fit();c.world.draw(c.t);c.back.width=c.face.width;c.back.height=c.face.height;drawBack(c.k,c.back)}go(now,true)};
+  for(const c of cards){c.d=density();const wide=()=>Math.ceil(c.el.offsetWidth*c.d/77.78)*77.78/c.d;
+    c.world=makeWorld({querySelector:()=>c.face,get clientWidth(){return wide()},get clientHeight(){return wide()/1.75},get density(){return c.d},card:true});c.world.show(WORLDS[c.k]);label(c)}
+  const make=c=>{c.world.fit();c.world.draw(c.t);c.back.width=c.face.width;c.back.height=c.face.height;drawBack(c.k,c.back)};
+  const fit=()=>{if(!deck.offsetWidth)return;cards.forEach(make);go(now,true)};
   const seen=c=>{const b=c.el.getBoundingClientRect();return b.right>0&&b.left<innerWidth&&b.bottom>0&&b.top<innerHeight};
   let last=0;const frame=at=>{requestAnimationFrame(frame);const dt=at-last;if(dt<30)return;last=at;if(calm.matches||document.hidden)return;for(const c of cards)if(c.turns%2===0&&seen(c)){c.t+=Math.min(dt,120)/260;c.world.draw(c.t)}};
   fit();requestAnimationFrame(frame);addEventListener('resize',fit);
+  /* a pinch only enlarges what is already drawn, so once it stops, the cards on the glass are made again at the size they now are */
+  const vv=window.visualViewport;let wait=0;const onGlass=c=>{const b=c.el.getBoundingClientRect(),x=vv.offsetLeft,y=vv.offsetTop;return b.right>x&&b.left<x+vv.width&&b.bottom>y&&b.top<y+vv.height},soon=()=>{clearTimeout(wait);wait=setTimeout(()=>{if(!deck.offsetWidth)return;for(const c of cards){const d=vv.scale>1.05&&onGlass(c)?Math.max(density(),Math.min(density()*vv.scale,Math.sqrt(6e6*1.75)/c.el.offsetWidth)):density();if(Math.abs(d-c.d)>.01){c.d=d;make(c)}}},140)};
+  if(vv){vv.addEventListener('resize',soon);vv.addEventListener('scroll',soon)}
   /* the first card tips once as it comes into view, to show that it turns */
   const eye=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;eye.disconnect();if(!cards[0].turns)cards[0].turn.classList.add('hint')},{threshold:.8});eye.observe(cards[0].el);
   return{flip,go,fit,step:d=>go(now+d),find:k=>keys.indexOf(k)}};

@@ -6,13 +6,13 @@
 const makeStation=(()=>{
 const JOINS=Object.fromEntries('0101─0202━1010│2020┃0110┌0210┍0120┎0220┏0011┐0012┑0021┒0022┓1100└1200┕2100┖2200┗1001┘1002┙2001┚2002┛1110├1210┝2110┞1120┟2120┠2210┡1220┢2220┣1011┤1012┥2011┦1021┧2021┨2012┩1022┪2022┫0111┬0112┭0211┮0212┯0121┰0122┱0221┲0222┳1101┴1102┵1201┶1202┷2101┸2102┹2201┺2202┻1111┼1112┽1211┾1212┿2111╀1121╁2121╂2112╃2211╄1122╅1221╆2212╇1222╈2122╉2221╊2222╋0303═3030║0310╒0130╓0330╔0013╕0031╖0033╗1300╘3100╙3300╚1003╛3001╜3003╝1310╞3130╟3330╠1013╡3031╢3033╣0313╤0131╥0333╦1303╧3101╨3303╩1313╪3131╫3333╬0001╴1000╵0100╶0010╷0002╸2000╹0200╺0020╻0201╼1020╽0102╾2010╿'.match(/\d{4}./g).map(s=>[s.slice(0,4),s[4]]));
 const ROUND={'┌':'╭','┐':'╮','┘':'╯','└':'╰'},NAVY='#1c1a52',HEAT=[INK,NAVY,BLUE,RED,ORANGE,YELLOW,CREAM];
-return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,now,was,arms,box={},t=0,large=[],wore={};
+return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,now,arms,box={},t=0,large=[],own,near=null;
   /* ---- the grid */
-  const fit=()=>{const W=cv.parentNode.clientWidth;dpr=Math.min(devicePixelRatio||1,2);let w=Math.max(9.5,Math.min(W/104,innerHeight*.98/64));wide=W/w>=84;if(!wide)w=W/56;
+  const fit=()=>{const W=cv.parentNode.clientWidth;dpr=density();let w=Math.max(9.5,Math.min(W/104,innerHeight*.98/64));wide=W/w>=84;if(!wide)w=W/56;
       const size=Math.floor(w*dpr);if(size===u&&cv.width===W*dpr)return;u=size;C=Math.floor(W*dpr/u);left=(W*dpr-C*u)>>1;
       const side=!wide?C>>1:C<96?28:C<120?30:34,l=C-side,rad=Math.min(34,Math.floor(l*.44));
       box=wide?{song:[0,0,l,16],radar:[0,16,rad,16],tide:[rad,16,l-rad,16],rings:[l,0,side,21],birds:[l,21,side,11]}:{song:[0,0,C,14],tide:[0,14,l,16],radar:[0,30,l,16],rings:[l,14,side,21],birds:[l,35,side,11]};R=wide?32:46;
-      cv.width=W*dpr;cv.height=R*2*u;cv.style.height=R*2*u/dpr+'px';was=[];wore={};tiles.clear();now=Array.from({length:C*R},()=>[' ',INK,INK,500])},
+      cv.width=W*dpr;cv.height=R*2*u;cv.style.height=R*2*u/dpr+'px';own=surface({c,k:1,X:0,Y:0,w:cv.width,h:cv.height});now=Array.from({length:C*R},()=>[' ',INK,INK,500])},
     put=(x,y,ch,fg,bg,w=500)=>{if(x<0||y<0||x>=C||y>=R)return;const k=now[y*C+x];k[0]=ch;k[1]=fg;if(bg)k[2]=bg;k[3]=w},
     say=(x,y,s,fg,bg,w)=>[...s].forEach((ch,i)=>put(x+i,y,ch,fg,bg,w)),
     arm=(x,y,a,fg,round)=>{const i=y*C+x,k=arms.get(i)||[0,0,0,0,fg,round];a.forEach((v,j)=>k[j]=Math.max(k[j],v));k[4]=fg;k[5]=round;arms.set(i,k)},
@@ -90,13 +90,15 @@ return cv=>{const c=cv.getContext('2d'),TAU=Math.PI*2;let u,C,R,dpr,left,wide,no
 
   /* each cell is a tile of exactly one cell, typed once and kept, so nothing spills into its neighbours. Lines and
      blocks are stretched by less than a pixel to reach both edges of it */
-  const tiles=new Map(),tile=k=>{const key=k.join();let o=tiles.get(key);if(!o){const[ch,fg,bg,w]=k;o=document.createElement('canvas');o.width=u;o.height=2*u;const q=o.getContext('2d');q.fillStyle=bg;q.fillRect(0,0,u,2*u);q.fillStyle=fg;q.font=`${w} ${u/.61}px ${FONT}`;
-      const up=u*.96/.61,b=Math.round(up);if(ch>='─'&&ch<='▟')q.setTransform(1,0,0,Math.max(b/up,(2*u-b)/(2*u-up))+.015,0,b);else q.translate(0,b);q.fillText(ch,0,0);if(tiles.size>4000)tiles.clear();tiles.set(key,o)}return[key,o]};
-  const draw=()=>{large=[];song();radar();tide();rings();birds();
-      const cells=now.map(tile),fresh=large.filter(o=>{const[x,y,w,h]=o.at;let odd=wore[o.id]!==o.sig;for(let r=y;r<y+h&&!odd;r++)for(let q=x;q<x+w;q++)if(was[r*C+q]!==cells[r*C+q][0]){odd=true;break}
+  const tile=(s,k,key)=>{let o=s.tiles.get(key);if(!o){const[ch,fg,bg,w]=k,{u}=s;o=document.createElement('canvas');o.width=u;o.height=2*u;const q=o.getContext('2d');q.fillStyle=bg;q.fillRect(0,0,u,2*u);q.fillStyle=fg;q.font=`${w} ${u/.61}px ${FONT}`;
+      const up=u*.96/.61,b=Math.round(up);if(ch>='─'&&ch<='▟')q.setTransform(1,0,0,Math.max(b/up,(2*u-b)/(2*u-up))+.015,0,b);else q.translate(0,b);q.fillText(ch,0,0);if(s.tiles.size>s.most)s.tiles.clear();s.tiles.set(key,o)}return o};
+  /* somewhere to draw it: all of it, or, enlarged k times and moved by X and Y, the part that fits. It remembers what is on it, so only what changes is drawn */
+  function surface(s){const U=Math.round(u*s.k),L=Math.round(left*s.k)-s.X,col=x=>Math.max(0,Math.min(C,x));return{...s,u:U,L,most:Math.min(4000,8e6/(2*U*U)),tiles:new Map(),was:[],wore:{},x0:col(Math.floor(-L/U)),x1:col(Math.ceil((s.w-L)/U)),y0:Math.max(0,Math.floor(s.Y/(2*U))),y1:Math.min(R,Math.ceil((s.Y+s.h)/(2*U)))}}
+  const paint=s=>{const{c,u,L,Y,was,wore,x0,x1,y0,y1}=s,keys=now.map(k=>k.join()),fresh=large.filter(o=>{const[x,y,w,h]=o.at;let odd=wore[o.id]!==o.sig;for(let r=y;r<y+h&&!odd;r++)for(let q=x;q<x+w;q++)if(was[r*C+q]!==keys[r*C+q]){odd=true;break}
         if(odd){wore[o.id]=o.sig;for(let r=y;r<y+h;r++)for(let q=x;q<x+w;q++)was[r*C+q]=''}return odd});
-      now.forEach((k,i)=>{const[key,o]=cells[i];if(was[i]===key)return;was[i]=key;const x=i%C,y=(i-x)/C;c.drawImage(o,left+x*u,y*2*u);c.fillStyle=k[2];if(!x)c.fillRect(0,y*2*u,left,2*u);if(x===C-1)c.fillRect(left+C*u,y*2*u,cv.width,2*u)});
-      for(const{at:[x,y,w,h],set}of fresh){c.save();c.beginPath();c.rect(left+x*u,y*2*u,w*u,h*2*u);c.clip();
-        for(const g of set){c.fillStyle=g.fg;c.font=`${g.w} ${g.size*u}px ${FONT}`;c.fillText(g.ch,left+g.x*u,g.y*u)}c.restore()}};
-  fit();t=230;return{fit,draw,step:()=>{t++;return draw()},get size(){return[C,R,u]},set t(v){t=v}}}
+      now.forEach((k,i)=>{if(was[i]===keys[i])return;was[i]=keys[i];const x=i%C,y=(i-x)/C;if(x<x0||x>=x1||y<y0||y>=y1)return;c.drawImage(tile(s,k,keys[i]),L+x*u,y*2*u-Y);c.fillStyle=k[2];if(!x&&L>0)c.fillRect(0,y*2*u-Y,L,2*u);if(x===C-1)c.fillRect(L+C*u,y*2*u-Y,s.w,2*u)});
+      for(const{at:[x,y,w,h],set}of fresh){c.save();c.beginPath();c.rect(L+x*u,y*2*u-Y,w*u,h*2*u);c.clip();
+        for(const g of set){c.fillStyle=g.fg;c.font=`${g.w} ${g.size*u}px ${FONT}`;c.fillText(g.ch,L+g.x*u,g.y*u-Y)}c.restore()}};
+  const draw=()=>{large=[];song();radar();tide();rings();birds();paint(own);if(near)paint(near)};
+  fit();t=230;return{fit,draw,step:()=>{t++;return draw()},get size(){return[C,R,u]},get u(){return u},loupe:n=>{near=n&&surface(n);if(near)paint(near)},set t(v){t=v}}}
 })();
