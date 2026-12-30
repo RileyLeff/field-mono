@@ -423,6 +423,8 @@ function set(g, text, font, w, h) {
     return { z, lines: lines.map((t, i) => [t, x, y + i * LEAD * z]) } }
   return one
 }
+// an area can be left empty. The cursor waits where one character would stand
+function empty(g, font, w, h, back) { const { z, lines: [[, x, y]] } = back ? corner(g, '0', font, w, h, back === 2) : set(g, '0', font, w, h); return { z, lines: [['', back ? x : w / 2 - Math.max(9, Math.min(22, z * .07)) * .8, y]] } }
 function stamp(sheet = $('chip')) {
   // the wall behind it takes the first area's letters, or a colour no area has
   const on = live(), used = on.map(a => a.paper), free = [1, 0, 3, 5, 2, 6, 4, 7].filter(i => !used.includes(i)), label = free.find(i => !on.some(a => a.pen === i)) ?? free[0], bright = i => [1, 2, 3, 5].includes(i), ink = bright(label) ? 0 : 1, papers = areas.map(a => a.paper), wall = papers.includes(on[0].pen) ? free.find(i => i !== label && !papers.includes(i)) ?? free.find(i => i !== label) : on[0].pen;
@@ -432,18 +434,18 @@ function stamp(sheet = $('chip')) {
   on.forEach((a, i) => {
     const [x, y, w, h, back] = CUTS[laid][i + 1].map((v, j) => j < 4 ? v * [540, 505][j % 2] : v), set1 = z => font(z, a.wt, a.it); g.save(); g.translate(x, y); g.fillStyle = INK[a.paper];
     if (back === 2) { g.beginPath(); g.moveTo(w, 0); g.lineTo(w, h); g.lineTo(0, h); g.fill() } else g.fillRect(0, 0, w, h);
-    g.textAlign = 'left'; const { z, lines } = back ? corner(g, a.text, set1, w, h, back === 2) : set(g, a.text, set1, w, h);
+    g.textAlign = 'left'; const { z, lines } = !a.text ? empty(g, set1, w, h, back) : back ? corner(g, a.text, set1, w, h, back === 2) : set(g, a.text, set1, w, h);
     set1(z); g.fillStyle = INK[a.pen]; for (const [t, x, y] of lines) g.fillText(t, x, y); g.restore();
     if (i === at && sheet === $('chip')) { const [t, u, v] = lines.at(-1), wide = Math.max(9, Math.min(22, z * .07)), c = $('caret').style; c.left = Math.min(x + w - wide - 14, x + u + t.length * EM * z + wide * .3) / 10.8 + '%'; c.top = (y + v - .72 * z) / 13.5 + '%'; c.width = wide / 10.8 + '%'; c.height = .74 * z / 13.5 + '%'; c.background = INK[a.pen] }
   });
   g.fillStyle = INK[label]; g.fillRect(0, 1010, 1080, 340); g.textAlign = 'left';
   // the label names one character. Otherwise it names the weights
-  const { text, wt, it } = on[0], one = on.length === 1 && [...text].length === 1, w = [...new Set(on.map(a => a.wt))].sort();
-  const name = one ? D.names[D.chars.indexOf(text)] : w.length > 1 ? HEFT[w[0]] + (w.length > 2 ? ' to ' : ' and ') + HEFT[w.at(-1)] : HEFT[wt] + (on.every(a => a.it) ? ' italic' : ''), code = one ? 'U+' + text.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : w.join(' ');
+  const words = on.filter(a => a.text), said = words.length ? words : on, { text, wt } = said[0], one = on.length === 1 && [...text].length === 1, w = [...new Set(said.map(a => a.wt))].sort();
+  const name = one ? D.names[D.chars.indexOf(text)] : w.length > 1 ? HEFT[w[0]] + (w.length > 2 ? ' to ' : ' and ') + HEFT[w.at(-1)] : HEFT[wt] + (said.every(a => a.it) ? ' italic' : ''), code = one ? 'U+' + text.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : w.join(' ');
   g.fillStyle = INK[ink]; font(156.5, 700); g.fillText('Field Mono', 62, 1180); font(50, 500); g.fillText(name, 66, 1288); g.textAlign = 'right'; g.fillText(code, 1016, 1288);
-  $('chip').setAttribute('aria-label', 'A swatch: ' + on.map(a => `${a.text.replace(/\n/g, ' ')} in ${NAMES[a.pen]} on ${NAMES[a.paper]}, ${HEFT[a.wt]}${a.it ? ' italic' : ''}`).join('; '));
+  $('chip').setAttribute('aria-label', 'A swatch: ' + on.map(a => `${a.text ? a.text.replace(/\n/g, ' ') + ' in ' + NAMES[a.pen] : 'nothing'} on ${NAMES[a.paper]}, ${HEFT[a.wt]}${a.it ? ' italic' : ''}`).join('; '));
   press($('cw'), b => +b.value === chip.wt); for (const k of ['paper', 'pen']) { press($('c' + k), b => +b.dataset.c === chip[k]); $('c' + k).querySelectorAll('button').forEach(b => b.toggleAttribute('data-same', +b.dataset.c === label)) }
-  $('caret').hidden = on.length === 1; [...$('areas').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === at); b.setAttribute('aria-label', `Area ${i + 1}: ${on[i].text}`) })
+  $('caret').hidden = on.length === 1 && !!chip.text; [...$('areas').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === at); b.setAttribute('aria-label', `Area ${i + 1}: ${on[i].text || 'empty'}`) })
 }
 // cut it another way. An area whose colour was never chosen keeps clear of the ones before it
 function lay(n) {
@@ -467,13 +469,13 @@ $('cit').onchange = () => { chip.it = $('cit').checked; stamp() }; $('chars').on
 const known = t => [...t].filter(c => c === ' ' || c === '\n' || D.chars.includes(c)).join('').trim();
 function room() { const c = $('chars'); if (!c.offsetWidth) return; c.style.height = ''; for (let z = c.clientHeight * .74; ; z *= .93) { c.style.fontSize = Math.max(16, z) + 'px'; if (z <= 16 || c.scrollHeight <= c.clientHeight + 1) break } if (c.scrollHeight > c.clientHeight + 1) c.style.height = c.scrollHeight + 6 + 'px' }
 const say = t => { $('chars').value = chip.text = t; room(); stamp() };
-$('chars').oninput = e => { room(); if (e.isComposing) return; const t = known($('chars').value); if (t) { chip.text = t; stamp() } };
+$('chars').oninput = e => { room(); if (e.isComposing) return; chip.text = known($('chars').value); stamp() };
 $('make').onclick = () => fold($('make'), $('swatch'), room);
 // or just type, while the swatch holds the middle of the window
 addEventListener('keydown', e => {
   const b = $('swatch').getBoundingClientRect(), mid = innerHeight / 2, alt = e.getModifierState('AltGraph');
-  if (e.repeat || e.isComposing || ((e.ctrlKey || e.metaKey) && !alt) || e.target.closest?.('input, textarea') || b.top > mid || b.bottom < mid || !Object.hasOwn(D.glyphs, e.key)) return;
-  $('chars').focus() // which picks out what is there, so the key takes its place
+  if (e.repeat || e.isComposing || ((e.ctrlKey || e.metaKey) && !alt) || e.target.closest?.('input, textarea') || b.top > mid || b.bottom < mid || !(Object.hasOwn(D.glyphs, e.key) || e.key === 'Backspace' || e.key === 'Delete')) return;
+  $('chars').focus() // which picks out what is there, so the key takes its place, or clears it
 });
 $('chars').onblur = () => { $('chars').value = chip.text; room() };
 // any layout, no colour twice, and at most one area of words. Half the time every area says the same thing in another weight
@@ -488,7 +490,7 @@ $('shuffle').onclick = () => {
 // inside a Claude artifact a page can only save through the viewer, which may not offer it; a phone gets its share sheet, where Photos is
 let viewer = null; if (window.claude?.use) { $('save').hidden = true; claude.use('downloads').then(d => { viewer = d; $('save').hidden = !d }, () => {}) }
 $('save').onclick = () => { const sheet = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 }); stamp(sheet); sheet.toBlob(async data => {
-  const said = live().map(a => a.text).join(' '), slug = ([...said].length === 1 ? D.names[D.chars.indexOf(said)].replace(/(?:small|capital) letter /i, m => m[0] === 'C' ? 'capital ' : '') : /[a-z\d]{2}/i.test(said) ? said : HEFT[areas[0].wt]).toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '') || 'swatch', filename = `field-mono-${slug}.png`, file = new File([data], filename, { type: 'image/png' });
+  const said = live().map(a => a.text).filter(Boolean).join(' '), slug = ([...said].length === 1 ? D.names[D.chars.indexOf(said)].replace(/(?:small|capital) letter /i, m => m[0] === 'C' ? 'capital ' : '') : /[a-z\d]{2}/i.test(said) ? said : HEFT[areas[0].wt]).toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '') || 'swatch', filename = `field-mono-${slug}.png`, file = new File([data], filename, { type: 'image/png' });
   try {
     if (viewer) await viewer.save({ filename, data }); else if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000) }
