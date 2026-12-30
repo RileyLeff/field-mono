@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'build', 'field-mono')
 FAMILY, VERSION = 'Field Mono', '0.100'
 COPYRIGHT = 'Copyright 2026 RileyLeff'
+LICENCE = 'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org'
 SCALE = 4                       # font units per drawing unit: a grid of 4000 to the em, so joins stay true when huge
 UPM = 1000 * SCALE
 ERR = 1.0                       # how far, in font units, a quadratic outline may stray from the drawn one
@@ -99,7 +100,8 @@ def font(glyf, weight, italic, style):
     ps = FAMILY.replace(' ', '') + '-' + full.replace(' ', '')
     names = {'copyright': COPYRIGHT, 'familyName': FAMILY if ribbi else FAMILY + ' ' + style,
              'styleName': full if ribbi else 'Italic' if italic else 'Regular',
-             'uniqueFontIdentifier': VERSION + ';' + ps, 'fullName': FAMILY + ' ' + full, 'version': 'Version ' + VERSION, 'psName': ps}
+             'uniqueFontIdentifier': VERSION + ';' + ps, 'fullName': FAMILY + ' ' + full, 'version': 'Version ' + VERSION, 'psName': ps,
+             'licenseDescription': LICENCE, 'licenseInfoURL': 'https://openfontlicense.org'}
     if not ribbi:
         names.update(typographicFamily=FAMILY, typographicSubfamily=full)
     fb.setupNameTable(names, mac=False)

@@ -33,10 +33,15 @@ PYTHONPATH=. uv run python tools/check_mono.py
 - `tools/pitch.html`: the demo page. `tools/pitch.py` puts it together with the font.
 - `tools/cards.py`: the trading cards.
 
-## Borrowed
-
-The demo page shows a few lines from other people: the fast inverse square root from Quake III Arena (id Software, GPL), the start of enwik9 (Wikipedia), and Darwin's *On the Origin of Species*.
-
 ## Licence
 
-Not picked yet. Until it is, please don't pass the font around.
+Free to use, at work too.
+
+- The font and the drawings it's built from (`fieldtype/fieldmono*.py`) are under the [SIL Open Font License](OFL.txt). Use it, change it, share it. Just don't sell the font on its own.
+- The rest of the code is [MIT](LICENSE).
+
+The demo page also quotes a few things that aren't mine, and those keep their own terms:
+
+- the fast inverse square root, adapted from Quake III Arena (id Software, GPL 2 or later)
+- the start of enwik9, which is Wikipedia (CC BY-SA)
+- Darwin's *On the Origin of Species*, which is in the public domain
