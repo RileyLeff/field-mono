@@ -93,6 +93,7 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 #mix .swatches{flex-direction:column;align-items:stretch;gap:8px;min-height:0}#mix .swatches button{flex:1;width:auto;height:clamp(44px,6.4vh,72px);border:0}
 #mix .swatches [data-same]{box-shadow:inset 0 0 0 2px var(--fg)}#mix .swatches [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--bg),0 0 0 3px var(--fg)}
 #mix .ends{display:flex;gap:16px}#mix .ends button{font-size:clamp(18px,1.8vw,30px);line-height:1;padding:.7em 1em;border:3px solid}#mix .ends button:hover{font-weight:700}#save{background:var(--fg);color:var(--bg);border-color:var(--fg)!important}
+#keep{border:0;padding:0;margin:auto;max-width:none;max-height:none;background:none;color:var(--cream);text-align:center}#keep::backdrop{background:#15110d}#keep img{display:block;margin:auto;width:min(88vw,calc((100vh - 130px)*.8));height:auto}#keep p{margin:22px 0 0;font-size:clamp(14px,4.4vw,24px);white-space:nowrap;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* upright, the swatch leaves room for the controls, so both are in view together */
 @media(max-aspect-ratio:1/1),(max-width:700px){#swatch{grid-template-columns:minmax(0,1fr)}#wall{margin:20px var(--edge)}#card{width:clamp(190px,(100vh - 480px)*.8,100% - var(--tile) - 24px);width:clamp(190px,(100svh - 480px)*.8,100% - var(--tile) - 24px)}
 #mix{gap:14px;padding:20px var(--edge) 24px}#mix .swatches{gap:4px}#mix .swatches button{height:44px}#chars{--tall:64px;padding-inline:10px}#mix .one{gap:14px}#mix .one label{flex-direction:column;gap:4px}#mix .stops{font-size:clamp(10px,3.55vw,20px)}}
@@ -406,6 +407,7 @@ enerator&gt;
 <div class="stops" id="cw" role="group" aria-label="Weight"></div>
 <div class="swatches" id="cpaper" role="group" aria-label="Background colour">Background<div></div></div><div class="swatches" id="cpen" role="group" aria-label="Letters colour">Letters<div></div></div>
 <div class="ends"><button type="button" id="save">Save</button><button type="button" id="shuffle">Shuffle</button></div></div></section>
+<dialog id="keep" aria-labelledby="how"><img id="print" alt="Your swatch"><p id="how"></p></dialog>
 </main>
 
 <script id="data" type="application/json">/*DATA*/</script>
@@ -686,14 +688,17 @@ $('shuffle').onclick = () => {
   for (let i = 0; i < many; i++) Object.assign(areas[i], { text: same ? signs[0] : wordy && i === place ? words : signs[i], wt: heft[i], it: !roll(5), paper: pairs[i][0], pen: pairs[i][1] });
   at = 0; lay(n)
 };
-// inside a Claude artifact a page can only save through the viewer, which may not offer it; a phone gets its share sheet, where Photos is
-let viewer = null; if (window.claude?.use) { $('save').hidden = true; claude.use('downloads').then(d => { viewer = d; $('save').hidden = !d }, () => {}) }
+// inside a Claude artifact a page can only save through the viewer, which may be slow to offer it or never do. Then the finished picture is put up to be saved by hand.
+// Anywhere else a phone gets its share sheet, where Photos is
+const boxed = self !== top || !!window.claude?.use; let viewer = null; window.claude?.use?.('downloads').then(d => { viewer = d }, () => {});
+const byHand = sheet => { $('print').src = sheet.toDataURL('image/png'); $('how').textContent = (matchMedia('(pointer: coarse)').matches ? 'Hold' : 'Right-click') + ' the picture to save it'; $('keep').showModal() };
+$('keep').onclick = () => $('keep').close(); $('keep').onkeydown = e => e.stopPropagation();
 $('save').onclick = () => { const sheet = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 }); stamp(sheet); sheet.toBlob(async data => {
   const said = live().map(a => a.text).filter(Boolean).join(' '), slug = ([...said].length === 1 ? D.names[D.chars.indexOf(said)].replace(/(?:small|capital) letter /i, m => m[0] === 'C' ? 'capital ' : '') : /[a-z\d]{2}/i.test(said) ? said : HEFT[areas[0].wt]).toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '') || 'swatch', filename = `field-mono-${slug}.png`, file = new File([data], filename, { type: 'image/png' });
   try {
-    if (viewer) await viewer.save({ filename, data }); else if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+    if (viewer) await viewer.save({ filename, data }); else if (boxed) byHand(sheet); else if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000) }
-  } catch {} // they changed their mind
+  } catch (e) { if (e?.name !== 'AbortError' && !['declined', 'rate_limited'].includes(e?.code)) byHand(sheet) } // unless they changed their mind
 }, 'image/png') };
 
 /* ---- the cards: the arrow keys, or a card's letter, while they hold the middle of the window */
