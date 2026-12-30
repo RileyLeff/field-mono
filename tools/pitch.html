@@ -86,7 +86,7 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 #mix .ends{display:flex;gap:16px}#mix .ends button{font-size:clamp(18px,1.8vw,30px);line-height:1;padding:.7em 1em;border:3px solid}#mix .ends button:hover{font-weight:700}#save{background:var(--fg);color:var(--bg);border-color:var(--fg)!important}
 /* upright, the swatch leaves room for the controls, so both are in view together */
 @media(max-aspect-ratio:1/1),(max-width:700px){#swatch{grid-template-columns:minmax(0,1fr)}#swatch canvas{margin:20px var(--edge);width:clamp(190px,(100vh - 480px)*.8,100% - 2*var(--edge));width:clamp(190px,(100svh - 480px)*.8,100% - 2*var(--edge))}
-#mix{gap:14px;padding:20px var(--edge) 24px}#mix .swatches{gap:4px}#mix .swatches button{height:44px}#chars{font-size:44px}#mix .stops{font-size:clamp(13px,3.55vw,20px)}}
+#mix{gap:14px;padding:20px var(--edge) 24px}#mix .swatches{gap:4px}#mix .swatches button{height:44px}#chars{font-size:44px}#mix .stops{font-size:clamp(10px,3.55vw,20px)}}
 
 /* the trading cards */
 /*DECK*/
@@ -101,7 +101,8 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 #download a+a{background:var(--blue);color:var(--cream)}#download a:hover{font-weight:700}#download span{font-size:7.4vw;line-height:1}#download small{font-size:clamp(18px,1.8vw,30px)}
 
 @media(max-width:900px) and (orientation:portrait),(max-width:620px){#samples{display:flex;flex-direction:column}.bar{display:contents}.get{order:1;margin-top:28px;text-align:center}
-#langs{font-size:clamp(14px,3.75vw,22px);flex-wrap:nowrap}#langs button{padding:0 .62em}
+/* one row, sized so the names and their padding (28.2em, or 21.5em once TypeScript is TS) just fill the width */
+#langs{font-size:min(22px,(100vw - 2*var(--edge))/28.2);flex-wrap:nowrap;margin-left:-.62em}#langs button{flex:none;padding:0 .62em}
 #download{display:block}#download a{min-height:56vw}#download span{font-size:15.5vw}}
 /* the letters: fewer to a row as the window narrows. On a tall screen the letter and its program share the top; on a phone the
    letter stays in sight above the keys and its program comes last, at full width */
@@ -112,8 +113,9 @@ input[type=checkbox]{appearance:none;width:28px;height:28px;border:4px solid cur
 @media(max-width:620px){#stalk{display:flex;flex-direction:column}.look{display:contents}#xray{position:sticky;top:0;z-index:1;height:30vh;height:30svh;min-height:180px;padding:18px 0;background:var(--bg);transition:background-color .25s}
 .keys{order:1;grid-template-columns:repeat(8,1fr);padding:0}.keys button{height:auto;aspect-ratio:.9;font-size:7.6vw}#src{order:2;font-size:12.5px;min-height:7.5em;margin:18px 0 28px}#type{min-height:78vh;min-height:78svh}}
 @media(max-width:620px){.signs{--c:calc(100vw/3);grid-template-columns:repeat(3,1fr);grid-template-areas:"a a b" "a a b" "q g g" "d g g" "C C C" "N N p" "N N w" "Q Q t" "Q Q z" "L L L" "h e e" "j e e" "O O O" "O O O"}.signs .set{--k:var(--p,1.55)}}
-@media(max-width:480px){.long{display:none}.short{display:inline}}
-@media(max-width:700px){.stops{flex-wrap:nowrap;font-size:clamp(13px,3.55vw,18px)}.stops button{padding:0 .5em}.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}.swatches{width:100%;flex-wrap:wrap;gap:2px 14px}.swatches div{width:100%}.swatches button{flex:1;width:auto}}
+@media(max-width:480px){.long{display:none}.short{display:inline}#langs{font-size:calc((100vw - 2*var(--edge))/21.5);margin-left:-.45em}#langs button{padding:0 .45em}}
+@media(min-width:701px) and (max-width:1100px) and (min-aspect-ratio:1/1){#mix .stops{flex-wrap:wrap}}
+@media(max-width:700px){.stops{flex-wrap:nowrap;font-size:clamp(10px,3.55vw,18px)}.stops button{padding:0 .5em}.row label:has([type=range]){width:100%}.row input[type=range]{flex:1}.swatches{width:100%;flex-wrap:wrap;gap:2px 14px}.swatches div{width:100%}.swatches button{flex:1;width:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main>
