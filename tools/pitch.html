@@ -59,7 +59,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 /* your turn: the text sits right on top of its controls, so one is never on screen without the other. They only stick to the
    bottom of the window once there is more text than fits */
 #type{cursor:text;background:var(--paper);color:var(--pen);min-height:min(70vh,56vw);min-height:min(70svh,56vw);display:flex;flex-direction:column;justify-content:flex-end}
-#test{display:block;width:100%;border:0;background:none;padding:clamp(28px,6vh,70px) var(--edge);resize:none;overflow:hidden;line-height:1.08;font-weight:var(--wt,700);font-style:var(--st,normal);font-size:var(--z,150px);outline:0;field-sizing:content;overflow-wrap:anywhere;caret-color:currentColor}
+#test{display:block;width:100%;border:0;background:none;padding:clamp(28px,6vh,70px) var(--edge);resize:none;overflow:hidden;line-height:1.08;font-weight:var(--wt,500);font-style:var(--st,normal);font-size:var(--z,150px);outline:0;field-sizing:content;overflow-wrap:anywhere;caret-color:currentColor}
 #test::placeholder{color:inherit;opacity:1}
 .long .row{position:sticky;bottom:0}.row{cursor:auto;background:var(--ink);color:var(--cream);padding:18px var(--edge);display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center}
 .row label,.swatches{display:flex;gap:14px;align-items:center;min-height:48px}
@@ -332,7 +332,7 @@ function heft() { const b = $('signs').getBoundingClientRect(); if (calm.matches
 addEventListener('scroll', heft, { passive: true });
 
 /* ---- your turn */
-const type = { wt: 700, paper: 6, pen: 5 }, NAMES = ['Ink', 'Cream', 'Orange', 'Yellow', 'Blue', 'Pink', 'Green', 'Red'];
+const type = { wt: 500, paper: 6, pen: 5 }, NAMES = ['Ink', 'Cream', 'Orange', 'Yellow', 'Blue', 'Pink', 'Green', 'Red'];
 function colours(state, prefix, done) {
   for (const k of ['paper', 'pen']) {
     const el = $(prefix + k); el.lastChild.innerHTML = INK.map((c, i) => `<button type="button" data-c="${i}" style="--c:${c}" aria-label="${NAMES[i]}"></button>`).join('');
